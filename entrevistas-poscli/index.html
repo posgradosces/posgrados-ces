@@ -631,6 +631,8 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 .cm-sum{font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px;background:#eef3f8;color:#15284b;display:inline-block}
 .cm-sum.ok{background:#e7f4dc;color:#2f6b12}
 .cm-sum.bad{background:#fde8e6;color:#a1271b}
+.cup-ctl{display:inline-flex;gap:6px;align-items:center}
+.cup-ol{margin:0;padding-left:20px}.cup-ol li{margin:2px 0}.cup-ol small{color:var(--muted,#667)}
 
 </style>
 </head><body>
@@ -689,6 +691,35 @@ window.MX_CONFIG = { api: "https://script.google.com/macros/s/AKfycbwm-I-BnQ5bHP
   var RUB = {}; RUBR.forEach(function(r) { RUB[r.id] = r; });
   var CRIT = []; SEC.forEach(function(s) { s.ids.forEach(function(i) { CRIT.push({ id: i, sec: s.id }); }); });
   var PREG_EXTRA_II = '¿Qué otras competencias o habilidades académicas traes contigo con las cuales puedes contribuir a la Especialidad?';
+  /* La entrevista (secciones, criterios, preguntas, niveles y porcentajes) la puede editar la Jefatura en Administración › Entrevista.
+     Esta es la estructura original; si la Jefatura no la cambia, se usa tal cual. */
+  var ENTREV_DEF = (function() {
+    var corto = { I: 'Motivaciones', II: 'Antec. académicos', III: 'Antec. laborales', IV: 'Habilidades personales', V: 'Aspiraciones' };
+    return { secs: SEC.map(function(s) {
+      var n = s.ids.length, acum = 0;
+      return { id: s.id, t: s.t, corto: corto[s.id], w: Math.round(s.w * 100), extra: s.id === 'II' ? PREG_EXTRA_II : '',
+        crits: s.ids.map(function(i, k) { var m = PREG[i], r = RUB[i] || {}, pw = k < n - 1 ? Math.round(10000 / n) / 100 : Math.round((100 - acum) * 100) / 100; acum += pw;
+          return { id: i, t: m.t, q: m.q, nota: m.nota || '', na: m.na || '', pw: pw, intro: r.intro || '', bajo: r.bajo || '', medio: r.medio || '', alto: r.alto || '', muy: r.muy || '' }; }) };
+    }) };
+  })();
+  function aplicarEntrev(e) {
+    if (!e || !e.secs || !e.secs.length) e = ENTREV_DEF;
+    SEC.length = 0; CRIT.length = 0;
+    [PREG, RUB, SEC_CORTO].forEach(function(o) { Object.keys(o).forEach(function(k) { delete o[k]; }); });
+    e.secs.forEach(function(sx) {
+      var cr = sx.crits || [], n = cr.length || 1, pws = cr.map(function(c) { return Number(c.pw) || 0; }), mx = Math.max.apply(null, pws.concat([0])), mn = Math.min.apply(null, pws.concat([0]));
+      var tot = pws.reduce(function(a, b) { return a + b; }, 0), igual = !cr.length || (mx - mn) <= 0.011 || !tot, pw = {};
+      cr.forEach(function(c, i) {
+        pw[c.id] = igual ? 1 / n : pws[i] / tot;
+        PREG[c.id] = { t: c.t, q: c.q, nota: c.nota || '', na: c.na || '' };
+        RUB[c.id] = { id: c.id, bajo: c.bajo || '', medio: c.medio || '', intro: c.intro || '', alto: c.alto || '', muy: c.muy || '' };
+        CRIT.push({ id: c.id, sec: sx.id });
+      });
+      SEC.push({ id: sx.id, t: sx.t, w: (Number(sx.w) || 0) / 100, ids: cr.map(function(c) { return c.id; }), pw: pw, extra: sx.extra || '', corto: sx.corto || sx.t });
+      SEC_CORTO[sx.id] = sx.corto || sx.t;
+    });
+  }
+  function critRot(cid) { for (var i = 0; i < SEC.length; i++) { var k = SEC[i].ids.indexOf(cid); if (k >= 0) return SEC[i].id + '.' + (k + 1); } return cid; }
   /* Riesgo de deserción no académica: suma 1 por cada respuesta de riesgo (De 5). */
   var RD = [
     { id: 't', q: 'El programa es de tiempo completo y dedicación exclusiva; no se puede trabajar durante la residencia. ¿Puedes cursar el programa cumpliendo estas condiciones?', risk: 'no' },
@@ -756,9 +787,9 @@ window.MX_CONFIG = { api: "https://script.google.com/macros/s/AKfycbwm-I-BnQ5bHP
   function calcEval(rec) {
     var r = (rec && rec.r) || {};
     var sec = {};
-    SEC.forEach(function(s) { sec[s.id] = prom(s.ids.map(function(i) { return val(r, i); })); });
+    SEC.forEach(function(s) { var sw = 0, sv = 0; s.ids.forEach(function(i) { var v = val(r, i); if (v !== null) { sw += s.pw[i]; sv += s.pw[i] * v; } }); sec[s.id] = sw ? sv / sw : null; });
     var ans = 0;
-    CRIT.forEach(function(c) { if (val(r, c.id) !== null || (c.id === 'III.2' && r[c.id] === 'na')) ans++; });
+    CRIT.forEach(function(c) { if (val(r, c.id) !== null || (PREG[c.id] && PREG[c.id].na && r[c.id] === 'na')) ans++; });
     var bon = 0; SEC.forEach(function(s) { if (rec && rec.bon && rec.bon[s.id] === 1) bon++; });
     var rd = 0, rdAns = 0;
     RD.forEach(function(q) { var a = rec && rec.rd && rec.rd[q.id]; if (a === 'si' || a === 'no') { rdAns++; if (a === q.risk) rd++; } });
@@ -865,6 +896,8 @@ window.MX_CONFIG = { api: "https://script.google.com/macros/s/AKfycbwm-I-BnQ5bHP
       },
       saveEval: function(cid, rec) { return api('mx_saveEval', [token, cid, rec]); },
       admin: function(op, p) { ver = null; return api('mx_admin', [token, op, p]); },
+      firmarActa: function(id, clave) { ver = null; return api('mx_firmarActa', [token, id, clave]); },
+      numActa: function(id) { ver = null; return api('mx_numActa', [token, id]); },
       logout: function() { return api('mx_logout', [token]).catch(function() {}); }
     };
   }
@@ -886,10 +919,10 @@ window.MX_CONFIG = { api: "https://script.google.com/macros/s/AKfycbwm-I-BnQ5bHP
       var id = pid(pn); progs.filter(function(x) { return x.id === id; })[0].cupos = muestra[pn][1]; primeros[pn] = 'c' + (n + 1);
       for (var i = 0; i < muestra[pn][0]; i++) { n++; var nm = nombres[(i + pi) % nombres.length]; cands.push({ id: 'c' + n, prog: id, nombre: nm[0], apellidos: nm[1], doc: String(1000000000 + n * 7919), bas: 60 + ((n * 7) % 35), cli: 62 + ((n * 11) % 33), cul: 55 + ((n * 5) % 40) }); }
     });
-    var L = { progs: progs, cands: cands, evals: {}, users: users, cfg: { examMax: 300, pesos: { coord: 1, decana: 1, admin: 1 }, abierta: true, conv: 'Convocatoria 2027-1', comps: [{ id: 'pra', nombre: 'Prueba práctica de habilidades', max: 100, progs: [pid('Medicina de Urgencias'), pid('Electrofisiología Cardíaca')].filter(Boolean) }], wcomp: { '*': { bas: 20, cli: 20, cul: 20, ent: 40, pra: 0 } }, totalModo: 'auto' } };
-    function marcas(seed) { var r = {}; CRIT.forEach(function(c, i) { r[c.id] = (seed + i * 3 + (seed >> 1)) % 4; }); if (seed % 4 === 0) r['III.2'] = 'na'; return r; }
+    var L = { actas: [], progs: progs, cands: cands, evals: {}, users: users, cfg: { examMax: 300, pesos: { coord: 1, decana: 1, admin: 1 }, abierta: true, conv: 'Convocatoria 2027-1', comps: [{ id: 'pra', nombre: 'Prueba práctica de habilidades', max: 100, progs: [pid('Medicina de Urgencias'), pid('Electrofisiología Cardíaca')].filter(Boolean) }], wcomp: { '*': { bas: 20, cli: 20, cul: 20, ent: 40, pra: 0 } }, totalModo: 'auto' } };
+    function marcas(seed) { var r = {}; CRIT.forEach(function(c, i) { r[c.id] = (seed + i * 3 + (seed >> 1)) % 4; }); if (seed % 4 === 0 && PREG['III.2']) r['III.2'] = 'na'; return r; }
     function rec(u, seed, completa) {
-      var r = marcas(seed); if (!completa) { delete r['V.1']; delete r['IV.2']; }
+      var r = marcas(seed); if (!completa && CRIT.length) delete r[CRIT[CRIT.length - 1].id];
       var bon = {}; SEC.forEach(function(s, i) { bon[s.id] = (seed + i) % 3 === 0 ? 1 : 0; });
       var rd = {}; RD.forEach(function(q, i) { rd[q.id] = ((seed + i) % 5 === 0) ? q.risk : (q.risk === 'si' ? 'no' : 'si'); });
       var obs = {}; if (completa) { obs.gen = seed % 2 ? 'Candidato claro y bien informado sobre el programa. Se sugiere confirmar disponibilidad para rotaciones.' : 'Buen perfil académico; refiere apoyo familiar sólido.'; obs.II = 'Presentó póster en congreso nacional.'; }
@@ -915,7 +948,7 @@ window.MX_CONFIG = { api: "https://script.google.com/macros/s/AKfycbwm-I-BnQ5bHP
         var evals = {}; cands.forEach(function(c) { if (LOCAL.evals[c.id]) evals[c.id] = copia(LOCAL.evals[c.id]); });
         var evr = {};
         progs.forEach(function(p) { evr[p.id] = LOCAL.users.filter(function(x) { return x.rol === 'admin' || x.rol === 'decana' || x.programas.indexOf(p.id) >= 0; }).map(function(x) { return { id: x.id, nombre: x.nombre, rol: x.rol }; }); });
-        var r = { ok: true, yo: { id: u.id, nombre: u.nombre, saludo: u.saludo || '', rol: u.rol, programas: u.programas }, progs: copia(progs), cands: copia(cands), evals: evals, evaluadores: evr, cfg: copia(LOCAL.cfg) };
+        var r = { ok: true, yo: { id: u.id, nombre: u.nombre, saludo: u.saludo || '', rol: u.rol, programas: u.programas }, progs: copia(progs), cands: copia(cands), evals: evals, evaluadores: evr, cfg: copia(LOCAL.cfg), actas: LOCAL.actas.filter(function(a) { return vis.indexOf(a.pid) >= 0 && (u.rol !== 'coord' || a.estado !== 'borrador'); }).map(copia) };
         if (u.rol === 'admin') r.users = LOCAL.users.map(function(x) { return { id: x.id, nombre: x.nombre, saludo: x.saludo || '', usuario: x.usuario, rol: x.rol, programas: x.programas.slice() }; });
         return Promise.resolve(r);
       },
@@ -924,6 +957,13 @@ window.MX_CONFIG = { api: "https://script.google.com/macros/s/AKfycbwm-I-BnQ5bHP
         if (!c || localVisible(u).indexOf(c.prog) < 0) return fail('permiso');
         (LOCAL.evals[cid] = LOCAL.evals[cid] || {})[u.id] = Object.assign(copia(rec), { uid: u.id, nom: u.nombre, rol: u.rol, t: Date.now() });
         return Promise.resolve({ ok: true });
+      },
+      numActa: function(id) { var a = LOCAL.actas.filter(function(x) { return x.id === id; })[0]; if (!a) return fail('permiso'); if (!a.num) { var an = String(a.fecha).slice(0, 4); LOCAL.cfg.actaSeq = LOCAL.cfg.actaSeq || {}; var n = LOCAL.cfg.actaSeq[an] || 1; a.num = ('00' + n).slice(-3); LOCAL.cfg.actaSeq[an] = n + 1; } return Promise.resolve({ ok: true, num: a.num }); },
+      firmarActa: function(id, clave) {
+        var a = LOCAL.actas.filter(function(x) { return x.id === id; })[0]; if (!a || localVisible(u).indexOf(a.pid) < 0 || a.estado === 'borrador') return fail('permiso');
+        if (clave !== u.clave) return fail('clave');
+        var rol = u.rol === 'admin' ? 'jefe' : u.rol === 'decana' ? 'decana' : 'coord'; if (!a.firmantes.some(function(f) { return f.rol === rol && (rol !== 'coord' || !f.uid || f.uid === u.id); })) return fail('permiso');
+        a.firmas = a.firmas || {}; a.firmas[rol] = { uid: u.id, nombre: u.nombre, t: Date.now() }; a.estado = a.firmantes.every(function(f) { return a.firmas[f.rol]; }) ? 'firmada' : 'enviada'; return Promise.resolve({ ok: true });
       },
       logout: function() { return Promise.resolve(); },
       admin: function(op, p) {
@@ -946,6 +986,11 @@ window.MX_CONFIG = { api: "https://script.google.com/macros/s/AKfycbwm-I-BnQ5bHP
           else { var k = LOCAL.users.findIndex(function(x) { return x.id === p.id; }); if (k >= 0) { var o = LOCAL.users[k]; o.nombre = p.nombre; o.saludo = p.saludo || ''; o.usuario = p.usuario; o.rol = p.rol; o.programas = p.programas || []; if (p.clave) o.clave = p.clave; } }
         } else if (op === 'borrarUsuario') { if (p.id === u.id) return fail('propio'); LOCAL.users = LOCAL.users.filter(function(x) { return x.id !== p.id; }); }
         else if (op === 'config') { LOCAL.cfg = Object.assign(LOCAL.cfg, p); }
+        else if (op === 'acta') { var dd = p.datos; dd.firmas = {}; var ia = LOCAL.actas.findIndex(function(x) { return x.id === p.id; }); var ob = Object.assign({}, dd, { id: p.id || id('a'), pid: p.pid, estado: 'borrador', upd: Date.now(), num: ia >= 0 ? (LOCAL.actas[ia].num || '') : '' }); ob.elegidos = []; (ob.grupos || []).forEach(function(g) { g.l.forEach(function(q) { ob.elegidos.push(q); }); }); if (ia >= 0) LOCAL.actas[ia] = ob; else LOCAL.actas.push(ob); }
+        else if (op === 'actaSeq') { LOCAL.cfg.actaSeq = LOCAL.cfg.actaSeq || {}; LOCAL.cfg.actaSeq[p.anio] = Math.max(1, Math.round(p.n)); }
+        else if (op === 'actaEnviar') { var ie = LOCAL.actas.filter(function(x) { return x.id === p.id; })[0]; if (ie) ie.estado = 'enviada'; }
+        else if (op === 'actaBorrar') { LOCAL.actas = LOCAL.actas.filter(function(x) { return x.id !== p.id; }); }
+        else if (op === 'entrevista') { if (p.secs) LOCAL.cfg.entrev = { secs: p.secs }; else delete LOCAL.cfg.entrev; }
         return Promise.resolve({ ok: true });
       }
     };
@@ -960,8 +1005,9 @@ window.MX_CONFIG = { api: "https://script.google.com/macros/s/AKfycbwm-I-BnQ5bHP
   function crearStore(token) { return DEMO ? LocalStore(token) : ScriptStore(token); }
 
   function aplicar(d) {
-    DB.progs = d.progs || []; DB.cands = d.cands || []; DB.evaluadores = d.evaluadores || {}; DB.cfg = d.cfg || DB.cfg; DB.users = d.users || [];
+    DB.progs = d.progs || []; DB.cands = d.cands || []; DB.evaluadores = d.evaluadores || {}; DB.cfg = d.cfg || DB.cfg; DB.users = d.users || []; DB.actas = d.actas || [];
     DB.cfg.comps = DB.cfg.comps || []; DB.cfg.wcomp = DB.cfg.wcomp || { '*': { bas: 20, cli: 20, cul: 20, ent: 40 } }; DB.cfg.totalModo = DB.cfg.totalModo || 'auto';
+    aplicarEntrev(DB.cfg.entrev);
     var evals = d.evals || {};
     Object.keys(dirty).forEach(function(cid) { var mine = recDe(cid, sess.yo.id); evals[cid] = evals[cid] || {}; if (mine) evals[cid][sess.yo.id] = mine; });
     DB.evals = evals;
@@ -1023,6 +1069,7 @@ window.MX_CONFIG = { api: "https://script.google.com/macros/s/AKfycbwm-I-BnQ5bHP
     if (p[0] === 'ponderado') return { tipo: 'consolidado' };
     if (p[0] === 'comparativo') return { tipo: 'consolidado' };
     if (p[0] === 'admin') return { tipo: 'admin' };
+    if (p[0] === 'actas') return { tipo: 'actas' };
     return { tipo: 'inicio' };
   }
   function ir(h) { try { location.hash = h; } catch (e) {} pintar(); }
@@ -1042,6 +1089,7 @@ window.MX_CONFIG = { api: "https://script.google.com/macros/s/AKfycbwm-I-BnQ5bHP
       '<span class="mx-chip" id="mx-sync" role="status"></span></div>' +
       '<div class="mx-chips"><button class="mx-pillink" type="button" data-go="">Inicio</button>' +
       '<button class="mx-pillink" type="button" data-go="consolidado">Consolidado</button>' +
+      '<button class="mx-pillink" type="button" data-go="actas">Actas</button>' +
       (y.rol === 'admin' ? '<button class="mx-pillink" type="button" data-go="admin">Administración</button>' : '') +
       '<button class="mx-pillink tour" type="button" data-tour="boton">▶ Dame mi recorrido virtual</button>' +
       '<button class="mx-pillink" type="button" data-act="actualizar">Actualizar</button>' +
@@ -1062,6 +1110,7 @@ window.MX_CONFIG = { api: "https://script.google.com/macros/s/AKfycbwm-I-BnQ5bHP
     else if (r.tipo === 'programa') { var p = progDe(r.id); if (p) { prog = p.id; ssSet('mx_prog', prog); vistaPrograma(); } else vistaInicio(); }
     else if (r.tipo === 'consolidado') vistaConsolidado();
     else if (r.tipo === 'admin' && esAdmin()) vistaAdmin();
+    else if (r.tipo === 'actas') vistaActas();
     else if (mp.length === 1) { prog = mp[0].id; vistaPrograma(); }
     else vistaInicio();
     setEstado('ok');
@@ -1072,6 +1121,7 @@ window.MX_CONFIG = { api: "https://script.google.com/macros/s/AKfycbwm-I-BnQ5bHP
     else if (vista.tipo === 'programa') vistaPrograma();
     else if (vista.tipo === 'consolidado') { if (!enCampo) vistaConsolidado(true); }
     else if (vista.tipo === 'cand') refrescarForm(vista.id, true);
+    else if (vista.tipo === 'actas') { if (!enCampo && !actD && !actFirma) vistaActas(); }
     else if (vista.tipo === 'admin') { if (!enCampo && !document.querySelector('[data-confirm].on')) vistaAdmin(); }
   }
 
@@ -1153,7 +1203,7 @@ window.MX_CONFIG = { api: "https://script.google.com/macros/s/AKfycbwm-I-BnQ5bHP
   function tourSilenciar(v) { try { if (v) localStorage.setItem(tourKey(), '1'); else localStorage.removeItem(tourKey()); } catch (e) {} }
   function $q(sel) { return document.querySelector(sel); }
   function hashDe(h) { return String(h || '').replace(/^#\/?/, ''); }
-  var T_CALCULO = 'La entrevista pesa así: Motivaciones 10 %, Antecedentes académicos 30 %, Laborales 20 %, Habilidades personales 30 % y Aspiraciones 10 % (resultado de 0 a 3). La plataforma une las calificaciones de la Decanatura, la Jefatura y la Coordinación, y solo cuenta las entrevistas completas. El resultado global combina el examen y la entrevista según los porcentajes que define la Jefatura (por defecto 60 % y 40 %); si falta alguna nota del examen queda «pendiente».';
+  function tCalculo() { return 'La entrevista pesa así: ' + SEC.map(function(z) { return z.t + ' ' + pnum(z.w * 100) + ' %'; }).join(', ') + ' (resultado de 0 a 3). La plataforma une las calificaciones de la Decanatura, la Jefatura y la Coordinación, y solo cuenta las entrevistas completas. El resultado global combina el examen y la entrevista según los porcentajes que define la Jefatura (por defecto 60 % y 40 %); si falta alguna nota del examen queda «pendiente».'; }
   function tourPasos() {
     var rol = sess.yo.rol, mp = misProgs(), pr = mp.filter(function(x) { return candsDe(x.id).length; })[0] || mp[0], c0 = pr ? candsDe(pr.id)[0] : null;
     var rp = pr ? '#/programa/' + pr.id : '#/', rc = c0 ? '#/cand/' + c0.id : null, P = [];
@@ -1180,7 +1230,7 @@ window.MX_CONFIG = { api: "https://script.google.com/macros/s/AKfycbwm-I-BnQ5bHP
     P.push({ ruta: '#/consolidado', sel: '.pw-panel', t: 'Consolidado ponderado y ponderación aplicada', x: 'En la parte de arriba del Consolidado ves cómo se calcula el resultado: el peso de cada entrevistador (franja pequeña), el desglose del examen (Básicas, Clínicas y Cultura), el de la entrevista por secciones y el resultado global.' + (rol === 'admin' ? ' Como Jefatura puedes pulsar «Editar pesos», cambiarlos y «Aplicar pesos»: todo se recalcula al instante.' : ' La Jefatura de Posgrados puede modificar los pesos.') });
     P.push({ ruta: '#/consolidado', sel: '.pw-blk', t: 'Consolidado igual al Excel', x: 'Aquí está todo el consolidado como en tu Excel: puntaje (Pt) y posición (Rn) de Básicas, Clínicas, Cultura, cada sección de la entrevista, el total y el global, más Riesgo y Bonos. Debajo ves, candidato por candidato, qué porcentaje logró en cada parte. Puedes descargarlo en Excel.' });
     P.push({ ruta: '#/consolidado', sel: '.cp-sec', t: 'Comparativo entre entrevistadores', x: 'Al final ves si los entrevistadores coinciden: la nota de cada uno, la diferencia y la alerta «Revisar» (diferencia de 1,0 o más), la posición según cada uno y, por sección, en qué punto discrepan.' });
-    P.push({ ruta: '#/consolidado', t: 'Cómo se calcula el resultado', x: T_CALCULO });
+    P.push({ ruta: '#/consolidado', t: 'Cómo se calcula el resultado', x: tCalculo() });
     if (rol === 'admin') {
       var tb = function(tab) { return function() { admTab = tab; }; };
       P.push({ ruta: '#/admin', pre: tb('progs'), sel: '.mx-tabs', t: 'Administración', x: 'Solo tú ves esta sección. Tiene cinco pestañas que se recorren en orden: Programas, Candidatos, Usuarios y claves, Ajustes y Cierre y descargas.' });
@@ -1391,21 +1441,21 @@ window.MX_CONFIG = { api: "https://script.google.com/macros/s/AKfycbwm-I-BnQ5bHP
     if (accCand !== id) {
       accCand = id; accAb = {};
       var prim = null; SEC.some(function(s) { return s.ids.some(function(ci) { if (rec.r[ci] === undefined) { prim = s.id; return true; } return false; }); });
-      accAb[prim || 'I'] = true;
+      accAb[prim || (SEC[0] && SEC[0].id)] = true;
     }
     var accAb2 = accAb;
     var secs = SEC.map(function(s, si) {
       var crits = s.ids.map(function(cid) {
         var m = PREG[cid], v = rec.r[cid], na = (v === 'na');
-        return '<div class="mx-crit" id="cr-' + cid.replace('.', '_') + '"><div class="k"><span>Criterio ' + cid + ' · ' + esc(m.t) + '</span></div>' +
+        return '<div class="mx-crit" id="cr-' + cid.replace('.', '_') + '"><div class="k"><span>Criterio ' + critRot(cid) + ' · ' + esc(m.t) + '</span></div>' +
           '<p class="q">' + esc(m.q.replace('{P}', P)) + '</p>' + (m.nota ? '<p class="hint">' + esc(m.nota) + '</p>' : '') +
           '<div class="mx-lvs">' + NIV.map(function(n) { return nivelHtml(cid, n, val(rec.r, cid)); }).join('') + '</div>' +
           (m.na ? '<div class="mx-na"><button type="button" class="mx-b" aria-pressed="' + na + '" data-c="' + cid + '" data-v="na">' + esc(m.na) + '</button></div>' : '') + '</div>';
       }).join('');
-      var extra = s.id === 'II' ? '<div class="mx-crit" style="border-left-color:var(--sky)"><div class="k"><span>Pregunta complementaria · sin calificación</span></div><p class="q">' + esc(PREG_EXTRA_II) + '</p><p class="hint">Registra la respuesta en las observaciones de la sección.</p></div>' : '';
+      var extra = s.extra ? '<div class="mx-crit" style="border-left-color:var(--sky)"><div class="k"><span>Pregunta complementaria · sin calificación</span></div><p class="q">' + esc(s.extra) + '</p><p class="hint">Registra la respuesta en las observaciones de la sección.</p></div>' : '';
       var bon = rec.bon[s.id] === 1, bno = rec.bon[s.id] === 0;
       var abierta = !!accAb2[s.id], sg = SEC[si + 1];
-      return '<section class="mx-acc' + (abierta ? ' open' : '') + '" id="acc-' + s.id + '"><button type="button" class="mx-secbar mx-acch" data-acc="' + s.id + '" aria-expanded="' + abierta + '" aria-controls="accb-' + s.id + '"><span>' + s.id + '. ' + esc(s.t) + ' (' + Math.round(s.w * 100) + ' %)</span><span class="sc" id="sc-' + s.id + '"></span><i class="chev" aria-hidden="true"></i></button><div class="mx-accb" id="accb-' + s.id + '"' + (abierta ? '' : ' hidden') + '>' + crits + (s.id === 'I' ? riesgo : '') + extra +
+      return '<section class="mx-acc' + (abierta ? ' open' : '') + '" id="acc-' + s.id + '"><button type="button" class="mx-secbar mx-acch" data-acc="' + s.id + '" aria-expanded="' + abierta + '" aria-controls="accb-' + s.id + '"><span>' + s.id + '. ' + esc(s.t) + ' (' + Math.round(s.w * 100) + ' %)</span><span class="sc" id="sc-' + s.id + '"></span><i class="chev" aria-hidden="true"></i></button><div class="mx-accb" id="accb-' + s.id + '"' + (abierta ? '' : ' hidden') + '>' + crits + (si === 0 ? riesgo : '') + extra +
         '<div class="mx-extra bon"><h4><span class="bono-tag">★ Bono</span> Bonificación de la sección</h4><div class="mx-yn" style="padding:0"><p>¿Asignas bonificación al candidato en esta sección?</p><div class="mx-seg">' +
         '<button type="button" class="mx-b yes" aria-pressed="' + bon + '" data-bon="' + s.id + '" data-v="1">' + IC.yes + ' Sí</button>' +
         '<button type="button" class="mx-b bn" aria-pressed="' + bno + '" data-bon="' + s.id + '" data-v="0">' + IC.no + ' No</button></div></div>' +
@@ -1440,9 +1490,9 @@ window.MX_CONFIG = { api: "https://script.google.com/macros/s/AKfycbwm-I-BnQ5bHP
     SEC.forEach(function(s) { var e = $('sc-' + s.id); if (e) e.textContent = k.sec[s.id] == null ? 'Sin calificar' : f2(k.sec[s.id]) + ' de 3'; });
     var rdEl = $('sc-rd'); if (rdEl) rdEl.textContent = k.rdAns ? k.rd + ' de 5' + (k.rdAns < 5 ? ' · ' + k.rdAns + ' respondidas' : '') : 'Sin responder';
     $('ft-tot').textContent = k.ent == null ? '—' : f2(k.ent) + ' / 3';
-    $('ft-sub').textContent = k.ent == null ? 'Total de la entrevista (se calcula al calificar las 5 secciones)' : 'Total de la entrevista (ponderado)';
+    $('ft-sub').textContent = k.ent == null ? 'Total de la entrevista (se calcula al calificar las ' + SEC.length + ' secciones)' : 'Total de la entrevista (ponderado)';
     $('ft-bar').style.width = Math.round(k.ans / k.n * 100) + '%'; $('ft-bar').className = k.completa ? 'full' : '';
-    $('ft-det').textContent = 'Bonos: ' + k.bon + ' de 5 · Riesgo de deserción: ' + (k.rdAns ? k.rd : '—') + ' de 5';
+    $('ft-det').textContent = 'Bonos: ' + k.bon + ' de ' + SEC.length + ' · Riesgo de deserción: ' + (k.rdAns ? k.rd : '—') + ' de 5';
     if (remoto) return;
     [].forEach.call(document.querySelectorAll('[data-c]'), function(b) { var v = b.getAttribute('data-v'), cur = rec && rec.r[b.getAttribute('data-c')]; b.setAttribute('aria-pressed', String(String(cur) === v)); });
     [].forEach.call(document.querySelectorAll('[data-bon]'), function(b) { b.setAttribute('aria-pressed', String(rec && rec.bon[b.getAttribute('data-bon')] === +b.getAttribute('data-v'))); });
@@ -1485,7 +1535,6 @@ window.MX_CONFIG = { api: "https://script.google.com/macros/s/AKfycbwm-I-BnQ5bHP
     rows.sort(function(a, b) { if (a.glob == null && b.glob == null) return norm(nomC(a.c)) < norm(nomC(b.c)) ? -1 : 1; if (a.glob == null) return 1; if (b.glob == null) return -1; return b.glob - a.glob; });
     return rows;
   }
-  var SEC_CORTO = { I: 'Motivaciones', II: 'Antec. académicos', III: 'Antec. laborales', IV: 'Habilidades personales', V: 'Aspiraciones' };
   var ROL_NOM = { decana: 'Decanatura', admin: 'Jefatura', coord: 'Coordinación' };
   var ROL_COL = { decana: '#1f5fa8', admin: '#2f9ad8', coord: '#7aa93a' };
   var cmpState = { cid: '' };
@@ -1511,12 +1560,38 @@ window.MX_CONFIG = { api: "https://script.google.com/macros/s/AKfycbwm-I-BnQ5bHP
   function pwRank(rows) {
     var ms = rows.map(function(x) { return metricas(x.c, 'comb'); });
     var g = function(f) { return rankear(ms, f); };
-    return { ms: ms, bas: g(function(m) { return m.ex.bas; }), cli: g(function(m) { return m.ex.cli; }), cul: g(function(m) { return m.ex.cul; }), tot: g(function(m) { return m.ex.pct; }),
-      I: g(function(m) { return m.sec.I; }), II: g(function(m) { return m.sec.II; }), III: g(function(m) { return m.sec.III; }), IV: g(function(m) { return m.sec.IV; }), V: g(function(m) { return m.sec.V; }), ent: g(function(m) { return m.ent; }), glob: g(function(m) { return m.glob; }) };
+    var o = { ms: ms, bas: g(function(m) { return m.ex.bas; }), cli: g(function(m) { return m.ex.cli; }), cul: g(function(m) { return m.ex.cul; }), tot: g(function(m) { return m.ex.pct; }),
+      ent: g(function(m) { return m.ent; }), glob: g(function(m) { return m.glob; }) };
+    SEC.forEach(function(z) { o[z.id] = g(function(m) { return m.sec ? m.sec[z.id] : null; }); });
+    return o;
   }
   function rnTd(r) { return '<td class="rn' + (r === 1 ? ' one' : '') + '">' + (r === '' ? '—' : r) + '</td>'; }
   function esSel(R, i, cupos, g) { return !!(cupos && g != null && R.glob[i] !== '' && R.glob[i] <= cupos); }
   function rnSel(r, sel) { return sel ? '<td class="rn ok"><span class="gsel" title="Seleccionado: dentro de los cupos">' + r + '</span></td>' : rnTd(r); }
+  /* Candidatos elegidos de un programa, en orden de selección (según los cupos vigentes). */
+  function seleccionados(pid) {
+    var rows = filasPond(pid), R = pwRank(rows), p = progDe(pid), cu = (p && p.cupos) || 0, out = [];
+    rows.forEach(function(x, i) { if (esSel(R, i, cu, noAsiste(x.c) ? null : x.glob)) out.push({ c: x.c, rn: R.glob[i], glob: x.glob }); });
+    return out.sort(function(a, b) { return a.rn - b.rn; });
+  }
+  function cuposPanel(V) {
+    var ed = esAdmin();
+    var filas = V.pids.map(function(pid) {
+      var p = progDe(pid) || {}, cu = p.cupos || 0, sel = seleccionados(pid), n = candsDe(pid).length;
+      var ctl = ed ? '<span class="cup-ctl"><button type="button" class="mx-btn sm sec" data-cup="-" data-pid="' + esc(pid) + '" aria-label="Quitar un cupo"' + (cu <= 0 ? ' disabled' : '') + '>−</button><input class="mx-in" data-cupin="' + esc(pid) + '" inputmode="numeric" value="' + cu + '" aria-label="Cupos de ' + esc(p.nombre) + '" style="width:64px;text-align:center"><button type="button" class="mx-btn sm sec" data-cup="+" data-pid="' + esc(pid) + '" aria-label="Agregar un cupo">+</button></span>' : '<b>' + (cu || '—') + '</b>';
+      var lista = sel.length ? '<ol class="cup-ol">' + sel.map(function(x) { return '<li>' + esc(nomC(x.c)) + ' <small>(' + f2(x.glob) + ')</small></li>'; }).join('') + '</ol>' : '<span class="mx-muted">' + (cu ? 'Aún sin resultados completos' : 'Define los cupos para ver los elegidos') + '</span>';
+      var exceso = cu && n && cu > n ? '<small class="mx-muted"> · hay más cupos que candidatos</small>' : '';
+      return '<tr><td><b>' + esc(p.nombre) + '</b></td><td>' + ctl + exceso + '</td><td class="num">' + sel.length + ' de ' + n + '</td><td>' + lista + '</td></tr>';
+    }).join('');
+    return '<section class="mx-card2" id="cup-panel" style="margin-top:14px"><div><h3>Cupos y selección</h3><p class="mx-muted" style="margin:6px 0 10px">' + (ed ? 'Ajusta aquí el número de cupos de cada programa (por ejemplo, de 2 a 3). Los elegidos se marcan de inmediato, en orden de selección según el resultado global, y el cambio queda guardado.' : 'Número de cupos por programa y candidatos elegidos en orden de selección (definidos por la Jefatura de Posgrados).') + '</p></div>' +
+      '<p class="mx-msg" id="cup-msg" role="status" aria-live="polite"></p><div class="mx-tw"><table class="mx-tb" style="min-width:640px"><thead><tr><th>Programa</th><th>Cupos</th><th>Elegidos</th><th>Orden de selección</th></tr></thead><tbody>' + filas + '</tbody></table></div></section>';
+  }
+  function cupMsg(t, bad) { var m = document.getElementById('cup-msg'); if (m) { m.textContent = t; m.style.color = bad ? 'var(--badtx)' : 'var(--blue)'; } }
+  function guardarCupos(pid, n) {
+    var p = progDe(pid); if (!p || !esAdmin()) return; n = Math.max(0, Math.min(99, Math.round(n) || 0)); var ant = p.cupos || 0; if (n === ant) { vistaConsolidado(true); return; }
+    p.cupos = n; vistaConsolidado(true); cupMsg('Guardando…');
+    Store.admin('programa', { id: pid, nombre: p.nombre, cupos: n }).then(function() { cupMsg('Cupos de «' + p.nombre + '»: ' + n + '. Cambio guardado.'); }).catch(function() { p.cupos = ant; vistaConsolidado(true); cupMsg('No se pudo guardar el cambio de cupos. Se dejó el valor anterior.', true); });
+  }
   function selTag(sel, r) { return sel ? '<span class="sel-tag">✔ Seleccionado · puesto ' + r + '</span>' : ''; }
   var PTRN = '<th class="num sub">Pt</th><th class="num sub">Rn</th>';
   function naChip(c) { return noAsiste(c) ? '<span class="na-tag">No asiste</span>' : ''; }
@@ -1555,15 +1630,15 @@ window.MX_CONFIG = { api: "https://script.google.com/macros/s/AKfycbwm-I-BnQ5bHP
     var rows = filasPond(pid), R = pwRank(rows), p = progDe(pid), cupos = (p && p.cupos) || 0, mx = DB.cfg.examMax || 300, EX = extrasDe([pid]), RX = EX.map(function(k) { return extRank(R.ms, k); });
     var n = function(v) { return v == null ? '—' : f2(v); }, e0 = function(v) { return v == null ? '—' : f0(v); };
     var g = function(t, sub, cl, cs) { return '<th class="g' + (cl ? ' ' + cl : '') + '" colspan="' + cs + '">' + t + (sub ? '<small>' + sub + '</small>' : '') + '</th>'; };
-    var h = '<tr><th rowspan="3" style="min-width:170px">Candidato</th>' + g('Examen', 'de ' + mx, '', 8 + 2 * EX.length) + g('Entrevista', 'de 3', 'g2', 12) + g('Global', '', '', 2) + '<th rowspan="3">Riesgo<small>de 5</small></th><th rowspan="3">Bonos</th></tr>' +
+    var h = '<tr><th rowspan="3" style="min-width:170px">Candidato</th>' + g('Examen', 'de ' + mx, '', 8 + 2 * EX.length) + g('Entrevista', 'de 3', 'g2', 2 * SEC.length + 2) + g('Global', '', '', 2) + '<th rowspan="3">Riesgo<small>de 5</small></th><th rowspan="3">Bonos</th></tr>' +
       '<tr>' + ['Básicas', 'Clínicas', 'Cultura', 'Total'].map(function(x) { return g(x, '', '', 2); }).join('') + EX.map(function(k) { return g(esc(k.nombre), 'de ' + pnum(k.max), '', 2); }).join('') + SEC.map(function(z) { return g(esc(SEC_CORTO[z.id] || z.t), '', 'g2', 2); }).join('') + g('Total', '', 'g2', 2) + g('Ponderado', '', '', 2) + '</tr>' +
-      '<tr>' + new Array(11 + EX.length).join(PTRN) + PTRN + '</tr>';
+      '<tr>' + new Array(6 + SEC.length + EX.length).join(PTRN) + PTRN + '</tr>';
     var b = rows.map(function(x, i) { var m = R.ms[i], e = m.ex, top = esSel(R, i, cupos, noAsiste(x.c) ? null : x.glob);
       return '<tr class="' + (top ? 'ok' : '') + '"><td class="nm"><b>' + esc(nomC(x.c)) + '</b>' + naChip(x.c) + selTag(top, R.glob[i]) + '</td>' +
         '<td class="num">' + (e.na ? 'N.A.' : e0(e.bas)) + '</td>' + rnTd(R.bas[i]) + '<td class="num">' + (e.nac ? 'N.A.' : e0(e.cli)) + '</td>' + rnTd(R.cli[i]) + '<td class="num">' + (e.nau ? 'N.A.' : e0(e.cul)) + '</td>' + rnTd(R.cul[i]) + '<td class="num tot">' + (e.blkNA ? 'N.A.' : e0(e.tot) + (e.parcial ? '<small class="of"> /' + pnum(e.mx) + '</small>' : '')) + '</td>' + rnTd(R.tot[i]) + EX.map(function(k, j) { return '<td class="num">' + extTxt(e, k, e0) + '</td>' + rnTd(RX[j][i]); }).join('') +
         SEC.map(function(z) { return '<td class="num">' + n(m.sec ? m.sec[z.id] : null) + '</td>' + rnTd(R[z.id][i]); }).join('') + '<td class="num tot">' + n(m.ent) + '</td>' + rnTd(R.ent[i]) +
         '<td class="num tot pos">' + n(m.glob) + '</td>' + rnSel(R.glob[i], top) + '<td class="num">' + (m.rd == null ? '—' : f1(m.rd)) + '</td><td class="num">' + (m.bon == null ? '—' : f1(m.bon)) + '</td></tr>'; }).join('');
-    return pwTabla('Consolidado ponderado', h, b, 27 + 2 * EX.length);
+    return pwTabla('Consolidado ponderado', h, b, 17 + 2 * SEC.length + 2 * EX.length);
   }
   function selProgHtml(id, mp) {
     return (mp.length > 1 || veTodo()) ? '<div class="mx-fld"><label class="mx-lbl" for="' + id + '">Programa</label><select class="mx-in" id="' + id + '">' + (veTodo() ? '<option value="todos"' + (prog === 'todos' ? ' selected' : '') + '>Todos los programas</option>' : '') +
@@ -1681,7 +1756,7 @@ window.MX_CONFIG = { api: "https://script.google.com/macros/s/AKfycbwm-I-BnQ5bHP
       '<p class="mx-muted" id="mx-leyenda"></p><div id="mx-tabla"></div>' + descargasHtml();
     APP.innerHTML = barra() + band('Consolidado', esc(V.tit || ''), IC.table) + panelPond() +
       '<div class="mx-toolbar" style="margin-top:14px">' + selProgHtml('pw-cp', mp) + '<div class="mx-fld" style="flex:0 0 auto"><span class="mx-lbl">Descarga</span><button class="mx-btn sec sm" type="button" data-act="dlpw">Descargar este consolidado ponderado (Excel)</button></div></div>' +
-      pondHtml(V) +
+      cuposPanel(V) + pondHtml(V) +
       blkAcc('det', 'Consolidado por entrevistador', 'Puntaje de cada persona por separado, bonos, observaciones y descargas en Excel.', det);
     var ce = document.getElementById('mx-ce'); if (ce && consState.ev !== 'comb') ce.value = consState.ev;
     if (!suave) window.scrollTo(0, 0);
@@ -1692,9 +1767,9 @@ window.MX_CONFIG = { api: "https://script.google.com/macros/s/AKfycbwm-I-BnQ5bHP
     var ms = cs.map(function(c) { return metricas(c, ev); });
     var R = {
       bas: rankear(ms, function(m) { return m.ex.bas; }), cli: rankear(ms, function(m) { return m.ex.cli; }), cul: rankear(ms, function(m) { return m.ex.cul; }), tot: rankear(ms, function(m) { return m.ex.pct; }),
-      I: rankear(ms, function(m) { return m.sec.I; }), II: rankear(ms, function(m) { return m.sec.II; }), III: rankear(ms, function(m) { return m.sec.III; }), IV: rankear(ms, function(m) { return m.sec.IV; }), V: rankear(ms, function(m) { return m.sec.V; }),
       ent: rankear(ms, function(m) { return m.ent; }), glob: rankear(ms, function(m) { return m.glob; })
     };
+    SEC.forEach(function(z) { R[z.id] = rankear(ms, function(m) { return m.sec ? m.sec[z.id] : null; }); });
     var EX = extrasDe([pid]), RX = EX.map(function(k) { return extRank(ms, k); });
     var idx = ms.map(function(m, i) { return i; });
     if (consState.orden === 'glob') idx.sort(function(a, b) { var ga = ms[a].glob, gb = ms[b].glob; if (ga == null && gb == null) return a - b; if (ga == null) return 1; if (gb == null) return -1; return gb - ga; });
@@ -1706,15 +1781,15 @@ window.MX_CONFIG = { api: "https://script.google.com/macros/s/AKfycbwm-I-BnQ5bHP
       var top = esSel(R, i, cupos, noAsiste(m.c) ? null : m.glob);
       return '<tr class="' + (top ? 'ok ' : '') + (cut ? 'cut ' : '') + (consState.exp[c.id] ? 'sel' : '') + '"><td class="nm"><button type="button" class="tg" data-det="' + esc(c.id) + '" aria-expanded="' + (consState.exp[c.id] ? 'true' : 'false') + '"><span class="car" aria-hidden="true">' + (consState.exp[c.id] ? '▾' : '▸') + '</span> ' + esc(nomC(c)) + '</button>' + naChip(c) + selTag(top, R.glob[i]) + chipsExtra(c) + '</td>' +
         '<td class="num">' + (m.ex.na ? 'N.A.' : f0(m.ex.bas)) + '</td>' + rn(R.bas[i]) + '<td class="num">' + (m.ex.nac ? 'N.A.' : f0(m.ex.cli)) + '</td>' + rn(R.cli[i]) + '<td class="num">' + (m.ex.nau ? 'N.A.' : f0(m.ex.cul)) + '</td>' + rn(R.cul[i]) + '<td class="num tot">' + (m.ex.blkNA ? 'N.A.' : f0(m.ex.tot) + (m.ex.parcial ? '<small class="of"> /' + pnum(m.ex.mx) + '</small>' : '')) + '</td>' + rn(R.tot[i]) + EX.map(function(k, j) { return '<td class="num">' + extTxt(m.ex, k, f0) + '</td>' + rn(RX[j][i]); }).join('') +
-        pt(m.sec.I) + rn(R.I[i]) + pt(m.sec.II) + rn(R.II[i]) + pt(m.sec.III) + rn(R.III[i]) + pt(m.sec.IV) + rn(R.IV[i]) + pt(m.sec.V) + rn(R.V[i]) + '<td class="num tot">' + f2(m.ent) + '</td>' + rn(R.ent[i]) +
-        '<td class="num tot pos">' + f2(m.glob) + '</td>' + (top ? rnSel(R.glob[i], true) : rn(R.glob[i])) + '<td class="num">' + (m.rd == null ? '—' : f1(m.rd)) + '</td><td class="num">' + (m.bon == null ? '—' : (ev === 'comb' ? f1(m.bon) : f0(m.bon))) + '</td><td class="num">' + esc(m.est) + '</td></tr>' + (consState.exp[c.id] ? '<tr class="exp"><td colspan="' + (26 + 2 * EX.length) + '"><div class="mx-obs-grid">' + evCards(c) + '</div></td></tr>' : '');
+        SEC.map(function(z) { return pt(m.sec ? m.sec[z.id] : null) + rn(R[z.id][i]); }).join('') + '<td class="num tot">' + f2(m.ent) + '</td>' + rn(R.ent[i]) +
+        '<td class="num tot pos">' + f2(m.glob) + '</td>' + (top ? rnSel(R.glob[i], true) : rn(R.glob[i])) + '<td class="num">' + (m.rd == null ? '—' : f1(m.rd)) + '</td><td class="num">' + (m.bon == null ? '—' : (ev === 'comb' ? f1(m.bon) : f0(m.bon))) + '</td><td class="num">' + esc(m.est) + '</td></tr>' + (consState.exp[c.id] ? '<tr class="exp"><td colspan="' + (14 + 2 * SEC.length + 2 * EX.length) + '"><div class="mx-obs-grid">' + evCards(c) + '</div></td></tr>' : '');
     }).join('');
     var ptRn = '<th class="num sub">Pt</th><th class="num sub">Rn</th>', sub = '';
-    for (var q = 0; q < 11 + EX.length; q++) sub += ptRn;
-    var head = '<tr><th rowspan="3" style="min-width:170px">Candidato</th><th class="g" colspan="' + (8 + 2 * EX.length) + '">Examen (de ' + (DB.cfg.examMax || 300) + ')</th><th class="g g2" colspan="12">Entrevista (de 3)</th><th class="g" colspan="2">Global</th>' +
+    for (var q = 0; q < 6 + SEC.length + EX.length; q++) sub += ptRn;
+    var head = '<tr><th rowspan="3" style="min-width:170px">Candidato</th><th class="g" colspan="' + (8 + 2 * EX.length) + '">Examen (de ' + (DB.cfg.examMax || 300) + ')</th><th class="g g2" colspan="' + (2 * SEC.length + 2) + '">Entrevista (de 3)</th><th class="g" colspan="2">Global</th>' +
       '<th rowspan="3">Riesgo<small>de 5</small></th><th rowspan="3">Bonos</th><th rowspan="3">' + (ev === 'comb' ? 'Entrevistas completas' : 'Estado') + '</th></tr>' +
       '<tr>' + ['Básicas', 'Clínicas', 'Cultura', 'Total'].map(function(x) { return '<th class="g" colspan="2">' + x + '</th>'; }).join('') + EX.map(function(k) { return '<th class="g" colspan="2">' + esc(k.nombre) + '</th>'; }).join('') +
-      ['I', 'II', 'III', 'IV', 'V'].map(function(s) { return '<th class="g g2" colspan="2">' + SEC_CORTO[s] + '</th>'; }).join('') + '<th class="g g2" colspan="2">Total</th><th class="g" colspan="2">Ponderado</th></tr>' +
+      SEC.map(function(z) { return '<th class="g g2" colspan="2">' + esc(SEC_CORTO[z.id] || z.t) + '</th>'; }).join('') + '<th class="g g2" colspan="2">Total</th><th class="g" colspan="2">Ponderado</th></tr>' +
       '<tr>' + sub + '</tr>';
     return '<div class="mx-card2" style="margin-bottom:16px;padding:14px 16px"><h3>' + esc(p ? p.nombre : '') + ' <span class="mx-chip">' + cs.length + ' candidatos · ' + cuposTxt(p) + '</span></h3>' +
       (cs.length ? '<div class="mx-tw" style="margin-top:10px"><table class="mx-tb"><thead>' + head + '</thead><tbody>' + rows + '</tbody></table></div>' : '<p class="mx-vacio" style="margin-top:10px">Sin candidatos cargados.</p>') + '</div>';
@@ -1757,7 +1832,7 @@ window.MX_CONFIG = { api: "https://script.google.com/macros/s/AKfycbwm-I-BnQ5bHP
         (rec.obs && String(rec.obs.gen || '').trim() ? '<div class="ob"><b>Observaciones generales:</b> ' + esc(rec.obs.gen) + '</div>' : '');
       return '<div class="mx-ev">' + cab + ' · ' + (k.completa ? 'entrevista completa' : 'en curso (' + k.ans + ' de ' + k.n + ')') + '</small>' +
         '<ul>' + SEC.map(function(s) { return '<li>' + esc(SEC_CORTO[s.id]) + ': <b>' + f2(k.sec[s.id]) + '</b></li>'; }).join('') + '<li>Total entrevista: <b>' + f2(k.ent) + '</b> de 3</li>' +
-        '<li>Bonificación (' + k.bon + ' de 5): ' + (bons.length ? '<b>' + esc(bons.join('; ')) + '</b>' : 'ninguna') + '</li>' +
+        '<li>Bonificación (' + k.bon + ' de ' + SEC.length + '): ' + (bons.length ? '<b>' + esc(bons.join('; ')) + '</b>' : 'ninguna') + '</li>' +
         '<li>Riesgo de deserción (' + (k.rdAns ? k.rd : '—') + ' de 5): ' + (rds.length ? esc(rds.join('; ')) : (k.rdAns ? 'sin factores de riesgo' : 'sin responder')) + '</li></ul>' + (obs || '<div class="ob">Sin observaciones.</div>') + '</div>';
     }).join('');
   }
@@ -1773,34 +1848,35 @@ window.MX_CONFIG = { api: "https://script.google.com/macros/s/AKfycbwm-I-BnQ5bHP
     return xlsxP;
   }
   function r2(v) { if (v == null || isNaN(v)) return ''; return Math.round(v * 10) / 10; }
-  var HCONS = ['Candidato', 'Documento', 'Básicas (Pt)', 'Básicas (Rn)', 'Clínicas (Pt)', 'Clínicas (Rn)', 'Cultura (Pt)', 'Cultura (Rn)', 'Total examen (Pt)', 'Total examen (Rn)', 'Motivaciones (Pt)', 'Motivaciones (Rn)', 'A. académicos (Pt)', 'A. académicos (Rn)', 'A. laborales (Pt)', 'A. laborales (Rn)', 'Hab. personales (Pt)', 'Hab. personales (Rn)', 'Aspiraciones (Pt)', 'Aspiraciones (Rn)', 'Total entrevista (Pt)', 'Total entrevista (Rn)', 'Global (Pt)', 'Global (Rn)', 'Riesgo deserción (de 5)', 'Bonos', 'Entrevistas completas'];
+  function hcons() { var h = ['Candidato', 'Documento', 'Básicas (Pt)', 'Básicas (Rn)', 'Clínicas (Pt)', 'Clínicas (Rn)', 'Cultura (Pt)', 'Cultura (Rn)', 'Total examen (Pt)', 'Total examen (Rn)'];
+    SEC.forEach(function(z) { h.push((SEC_CORTO[z.id] || z.t) + ' (Pt)', (SEC_CORTO[z.id] || z.t) + ' (Rn)'); });
+    return h.concat(['Total entrevista (Pt)', 'Total entrevista (Rn)', 'Global (Pt)', 'Global (Rn)', 'Riesgo deserción (de 5)', 'Bonos', 'Entrevistas completas']); }
   function filasConsolidado(pids, ev, conProg) {
-    var EX = extrasDe(pids), hc = HCONS.slice(0, 10).concat([].concat.apply([], EX.map(function(k) { return [k.nombre + ' (Pt)', k.nombre + ' (Rn)']; })), HCONS.slice(10));
+    var EX = extrasDe(pids), hc = hcons().slice(0, 10).concat([].concat.apply([], EX.map(function(k) { return [k.nombre + ' (Pt)', k.nombre + ' (Rn)']; })), hcons().slice(10));
     var L = [conProg ? ['Programa'].concat(hc) : hc];
     pids.forEach(function(pid) {
       var cs = candsDe(pid), ms = cs.map(function(c) { return metricas(c, ev); });
       var g = function(f) { return rankear(ms, f); };
-      var R = [g(function(m) { return m.ex.bas; }), g(function(m) { return m.ex.cli; }), g(function(m) { return m.ex.cul; }), g(function(m) { return m.ex.pct; }), g(function(m) { return m.sec.I; }), g(function(m) { return m.sec.II; }), g(function(m) { return m.sec.III; }), g(function(m) { return m.sec.IV; }), g(function(m) { return m.sec.V; }), g(function(m) { return m.ent; }), g(function(m) { return m.glob; })];
+      var R = [g(function(m) { return m.ex.bas; }), g(function(m) { return m.ex.cli; }), g(function(m) { return m.ex.cul; }), g(function(m) { return m.ex.pct; })].concat(SEC.map(function(z) { return g(function(m) { return m.sec ? m.sec[z.id] : null; }); }), [g(function(m) { return m.ent; }), g(function(m) { return m.glob; })]);
       var RX = EX.map(function(k) { return extRank(ms, k); });
       ms.forEach(function(m, i) {
-        var row = [nomC(m.c), m.c.doc || '', (m.ex.na ? 'N.A.' : r2(m.ex.bas)), R[0][i], (m.ex.nac ? 'N.A.' : r2(m.ex.cli)), R[1][i], (m.ex.nau ? 'N.A.' : r2(m.ex.cul)), R[2][i], (m.ex.blkNA ? 'N.A.' : r2(m.ex.tot)), R[3][i]].concat([].concat.apply([], EX.map(function(k, j) { return [extTxt(m.ex, k, r2), RX[j][i]]; }))).concat([r2(m.sec.I), R[4][i], r2(m.sec.II), R[5][i], r2(m.sec.III), R[6][i], r2(m.sec.IV), R[7][i], r2(m.sec.V), R[8][i], r2(m.ent), R[9][i], r2(m.glob), R[10][i], r2(m.rd, 1), r2(m.bon, 1), m.est]);
+        var row = [nomC(m.c), m.c.doc || '', (m.ex.na ? 'N.A.' : r2(m.ex.bas)), R[0][i], (m.ex.nac ? 'N.A.' : r2(m.ex.cli)), R[1][i], (m.ex.nau ? 'N.A.' : r2(m.ex.cul)), R[2][i], (m.ex.blkNA ? 'N.A.' : r2(m.ex.tot)), R[3][i]].concat([].concat.apply([], EX.map(function(k, j) { return [extTxt(m.ex, k, r2), RX[j][i]]; }))).concat([].concat.apply([], SEC.map(function(z, q) { return [r2(m.sec ? m.sec[z.id] : null), R[4 + q][i]]; })), [r2(m.ent), R[4 + SEC.length][i], r2(m.glob), R[5 + SEC.length][i], r2(m.rd, 1), r2(m.bon, 1), m.est]);
         L.push(conProg ? [(progDe(pid) || {}).nombre].concat(row) : row);
       });
     });
     return L;
   }
   function filasDetalle(pids) {
-    var L = [['Programa', 'Candidato', 'Documento', 'Entrevistador', 'Rol', 'Estado', 'Motivaciones', 'A. académicos', 'A. laborales', 'Hab. personales', 'Aspiraciones', 'Total entrevista', 'Bonificación en', 'Bonos (n)', 'Riesgo deserción (de 5)', 'Factores de riesgo', 'Obs. I Motivaciones', 'Obs. II A. académicos', 'Obs. III A. laborales', 'Obs. IV Hab. personales', 'Obs. V Aspiraciones', 'Observaciones generales']];
+    var L = [['Programa', 'Candidato', 'Documento', 'Entrevistador', 'Rol', 'Estado'].concat(SEC.map(function(z) { return SEC_CORTO[z.id] || z.t; }), ['Total entrevista', 'Bonificación en', 'Bonos (n)', 'Riesgo deserción (de 5)', 'Factores de riesgo'], SEC.map(function(z) { return 'Obs. ' + z.id + ' ' + (SEC_CORTO[z.id] || z.t); }), ['Observaciones generales'])];
     pids.forEach(function(pid) {
       candsDe(pid).forEach(function(c) {
         evaluadoresDe(pid).forEach(function(u) {
           var rec = recDe(c.id, u.id), k = calcEval(rec); if (!rec || !k.hay) return;
           var o = rec.obs || {};
-          L.push([(progDe(pid) || {}).nombre, nomC(c), c.doc || '', u.nombre, ROL[u.rol], k.completa ? 'Completa' : 'En curso ' + k.ans + '/' + k.n,
-            r2(k.sec.I), r2(k.sec.II), r2(k.sec.III), r2(k.sec.IV), r2(k.sec.V), r2(k.ent),
+          L.push([(progDe(pid) || {}).nombre, nomC(c), c.doc || '', u.nombre, ROL[u.rol], k.completa ? 'Completa' : 'En curso ' + k.ans + '/' + k.n].concat(SEC.map(function(z) { return r2(k.sec[z.id]); }), [r2(k.ent),
             SEC.filter(function(s) { return rec.bon && rec.bon[s.id] === 1; }).map(function(s) { return s.id + '. ' + SEC_CORTO[s.id]; }).join('; '), k.bon, k.rdAns ? k.rd : '',
             RD.filter(function(q) { return rec.rd && rec.rd[q.id] === q.risk; }).map(function(q) { return RD_CORTO[q.id]; }).join('; '),
-            o.I || '', o.II || '', o.III || '', o.IV || '', o.V || '', o.gen || '']);
+            ], SEC.map(function(z) { return o[z.id] || ''; }), [o.gen || '']));
         });
       });
     });
@@ -1852,7 +1928,7 @@ window.MX_CONFIG = { api: "https://script.google.com/macros/s/AKfycbwm-I-BnQ5bHP
   /* ---------------- administración (solo Jefatura de Posgrados) ---------------- */
   function msg(t, bad) { var m = document.getElementById('mx-amsg'); if (m) { m.textContent = t; m.style.color = bad ? 'var(--badtx)' : 'var(--blue)'; } }
   function opAdmin(op, p, okMsg) {
-    return Store.admin(op, p).then(function() { return Store.load(); }).then(function(d) { aplicar(d); if (op === 'config') cmpD = null; vistaAdmin(); msg(okMsg || 'Cambios guardados.'); }).catch(function(e) {
+    return Store.admin(op, p).then(function() { return Store.load(); }).then(function(d) { aplicar(d); if (op === 'config') cmpD = null; if (op === 'entrevista') entD = null; vistaAdmin(); msg(okMsg || 'Cambios guardados.'); }).catch(function(e) {
       var m = { permiso: 'No tienes permiso para esta acción.', conCandidatos: 'No se puede eliminar un programa que tiene candidatos. Elimina o traslada primero a los candidatos.', clave: 'Escribe una clave para el nuevo usuario.', propio: 'No puedes eliminar tu propio usuario.', usuario: 'Ese usuario ya existe.', claveCorta: 'La clave debe tener al menos 7 caracteres.', claveRepetida: 'Esa clave ya la usa otra persona. Elige una distinta.', ultimoAdmin: 'Debe quedar al menos una persona con rol de Jefatura de Posgrados.', duplicado: 'Ya existe un programa o componente con ese nombre.', pesos100: 'Los porcentajes de cada programa deben sumar exactamente 100 %. Revisa los porcentajes.', datos: 'Revisa los datos: falta información o hay un valor no válido.', ocupado: 'El sistema está ocupado. Inténtalo de nuevo en unos segundos.' };
       if (e && e.code === 'sesion') { salir('Tu sesión terminó. Ingresa de nuevo.'); return; }
       msg(m[e && e.code] || 'No se pudo guardar. Inténtalo de nuevo.', true);
@@ -1860,8 +1936,8 @@ window.MX_CONFIG = { api: "https://script.google.com/macros/s/AKfycbwm-I-BnQ5bHP
   }
   function selProgs(id, cur, todos) { return '<select class="mx-in" id="' + id + '">' + (todos ? '<option value="">Todos los programas</option>' : '') + DB.progs.map(function(p) { return '<option value="' + esc(p.id) + '"' + (cur === p.id ? ' selected' : '') + '>' + esc(p.nombre) + '</option>'; }).join('') + '</select>'; }
   function vistaAdmin() {
-    var tabs = [['cands', 'Candidatos'], ['progs', 'Programas'], ['users', 'Usuarios y claves'], ['comp', 'Examen y porcentajes'], ['cierre', 'Cierre y descargas'], ['ajustes', 'Ajustes']];
-    var cuerpo = admTab === 'cands' ? admCands() : admTab === 'progs' ? admProgs() : admTab === 'users' ? admUsers() : admTab === 'comp' ? admComp() : admTab === 'cierre' ? admCierre() : admAjustes();
+    var tabs = [['cands', 'Candidatos'], ['progs', 'Programas'], ['users', 'Usuarios y claves'], ['comp', 'Examen y porcentajes'], ['entrev', 'Entrevista'], ['cierre', 'Cierre y descargas'], ['ajustes', 'Ajustes']];
+    var cuerpo = admTab === 'cands' ? admCands() : admTab === 'progs' ? admProgs() : admTab === 'users' ? admUsers() : admTab === 'comp' ? admComp() : admTab === 'entrev' ? admEntrev() : admTab === 'cierre' ? admCierre() : admAjustes();
     APP.innerHTML = barra() + band('Administración', 'Solo la Jefatura de Posgrados puede modificar esta información', IC.gear) +
       '<div class="mx-tabs">' + tabs.map(function(t) { return '<button class="mx-pillink' + (admTab === t[0] ? ' on' : '') + '" type="button" data-tab="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div><p class="mx-msg" id="mx-amsg" role="status"></p>' + cuerpo;
   }
@@ -1953,6 +2029,89 @@ window.MX_CONFIG = { api: "https://script.google.com/macros/s/AKfycbwm-I-BnQ5bHP
       var e = cmpValida(); if (e) { msg(e, true); return true; }
       opAdmin('config', { conv: DB.cfg.conv || '', examMax: DB.cfg.examMax, pesos: DB.cfg.pesos, abierta: !!DB.cfg.abierta, comps: d.comps, wcomp: d.wcomp, totalModo: d.modo }, 'Examen y porcentajes guardados.'); return true;
     }
+    return false;
+  }
+
+  /* ---- Administración › Entrevista: secciones, criterios, preguntas, niveles y porcentajes ---- */
+  var entD = null, entAb = {};
+  var ROMANOS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV'];
+  function entInit() { entD = { secs: copia((DB.cfg.entrev && DB.cfg.entrev.secs) || ENTREV_DEF.secs) }; }
+  function pc2(v) { return (Math.round(v * 100) / 100).toString().replace('.', ','); }
+  function entSumS(sx) { return Math.round(sx.crits.reduce(function(a, c) { return a + (+c.pw || 0); }, 0) * 100) / 100; }
+  function entSumT() { return Math.round(entD.secs.reduce(function(a, sx) { return a + (+sx.w || 0); }, 0) * 100) / 100; }
+  function entBadge(v, id, txt) { var ok = Math.abs(v - 100) <= 0.05; return '<span class="cm-sum ' + (ok ? 'ok' : 'bad') + '" id="' + id + '" role="status">' + txt + ': <b>' + pc2(v) + ' %</b> ' + (ok ? '✔' : '— debe sumar 100 %') + '</span>'; }
+  function entValida() {
+    var secs = entD.secs, ids = {};
+    if (!secs.length) return 'La entrevista necesita al menos una sección.';
+    for (var i = 0; i < secs.length; i++) {
+      var sx = secs[i];
+      if (!String(sx.t || '').trim()) return 'La sección ' + (i + 1) + ' necesita un título.';
+      if (!sx.crits.length) return 'La sección «' + sx.t + '» necesita al menos un criterio.';
+      if (Math.abs(entSumS(sx) - 100) > 0.05) return 'En la sección «' + sx.t + '» los criterios suman ' + pc2(entSumS(sx)) + ' %. Deben sumar 100 %.';
+      for (var j = 0; j < sx.crits.length; j++) {
+        var c = sx.crits[j];
+        if (!String(c.t || '').trim() || !String(c.q || '').trim()) return 'Cada criterio necesita título y pregunta (sección «' + sx.t + '», criterio ' + (j + 1) + ').';
+        if (!(+c.pw > 0)) return 'El criterio «' + c.t + '» debe tener un porcentaje mayor que 0.';
+        if (!c.bajo.trim() || !c.medio.trim() || !c.alto.trim() || !c.muy.trim()) return 'El criterio «' + c.t + '» necesita la descripción de los cuatro niveles.';
+        if (ids[c.id]) return 'Hay un criterio repetido internamente. Recarga la página e inténtalo de nuevo.'; ids[c.id] = 1;
+      }
+    }
+    if (Math.abs(entSumT() - 100) > 0.05) return 'Las secciones suman ' + pc2(entSumT()) + ' %. Deben sumar 100 %.';
+    return '';
+  }
+  function admEntrev() {
+    if (!entD) entInit();
+    var d = entD, n = DB.cands.length, hay = DB.cands.some(function(c) { return DB.evals[c.id] && Object.keys(DB.evals[c.id]).length; });
+    var aviso = hay ? '<p class="mx-note" style="margin:0 0 12px"><b>Ya hay entrevistas registradas.</b> Si cambias el texto o el porcentaje, los resultados se recalculan con la nueva estructura. Si quitas un criterio o una sección, sus calificaciones dejan de contarse. Lo más seguro es hacer cambios fuertes antes de que empiecen las entrevistas.</p>' : '';
+    var niv = [['bajo', 'Nivel 0 · Bajo'], ['medio', 'Nivel 1 · Medio'], ['alto', 'Nivel 2 · Alto'], ['muy', 'Nivel 3 · Muy alto']];
+    var secs = d.secs.map(function(sx, si) {
+      var abierta = !!entAb[sx.id];
+      var crits = sx.crits.map(function(c, ci) {
+        return '<div class="mx-card2" style="margin:10px 0;background:var(--bg2,#f6f8f4)"><div class="mx-row" style="justify-content:space-between"><b>Criterio ' + (si + 1) + '.' + (ci + 1) + '</b><span class="mx-row"><button class="mx-btn sm sec" type="button" data-en="cup" data-si="' + si + '" data-ci="' + ci + '" aria-label="Subir criterio"' + (ci === 0 ? ' disabled' : '') + '>↑</button><button class="mx-btn sm sec" type="button" data-en="cdn" data-si="' + si + '" data-ci="' + ci + '" aria-label="Bajar criterio"' + (ci === sx.crits.length - 1 ? ' disabled' : '') + '>↓</button><button class="mx-btn sm danger" type="button" data-en="cdel" data-si="' + si + '" data-ci="' + ci + '">Quitar criterio</button></span></div>' +
+          '<div class="mx-grid3" style="margin-top:8px"><div class="mx-fld"><label class="mx-lbl">Título</label><input class="mx-in" data-ef="t" data-si="' + si + '" data-ci="' + ci + '" value="' + esc(c.t) + '"></div>' +
+          '<div class="mx-fld"><label class="mx-lbl">% dentro de la sección</label><input class="mx-in" data-ef="pw" data-si="' + si + '" data-ci="' + ci + '" inputmode="decimal" value="' + esc(c.pw) + '" style="width:90px"></div></div>' +
+          '<div class="mx-fld"><label class="mx-lbl">Pregunta (usa {P} donde va el nombre del programa)</label><textarea class="mx-ta sm" data-ef="q" data-si="' + si + '" data-ci="' + ci + '">' + esc(c.q) + '</textarea></div>' +
+          '<div class="mx-fld"><label class="mx-lbl">Nota para quien entrevista (opcional)</label><input class="mx-in" data-ef="nota" data-si="' + si + '" data-ci="' + ci + '" value="' + esc(c.nota) + '"></div>' +
+          '<div class="mx-fld"><label class="mx-lbl">Botón «No aplica» (opcional; ej. «El candidato no tiene experiencia laboral»)</label><input class="mx-in" data-ef="na" data-si="' + si + '" data-ci="' + ci + '" value="' + esc(c.na) + '"></div>' +
+          '<div class="mx-fld"><label class="mx-lbl">Introducción a los niveles (opcional)</label><input class="mx-in" data-ef="intro" data-si="' + si + '" data-ci="' + ci + '" value="' + esc(c.intro) + '"></div>' +
+          niv.map(function(v) { return '<div class="mx-fld"><label class="mx-lbl">' + v[1] + '</label><textarea class="mx-ta sm" data-ef="' + v[0] + '" data-si="' + si + '" data-ci="' + ci + '">' + esc(c[v[0]]) + '</textarea></div>'; }).join('') + '</div>';
+      }).join('');
+      return '<section class="mx-card2" style="margin-top:14px"><div class="mx-row" style="justify-content:space-between;align-items:center"><button type="button" class="mx-pillink" data-en="tog" data-si="' + si + '" aria-expanded="' + abierta + '"><b>' + (abierta ? '▾' : '▸') + ' Sección ' + (si + 1) + ' · ' + esc(sx.t || 'Sin título') + '</b></button>' +
+        '<span class="mx-row"><label class="mx-lbl" style="margin:0">Peso</label><input class="mx-in" data-ef="w" data-si="' + si + '" inputmode="decimal" value="' + esc(sx.w) + '" style="width:80px" aria-label="Peso de la sección"> %' + entBadge(entSumS(sx), 'en-ss' + si, 'Criterios') + '</span></div>' +
+        '<div' + (abierta ? '' : ' hidden') + '>' +
+        '<div class="mx-grid3" style="margin-top:10px"><div class="mx-fld"><label class="mx-lbl">Título de la sección</label><input class="mx-in" data-ef="st" data-si="' + si + '" value="' + esc(sx.t) + '"></div><div class="mx-fld"><label class="mx-lbl">Nombre corto (para tablas)</label><input class="mx-in" data-ef="sc" data-si="' + si + '" value="' + esc(sx.corto) + '"></div></div>' +
+        '<div class="mx-fld"><label class="mx-lbl">Pregunta complementaria sin calificación (opcional)</label><textarea class="mx-ta sm" data-ef="sx" data-si="' + si + '">' + esc(sx.extra) + '</textarea></div>' +
+        crits + '<p class="mx-row" style="margin-top:10px"><button class="mx-btn sm" type="button" data-en="cadd" data-si="' + si + '">+ Agregar criterio</button><button class="mx-btn sm sec" type="button" data-en="sup" data-si="' + si + '"' + (si === 0 ? ' disabled' : '') + '>Subir sección ↑</button><button class="mx-btn sm sec" type="button" data-en="sdn" data-si="' + si + '"' + (si === d.secs.length - 1 ? ' disabled' : '') + '>Bajar sección ↓</button><button class="mx-btn sm danger" type="button" data-en="sdel" data-si="' + si + '">Quitar sección</button></p></div></section>';
+    }).join('');
+    return '<div class="mx-card2"><h3>Estructura de la entrevista</h3><p class="mx-muted" style="margin:6px 0 10px">Aquí defines las secciones, sus criterios, las preguntas, los cuatro niveles de calificación y el porcentaje de cada parte. La plataforma verifica que <b>las secciones sumen 100 %</b> y que <b>los criterios de cada sección sumen 100 %</b>; así el total de la entrevista (de 0 a 3) siempre queda completo.</p>' + aviso +
+      '<p class="mx-row">' + entBadge(entSumT(), 'en-st', 'Total de las secciones') + '<span class="mx-chip">' + d.secs.length + ' secciones · ' + d.secs.reduce(function(a, sx) { return a + sx.crits.length; }, 0) + ' criterios</span></p>' +
+      '<p class="mx-row" style="margin-top:8px"><button class="mx-btn sm" type="button" data-en="sadd">+ Agregar sección</button><button class="mx-btn sm sec" type="button" data-en="eq">Repartir porcentajes por igual</button><button class="mx-btn sm sec" type="button" data-en="orig">Restaurar la entrevista original</button></p></div>' + secs +
+      '<div class="mx-card2"><p class="mx-row"><button class="mx-btn lime" type="button" data-en="save">Guardar entrevista</button><button class="mx-btn sec" type="button" data-en="reset">Descartar cambios</button></p><p class="mx-muted" style="margin-top:8px">Al guardar, el formulario de entrevista, las tablas y las descargas usan la nueva estructura.</p></div>';
+  }
+  function entNuevoId(sx) { var mx = 0; sx.crits.forEach(function(c) { var m = String(c.id).split('.')[1]; if (+m > mx) mx = +m; }); return sx.id + '.' + (mx + 1); }
+  function entCampo(t) {
+    var f = t.getAttribute('data-ef'), si = +t.getAttribute('data-si'), sx = entD.secs[si], ci = t.getAttribute('data-ci'), v = t.value; if (!sx) return;
+    if (ci !== null) { var c = sx.crits[+ci]; if (!c) return; c[f] = f === 'pw' ? (num(v) || 0) : v; }
+    else if (f === 'w') sx.w = num(v) || 0; else if (f === 'st') sx.t = v; else if (f === 'sc') sx.corto = v; else if (f === 'sx') sx.extra = v;
+    var a = document.getElementById('en-ss' + si); if (a) a.outerHTML = entBadge(entSumS(sx), 'en-ss' + si, 'Criterios');
+    var b = document.getElementById('en-st'); if (b) b.outerHTML = entBadge(entSumT(), 'en-st', 'Total de las secciones');
+  }
+  function entClick(t) {
+    var a = t.getAttribute('data-en'), d = entD; if (!d && a !== 'x') return false;
+    var si = +t.getAttribute('data-si'), ci = +t.getAttribute('data-ci'), sx = d.secs[si], mv = function(arr, i, k) { var j = i + k; if (j < 0 || j >= arr.length) return; var x = arr[i]; arr[i] = arr[j]; arr[j] = x; };
+    if (a === 'tog') { entAb[sx.id] = !entAb[sx.id]; vistaAdmin(); return true; }
+    if (a === 'cadd') { sx.crits.push({ id: entNuevoId(sx), t: 'Nuevo criterio', q: '', nota: '', na: '', pw: 0, intro: '', bajo: '', medio: '', alto: '', muy: '' }); entAb[sx.id] = true; vistaAdmin(); return true; }
+    if (a === 'cdel') { sx.crits.splice(ci, 1); vistaAdmin(); return true; }
+    if (a === 'cup') { mv(sx.crits, ci, -1); vistaAdmin(); return true; }
+    if (a === 'cdn') { mv(sx.crits, ci, 1); vistaAdmin(); return true; }
+    if (a === 'sadd') { var k = 0, ids = d.secs.map(function(x) { return x.id; }); while (ids.indexOf(ROMANOS[k] || 'S' + (k + 1)) >= 0) k++; var nid = ROMANOS[k] || 'S' + (k + 1); d.secs.push({ id: nid, t: 'Nueva sección', corto: 'Nueva sección', w: 0, extra: '', crits: [{ id: nid + '.1', t: 'Nuevo criterio', q: '', nota: '', na: '', pw: 100, intro: '', bajo: '', medio: '', alto: '', muy: '' }] }); entAb[nid] = true; vistaAdmin(); return true; }
+    if (a === 'sdel') { d.secs.splice(si, 1); vistaAdmin(); return true; }
+    if (a === 'sup') { mv(d.secs, si, -1); vistaAdmin(); return true; }
+    if (a === 'sdn') { mv(d.secs, si, 1); vistaAdmin(); return true; }
+    if (a === 'eq') { var n = d.secs.length; d.secs.forEach(function(x, i) { x.w = i < n - 1 ? Math.round(10000 / n) / 100 : Math.round((100 - Math.round(10000 / n) / 100 * (n - 1)) * 100) / 100; var m = x.crits.length, ac = 0; x.crits.forEach(function(c, j) { c.pw = j < m - 1 ? Math.round(10000 / m) / 100 : Math.round((100 - ac) * 100) / 100; ac += c.pw; }); }); vistaAdmin(); return true; }
+    if (a === 'orig') { entD = { secs: copia(ENTREV_DEF.secs) }; vistaAdmin(); msg('Se cargó la entrevista original. Pulsa «Guardar entrevista» para aplicarla.'); return true; }
+    if (a === 'reset') { entD = null; vistaAdmin(); msg('Se descartaron los cambios sin guardar.'); return true; }
+    if (a === 'save') { var e = entValida(); if (e) { msg(e, true); return true; } opAdmin('entrevista', { secs: d.secs }, 'Entrevista guardada.'); return true; }
     return false;
   }
   function admProgs() {
@@ -2138,8 +2297,11 @@ window.MX_CONFIG = { api: "https://script.google.com/macros/s/AKfycbwm-I-BnQ5bHP
     if (cc && vista.tipo === 'cand') { var v = t.getAttribute('data-v'); mutar(vista.id, function(r) { var nv = v === 'na' ? 'na' : +v; if (r.r[cc] === nv) delete r.r[cc]; else r.r[cc] = nv; }); return; }
     var bn = t.getAttribute('data-bon'); if (bn && vista.tipo === 'cand') { var bv = +t.getAttribute('data-v'); mutar(vista.id, function(r) { if (r.bon[bn] === bv) delete r.bon[bn]; else r.bon[bn] = bv; }); return; }
     var rd = t.getAttribute('data-rd'); if (rd && vista.tipo === 'cand') { var rv = t.getAttribute('data-v'); mutar(vista.id, function(r) { if (r.rd[rd] === rv) delete r.rd[rd]; else r.rd[rd] = rv; }); return; }
+    if (t.hasAttribute('data-cup')) { var cp = progDe(t.getAttribute('data-pid')); if (cp) guardarCupos(cp.id, (cp.cupos || 0) + (t.getAttribute('data-cup') === '+' ? 1 : -1)); return; }
     if (t.hasAttribute('data-tab')) { admTab = t.getAttribute('data-tab'); vistaAdmin(); return; }
     if (t.hasAttribute('data-cm') && cmpClick(t)) return;
+    if (t.hasAttribute('data-en') && entClick(t)) return;
+    if (t.hasAttribute('data-ac') && actClick(t)) return;
     if (!esAdmin()) return;
     if (act === 'impok') { ejecutarImport(); return; }
     if (act === 'impno') { admImp = null; var pvx = document.getElementById('imp-prev'); if (pvx) pvx.innerHTML = ''; return; }
@@ -2199,6 +2361,8 @@ window.MX_CONFIG = { api: "https://script.google.com/macros/s/AKfycbwm-I-BnQ5bHP
   APP.addEventListener('input', function(ev) {
     var t = ev.target;
     if (t.classList && t.classList.contains('mx-ddq')) { var q = norm(t.value); [].forEach.call(t.parentNode.querySelectorAll('.mx-ddl label'), function(l) { l.hidden = !!q && l.getAttribute('data-s').indexOf(q) < 0; }); return; }
+    if (entD && t.getAttribute && t.getAttribute('data-ef')) { entCampo(t); return; }
+    if (actD && actEsCampo(t)) { actCampo(t); return; }
     if (cmpD && t.getAttribute && t.getAttribute('data-ck')) { var kk = cmpD.comps[+t.getAttribute('data-i')]; if (kk) { var f = t.getAttribute('data-ck'); kk[f] = f === 'max' ? (num(t.value) || 0) : t.value; } return; }
     if (cmpD && t.getAttribute && t.getAttribute('data-w')) { var Wd = cmpD.wcomp[cmpD.sel]; if (Wd) { Wd[t.getAttribute('data-w')] = num(t.value) || 0; var sm = document.getElementById('cm-sum'); if (sm) sm.outerHTML = cmpSumaHtml(cmpD.sel); } return; }
     if (t.id === 'adm-fu') {
@@ -2210,9 +2374,14 @@ window.MX_CONFIG = { api: "https://script.google.com/macros/s/AKfycbwm-I-BnQ5bHP
   APP.addEventListener('change', function(ev) {
     var t = ev.target;
     if (t.type === 'checkbox' && t.closest && t.closest('.mx-dd')) { var dd = t.closest('.mx-dd'), ck = dd.querySelectorAll('input[type=checkbox]:checked'); dd.querySelector('.ddt').textContent = ddResumen(ck.length, ck[0] ? ck[0].getAttribute('data-n') : ''); }
+    if (actD && actEsCampo(t)) { actCampo(t); return; }
+    if (actD && t.getAttribute && t.getAttribute('data-afc')) { actD.coordUid = t.value; var cc0 = actD.coords.filter(function(c) { return c.uid === t.value; })[0]; if (cc0) { actD.coord.nombre = cc0.nombre; vistaActas(); } return; }
+    if (t.id === 'ac-seqy') { actSeqAnio = parseInt(t.value, 10) || actSeqAnio; var sq = document.getElementById('ac-seq'); if (sq) sq.value = (DB.cfg.actaSeq || {})[actSeqAnio] || 1; return; }
+    if (actD && t.getAttribute && t.getAttribute('data-acv')) { var k1 = actD.cands.filter(function(c) { return c.id === t.getAttribute('data-acv'); })[0]; if (k1) { k1.conv = t.checked; vistaActas(); } return; }
     if (cmpD && t.name === 'cm-modo') { cmpD.modo = t.value; return; }
     if (cmpD && t.id === 'cm-sel') { cmpD.sel = t.value; vistaAdmin(); return; }
     if (cmpD && t.getAttribute && t.getAttribute('data-ckp') !== null && t.type === 'checkbox') { var kc = cmpD.comps[+t.getAttribute('data-ckp')]; if (kc) kc.progs = [].map.call(t.closest('.mx-dd').querySelectorAll('input[type=checkbox]:checked'), function(i) { return i.value; }); return; }
+    if (t.getAttribute && t.getAttribute('data-cupin')) { var vc = num(t.value); if (vc == null || vc < 0) { vistaConsolidado(true); cupMsg('Escribe un número de cupos de 0 en adelante.', true); return; } guardarCupos(t.getAttribute('data-cupin'), vc); return; }
     if (t.id === 'pw-cp') { prog = t.value; consState.det = ''; vistaConsolidado(true); return; }
     if (t.id === 'cp-cand') { cmpState.cid = t.value; vistaConsolidado(true); return; }
     if (t.id === 'mx-cp') { prog = t.value; consState.det = ''; vistaConsolidado(true); }
@@ -2225,6 +2394,284 @@ window.MX_CONFIG = { api: "https://script.google.com/macros/s/AKfycbwm-I-BnQ5bHP
   document.getElementById('mx-up').addEventListener('click', function() { window.scrollTo({ top: 0, behavior: 'smooth' }); });
 
   if (CFG.expose) window.MX_TEST = { calcEval: calcEval, globalDe: globalDe, DB: DB, rankear: rankear, metricas: metricas, examen: examen, combinar: combinar, filasConsolidado: function(a, b, c) { return filasConsolidado(a, b, c); }, filasPondXlsx: function(a) { return filasPondXlsx(a); }, filasDetalle: function(a) { return filasDetalle(a); } };
+  /* ================= Actas del Comité de Admisiones ================= */
+  var LOGO_B64 = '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';
+  var MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+  var COPIA_DEF = 'Oficina de Admisiones y Registros, Gestión Humana, Planeación y Apoyo Financiero.';
+  var actSeqAnio = new Date().getFullYear();
+  var actD = null, actFirma = '', actMsgT = '';
+  function actDe(pid) { return (DB.actas || []).filter(function(a) { return a.pid === pid; })[0] || null; }
+  function actFechaLarga(iso) { var p = String(iso || '').split('-'); return p.length === 3 ? (+p[2]) + ' de ' + MESES[+p[1] - 1] + ' de ' + p[0] : ''; }
+  function actHora(h) { var m = /^(\d{1,2}):(\d{2})$/.exec(String(h || '')); if (!m) return String(h || ''); var H = +m[1], ap = H >= 12 ? 'p.m.' : 'a.m.'; H = H % 12 || 12; return (H < 10 ? '0' : '') + H + ':' + m[2] + ' ' + ap; }
+  function actStamp(t) { var d = new Date(t); function z(n) { return (n < 10 ? '0' : '') + n; } return z(d.getDate()) + '/' + z(d.getMonth() + 1) + '/' + d.getFullYear() + ' ' + z(d.getHours()) + ':' + z(d.getMinutes()); }
+  function actEstado(a) { return !a ? ['Sin acta', ''] : a.estado === 'firmada' ? ['Firmada por todos', 'ok'] : a.estado === 'enviada' ? ['Enviada a firma', 'warn'] : ['Borrador', '']; }
+  function actRolFirma() { return esAdmin() ? 'jefe' : sess.yo.rol === 'decana' ? 'decana' : 'coord'; }
+  function actPuedeFirmar(a) {
+    if (!a || a.estado !== 'enviada') return false;
+    var rol = actRolFirma(), f = (a.firmantes || []).filter(function(x) { return x.rol === rol && (rol !== 'coord' || !x.uid || x.uid === sess.yo.id); })[0];
+    return !!f && !(a.firmas || {})[rol];
+  }
+  /* Quién calificó entrevistas de este programa en el sistema (para saber quién estuvo en el comité). */
+  function actQuienEvaluo(pid) {
+    var q = { decana: false, jefe: false, coord: {}, alguno: false }, rolDe = {}; (DB.users || []).forEach(function(u) { rolDe[u.id] = u.rol; });
+    candsDe(pid).forEach(function(c) { var e = DB.evals[c.id] || {}; Object.keys(e).forEach(function(uid) { var r = e[uid] && e[uid].r; if (!r || !Object.keys(r).length) return; q.alguno = true; var ro = rolDe[uid]; if (ro === 'decana') q.decana = true; else if (ro === 'admin') q.jefe = true; else if (ro === 'coord') q.coord[uid] = true; }); });
+    return q;
+  }
+  function actNuevo(pid) {
+    var hoy = new Date(), iso = hoy.getFullYear() + '-' + ('0' + (hoy.getMonth() + 1)).slice(-2) + '-' + ('0' + hoy.getDate()).slice(-2), p = progDe(pid) || {};
+    var us = DB.users || [], dec = us.filter(function(u) { return u.rol === 'decana'; })[0], jef = us.filter(function(u) { return u.rol === 'admin'; })[0] || sess.yo;
+    var cos = us.filter(function(u) { return u.rol === 'coord' && u.programas.indexOf(pid) >= 0; }), q = actQuienEvaluo(pid), co = cos.filter(function(c) { return q.coord[c.id]; })[0] || cos[0];
+    var d = { firma: 'manual', id: '', pid: pid, fecha: iso, hora: '', horaFin: '', lugar: 'Facultad de Medicina', anioEnt: hoy.getFullYear(), anioIng: hoy.getFullYear() + 1, periodos: [{ mes: 'enero', anio: hoy.getFullYear() + 1 }], extras: [], objetivo: '', obs: '', copia: COPIA_DEF,
+      asistentes: [], firmantes: [], coords: cos.map(function(c) { return { uid: c.id, nombre: c.nombre }; }), coordUid: co ? co.id : '' };
+    d.decana = { nombre: dec ? dec.nombre : '', cargo: 'Decana Facultad de Medicina', asiste: !q.alguno || q.decana }; d.jefe = { nombre: jef.nombre, cargo: 'Jefe División de Postgrados Clínicos', asiste: !q.alguno || q.jefe };
+    d.coord = { nombre: co ? co.nombre : '', cargo: 'Coordinación Especialización en ' + p.nombre, asiste: !q.alguno || !!(co && q.coord[co.id]) || !Object.keys(q.coord).length };
+    d.quien = q.alguno ? 'Marcado según quiénes calificaron entrevistas de este programa en la plataforma. Puedes cambiarlo.' : '';
+    return actCand(d, null);
+  }
+  /* lista de candidatos con la marca «citado» y «elegido» */
+  function actCand(d, a) {
+    var rows = filasPond(d.pid), R = pwRank(rows), sel = {}; seleccionados(d.pid).forEach(function(x) { sel[x.c.id] = 1; });
+    var prev = null;
+    if (a) { prev = { conv: {}, asig: {} }; (a.convocados || []).forEach(function(x) { prev.conv[x.doc] = 1; });
+      var gr = a.grupos || [{ t: '', l: a.elegidos || [] }]; gr.forEach(function(g, i) { (g.l || []).forEach(function(x) { prev.asig[x.doc] = i; }); }); (a.reservas || []).forEach(function(x) { prev.asig[x.doc] = 'r'; }); }
+    d.cands = rows.map(function(x, i) { var c = x.c; return { id: c.id, nombre: c.nombre, apellido: c.apellidos, doc: c.doc || '', rn: R.glob[i], glob: x.glob, conv: prev ? !!prev.conv[c.doc] : !noAsiste(c), asig: prev ? (prev.asig[c.doc] === undefined ? -1 : prev.asig[c.doc]) : (sel[c.id] ? 0 : -1) }; })
+      .sort(function(a1, b1) { return (a1.rn === '' ? 1e9 : a1.rn) - (b1.rn === '' ? 1e9 : b1.rn) || (a1.apellido + a1.nombre).localeCompare(b1.apellido + b1.nombre); });
+    return d;
+  }
+  function actDesdeGuardada(a) {
+    var d = copia(a), g = function(rol) { var f = (a.firmantes || []).filter(function(x) { return x.rol === rol; })[0]; return f ? { nombre: f.nombre, cargo: f.cargo, asiste: true } : { nombre: ((DB.users || []).filter(function(u) { return u.rol === rol || (rol === 'jefe' && u.rol === 'admin'); })[0] || {}).nombre || '', cargo: rol === 'decana' ? 'Decana Facultad de Medicina' : rol === 'jefe' ? 'Jefe División de Postgrados Clínicos' : 'Coordinación Especialización en ' + ((progDe(a.pid) || {}).nombre || ''), asiste: false }; };
+    if (!a.periodos || !a.periodos.length) { var m = /^(\S+)\s+de\s+(\d{4})$/.exec(a.inicio || ''); d.periodos = [{ mes: m ? m[1] : 'enero', anio: m ? +m[2] : a.anioIng }]; }
+    var nm = {}; (a.firmantes || []).forEach(function(f) { if (f.rol !== 'otro') nm[f.nombre] = 1; });
+    d.extras = (a.asistentes || []).filter(function(x) { return !nm[x.nombre]; }).map(function(x) { return { nombre: x.nombre, cargo: x.cargo, firma: (a.firmantes || []).some(function(f) { return f.rol === 'otro' && f.nombre === x.nombre; }) }; });
+    d.decana = g('decana'); d.jefe = g('jefe'); d.coord = g('coord'); d.firma = a.firma || 'manual'; d.quien = ''; var fc = (a.firmantes || []).filter(function(x) { return x.rol === 'coord'; })[0]; d.coordUid = fc ? fc.uid : '';
+    d.coords = (DB.users || []).filter(function(u) { return u.rol === 'coord' && u.programas.indexOf(a.pid) >= 0; }).map(function(c) { return { uid: c.id, nombre: c.nombre }; });
+    return actCand(d, a);
+  }
+  function actPayload(d) {
+    var pick = function(x) { return { nombre: x.nombre, apellido: x.apellido, doc: x.doc }; };
+    var firm = []; if (d.decana.asiste && d.decana.nombre.trim()) firm.push({ rol: 'decana', uid: '', nombre: d.decana.nombre.trim(), cargo: d.decana.cargo.trim() });
+    if (d.jefe.asiste && d.jefe.nombre.trim()) firm.push({ rol: 'jefe', uid: '', nombre: d.jefe.nombre.trim(), cargo: d.jefe.cargo.trim() });
+    if (d.coord.asiste && d.coord.nombre.trim()) firm.push({ rol: 'coord', uid: d.coordUid || '', nombre: d.coord.nombre.trim(), cargo: d.coord.cargo.trim() });
+    var ex = d.extras.filter(function(x) { return x.nombre.trim(); });
+    var asi = firm.map(function(f) { return { nombre: f.nombre, cargo: f.cargo }; }).concat(ex.map(function(x) { return { nombre: x.nombre.trim(), cargo: x.cargo.trim() }; }));
+    ex.filter(function(x) { return x.firma; }).forEach(function(x) { firm.push({ rol: 'otro', uid: '', nombre: x.nombre.trim(), cargo: x.cargo.trim() }); });
+    var cv = d.cands.filter(function(c) { return c.conv; });
+    return { id: d.id, pid: d.pid, datos: { firma: d.firma, fecha: d.fecha, hora: d.hora, horaFin: d.horaFin, lugar: d.lugar.trim(), anioEnt: +d.anioEnt, anioIng: +d.anioIng, objetivo: d.objetivo.trim(), obs: d.obs.trim(), copia: d.copia.trim(),
+      periodos: d.periodos.map(function(q) { return { mes: q.mes, anio: +q.anio }; }),
+      asistentes: asi, firmantes: firm, convocados: cv.map(pick),
+      grupos: d.periodos.map(function(q, i) { return { t: q.mes + ' de ' + q.anio, l: cv.filter(function(c) { return c.asig === i; }).map(pick) }; }),
+      reservas: cv.filter(function(c) { return c.asig === 'r'; }).map(pick) } };
+  }
+  function actValida(d) {
+    if (!d.fecha) return 'Escribe la fecha de la reunión.'; if (!d.hora || !d.horaFin) return 'Escribe la hora de inicio y la hora de cierre.';
+    if (!d.lugar.trim()) return 'Escribe el lugar.'; if (!(+d.anioEnt > 2000) || !(+d.anioIng >= +d.anioEnt)) return 'Revisa el año de las entrevistas y el año de ingreso.';
+    if (!d.cands.some(function(c) { return c.conv; })) return 'Marca al menos un aspirante citado a entrevista.';
+    if (!d.periodos.length || d.periodos.some(function(q) { return !(+q.anio >= +d.anioEnt); })) return 'Revisa los periodos de inicio (mes y año).';
+    var falta = ['decana', 'jefe', 'coord'].some(function(r) { return d[r].asiste && !d[r].nombre.trim(); }); if (falta) return 'Escribe el nombre de cada persona que asistió.';
+    if (!d.decana.asiste && !d.jefe.asiste && !d.coord.asiste && !d.extras.some(function(x) { return x.nombre.trim(); })) return 'Marca al menos una persona que asistió al comité.';
+    return '';
+  }
+  /* ---------- modelo del documento (sirve para Word y PDF) ---------- */
+  function actModelo(a) {
+    var prog = (progDe(a.pid) || {}).nombre || '', aI = a.anioIng, aE = a.anioEnt, B = function(t) { return [t, 1]; }, N = function(t) { return [t, 0]; };
+    var tab = function(l) { return { k: 'tabla', cols: ['Nombre', 'Apellido', 'Identificación'], rows: (l || []).map(function(x) { return [x.nombre, x.apellido, x.doc]; }) }; };
+    var bl = [
+      { k: 'h', t: 'Objetivo de la reunión' },
+      { k: 'p', runs: a.objetivo ? [N(a.objetivo)] : [N('Realizar la entrevista para la evaluación de los aspirantes que aprobaron el examen de admisión al programa de '), B(prog), N(', para el ingreso en ' + aI + ' (entrevistas realizadas en ' + aE + ').')] },
+      { k: 'h', t: 'Desarrollo' },
+      { k: 'p', runs: [N('El Comité de Admisiones del programa de '), B(prog), N(', con el fin de evaluar solicitudes de admisión y hacer entrevistas, se reunió en las instalaciones de la Universidad. Los aspirantes que se presentaron a la convocatoria de admisión ' + aI + ' y fueron citados a entrevista en ' + aE + ' para el programa son los siguientes:')] },
+      tab(a.convocados),
+      { k: 'p', runs: [N('Después de las evaluaciones y las entrevistas se hizo la siguiente elección por unanimidad:')] }
+    ];
+    var grupos = a.grupos || [{ t: a.inicio || ('enero de ' + aI), l: a.elegidos || [] }];
+    grupos.forEach(function(g) { if (g.l && g.l.length) { bl.push({ k: 'p', keep: 1, runs: [N('Inician en ' + g.t + ':')] }, tab(g.l)); } });
+    if ((a.reservas || []).length) bl.push({ k: 'p', keep: 1, runs: [N('Reservas:')] }, tab(a.reservas));
+    if (a.obs) bl.push({ k: 'p', runs: [N(a.obs)] });
+    bl.push({ k: 'h', t: 'Fin de la reunión' }, { k: 'p', runs: [N('Se da fin a la reunión, siendo las ' + actHora(a.horaFin).replace(/\.?$/, '.'))] });
+    var orden = { decana: 0, jefe: 1, coord: 2, otro: 3 }, firm = (a.firmantes || []).slice().sort(function(x, y) { return orden[x.rol] - orden[y.rol]; }).map(function(f) { var s = f.rol === 'otro' ? null : (a.firmas || {})[f.rol]; return { nombre: f.nombre.toUpperCase(), cargo: f.cargo, firmado: s ? 'Firmado electrónicamente el ' + actStamp(s.t) : '' }; });
+    bl.push({ k: 'sig', items: firm }, { k: 'copia', t: 'Copia: ' + (a.copia || COPIA_DEF) });
+    return { prog: prog.toUpperCase(), num: a.num || '—', kv: [['FECHA:', [actFechaLarga(a.fecha)]], ['HORA:', [actHora(a.hora)]], ['LUGAR:', [a.lugar]], ['ASISTENTES CES:', (a.asistentes || []).map(function(x) { return x.nombre + (x.cargo ? ', ' + x.cargo : '') + '.'; })]], bl: bl, nombre: 'Acta_Comite_Admisiones_' + norm(prog).replace(/[^a-z0-9]+/g, '_') + '_N' + String(a.num || 'SN').replace(/[^A-Za-z0-9]+/g, '') };
+  }
+  var libP = {};
+  function cargarLib(url, glob) {
+    if (window[glob]) return Promise.resolve(window[glob]);
+    if (libP[url]) return libP[url];
+    libP[url] = new Promise(function(ok, no) { var s = document.createElement('script'); s.src = url; s.onload = function() { window[glob] ? ok(window[glob]) : no(new Error(glob)); }; s.onerror = function() { delete libP[url]; no(new Error(glob)); }; document.head.appendChild(s); });
+    return libP[url];
+  }
+  function bajarBlob(blob, nom) { var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nom; document.body.appendChild(a); a.click(); setTimeout(function() { URL.revokeObjectURL(a.href); a.remove(); }, 1500); }
+  function b64u8(b) { var s = atob(b), u = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; }
+  /* ---------- Word ---------- */
+  function actWord(m) {
+    return cargarLib('https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js', 'docx').then(function(D) {
+      var AZ = '2F5496', LN = '1F3864', W = 9840, none = { style: D.BorderStyle.NONE, size: 0, color: 'FFFFFF' }, nb = { top: none, bottom: none, left: none, right: none };
+      var run = function(t, o) { return new D.TextRun(Object.assign({ text: t, font: 'Calibri', size: 22 }, o || {})); };
+      var par = function(ch, o) { return new D.Paragraph(Object.assign({ children: ch, spacing: { after: 120, line: 276 } }, o || {})); };
+      var cell = function(ch, w, o) { return new D.TableCell(Object.assign({ children: ch, width: { size: w, type: D.WidthType.DXA }, borders: nb, margins: { top: 60, bottom: 60, left: 100, right: 100 } }, o || {})); };
+      var out = [];
+      var cab = new D.Table({ width: { size: W, type: D.WidthType.DXA }, columnWidths: [2300, 5300, 2240], borders: { top: { style: D.BorderStyle.SINGLE, size: 6, color: LN }, bottom: { style: D.BorderStyle.SINGLE, size: 6, color: LN }, left: none, right: none, insideHorizontal: none, insideVertical: none }, rows: [new D.TableRow({ children: [
+        cell([par([new D.ImageRun({ data: b64u8(LOGO_B64), type: 'png', transformation: { width: 112, height: 86 } })], { spacing: { after: 0 } })], 2300, { verticalAlign: D.VerticalAlign.CENTER }),
+        cell([par([run('COMITÉ DE ADMISIONES', { bold: true, color: AZ, size: 24 })], { alignment: D.AlignmentType.CENTER, spacing: { after: 40 } }), par([run(m.prog, { bold: true, color: AZ, size: 24 })], { alignment: D.AlignmentType.CENTER, spacing: { after: 0 } })], 5300, { verticalAlign: D.VerticalAlign.CENTER }),
+        cell([par([run('Acta N°' + m.num, { bold: true, color: AZ, size: 24 })], { alignment: D.AlignmentType.CENTER, spacing: { after: 0 } })], 2240, { verticalAlign: D.VerticalAlign.CENTER })] })] });
+      out.push(cab, par([run('')], { spacing: { after: 60 } }));
+      out.push(new D.Table({ width: { size: W, type: D.WidthType.DXA }, columnWidths: [2400, 7440], borders: { top: none, bottom: none, left: none, right: none, insideHorizontal: none, insideVertical: none }, rows: m.kv.map(function(r) {
+        return new D.TableRow({ children: [cell([par([run(r[0], { bold: true, color: AZ, size: 20 })], { spacing: { after: 0 } })], 2400), cell(r[1].map(function(l, i) { return par([run(l, { italics: r[0].indexOf('ASIST') === 0 })], { spacing: { after: 0 } }); }), 7440)] });
+      }) }));
+      m.bl.forEach(function(b) {
+        if (b.k === 'h') out.push(new D.Paragraph({ children: [run(b.t, { bold: true, color: AZ, size: 32 })], spacing: { before: 280, after: 100 }, keepNext: true, border: { bottom: { style: D.BorderStyle.SINGLE, size: 6, color: '5B9BD5', space: 1 } } }));
+        else if (b.k === 'p') out.push(par(b.runs.map(function(r) { return run(r[0], { bold: !!r[1] }); }), { alignment: D.AlignmentType.JUSTIFIED }));
+        else if (b.k === 'tabla') {
+          var bd = { style: D.BorderStyle.SINGLE, size: 4, color: '000000' }, B = { top: bd, bottom: bd, left: bd, right: bd };
+          var tc = function(t, bold) { return new D.TableCell({ children: [new D.Paragraph({ children: [run(t, { bold: !!bold, size: 20 })], alignment: D.AlignmentType.CENTER, spacing: { after: 0 } })], width: { size: 3280, type: D.WidthType.DXA }, borders: B, margins: { top: 40, bottom: 40, left: 80, right: 80 } }); };
+          out.push(new D.Table({ width: { size: 9840, type: D.WidthType.DXA }, columnWidths: [3280, 3280, 3280], alignment: D.AlignmentType.CENTER, rows: [new D.TableRow({ tableHeader: true, children: b.cols.map(function(c) { return tc(c, 1); }) })].concat(b.rows.map(function(r) { return new D.TableRow({ cantSplit: true, children: r.map(function(t) { return tc(String(t)); }) }); })) }), par([run('')], { spacing: { after: 60 } }));
+        } else if (b.k === 'sig') {
+          var bloque = function(f) { var ch = []; if (f.firmado) { ch.push(par([run(f.firmado, { italics: true, color: '2E7D32', size: 18 })], { spacing: { before: 400, after: 0 } }), par([run('______________________________', { size: 20 })], { spacing: { after: 40 } })); } else ch.push(par([run('______________________________', { size: 20 })], { spacing: { before: 700, after: 40 } })); ch.push(par([run(f.nombre, { bold: true, size: 20 })], { spacing: { after: 0 } }), par([run(f.cargo, { size: 20 })], { spacing: { after: 0 } })); return ch; };
+          out.push(par([run('')], { spacing: { after: 160 } }));
+          var it = b.items, fila = [];
+          for (var i = 0; i < it.length; i += 2) fila.push(new D.TableRow({ cantSplit: true, children: [cell(bloque(it[i]), 4920), cell(it[i + 1] ? bloque(it[i + 1]) : [par([run('')])], 4920)] }));
+          out.push(new D.Table({ width: { size: W, type: D.WidthType.DXA }, columnWidths: [4920, 4920], borders: { top: none, bottom: none, left: none, right: none, insideHorizontal: none, insideVertical: none }, rows: fila }));
+        } else if (b.k === 'copia') out.push(par([run(b.t, { size: 20 })], { alignment: D.AlignmentType.CENTER, spacing: { before: 500, after: 0 } }));
+      });
+      var doc = new D.Document({ creator: 'Universidad CES', title: 'Acta ' + m.num + ' · Comité de Admisiones ' + m.prog, sections: [{ properties: { page: { size: { width: 12240, height: 15840 }, margin: { top: 1000, bottom: 1000, left: 1200, right: 1200 } } }, children: out }] });
+      return D.Packer.toBlob(doc).then(function(bl) { bajarBlob(bl, m.nombre + '.docx'); });
+    });
+  }
+  /* ---------- PDF ---------- */
+  function actPdf(m) {
+    return cargarLib('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js', 'jspdf').then(function(J) {
+      var pdf = new J.jsPDF({ unit: 'pt', format: 'letter' }), PW = 612, PH = 792, ML = 60, MR = 60, CW = PW - ML - MR, y = 54;
+      var AZ = [47, 84, 150], NG = [0, 0, 0];
+      var fnt = function(st, sz, col) { pdf.setFont('helvetica', st); pdf.setFontSize(sz); pdf.setTextColor.apply(pdf, col || NG); };
+      var need = function(h) { if (y + h > PH - 54) { pdf.addPage(); y = 54; } };
+      var wrap = function(t, w) { return pdf.splitTextToSize(String(t), w); };
+      // encabezado
+      pdf.setDrawColor(31, 56, 100); pdf.setLineWidth(0.8); pdf.line(ML, y, PW - MR, y);
+      pdf.addImage('data:image/png;base64,' + LOGO_B64, 'PNG', ML + 4, y + 8, 84, 64);
+      fnt('bold', 12, AZ); pdf.text('COMITÉ DE ADMISIONES', ML + 235, y + 34, { align: 'center' }); pdf.text(m.prog, ML + 235, y + 52, { align: 'center', maxWidth: 260 });
+      pdf.text('Acta N°' + m.num, PW - MR - 40, y + 43, { align: 'center' });
+      y += 82; pdf.line(ML, y, PW - MR, y); y += 22;
+      m.kv.forEach(function(r) { var ls = []; r[1].forEach(function(l) { wrap(l, CW - 120).forEach(function(x) { ls.push(x); }); }); need(ls.length * 14 + 6); fnt('bold', 9.5, AZ); pdf.text(r[0], ML + 4, y); fnt(r[0].indexOf('ASIST') === 0 ? 'italic' : 'normal', 10.5); ls.forEach(function(l, i) { pdf.text(l, ML + 120, y + i * 13.5); }); y += Math.max(1, ls.length) * 13.5 + 6; });
+      m.bl.forEach(function(b) {
+        if (b.k === 'h') { need(60); y += 12; fnt('bold', 16, AZ); pdf.text(b.t, ML, y); pdf.setDrawColor(91, 155, 213); pdf.setLineWidth(0.6); pdf.line(ML, y + 4, PW - MR, y + 4); y += 20; }
+        else if (b.k === 'p') {
+          var pal = []; b.runs.forEach(function(r) { r[0].split(/(\s+)/).forEach(function(w) { if (w) pal.push([w, r[1]]); }); });
+          var lin = [[]], ancho = 0; pal.forEach(function(w) { fnt(w[1] ? 'bold' : 'normal', 10.5); var wd = pdf.getTextWidth(w[0]); if (ancho + wd > CW && !/^\s+$/.test(w[0]) && lin[lin.length - 1].length) { lin.push([]); ancho = 0; } if (!lin[lin.length - 1].length && /^\s+$/.test(w[0])) return; lin[lin.length - 1].push([w[0], w[1], wd]); ancho += wd; });
+          need(lin.length * 14 + 8);
+          lin.forEach(function(l, li) { var x = ML, ult = li === lin.length - 1, sp = l.filter(function(w) { return /^\s+$/.test(w[0]); }), tot = l.reduce(function(a, w) { return a + w[2]; }, 0), ex = !ult && sp.length ? (CW - tot) / sp.length : 0; l.forEach(function(w) { fnt(w[1] ? 'bold' : 'normal', 10.5); if (!/^\s+$/.test(w[0])) pdf.text(w[0], x, y); x += w[2] + (/^\s+$/.test(w[0]) ? ex : 0); }); y += 14; });
+          y += 6;
+        } else if (b.k === 'tabla') {
+          var cw = CW / 3, rh = 15; need(rh * 2 + 6); pdf.setDrawColor(0, 0, 0); pdf.setLineWidth(0.5);
+          var fila = function(r, bold) { need(rh); r.forEach(function(t, i) { pdf.rect(ML + i * cw, y, cw, rh); fnt(bold ? 'bold' : 'normal', 9.5); pdf.text(String(t), ML + i * cw + cw / 2, y + 10.5, { align: 'center', maxWidth: cw - 6 }); }); y += rh; };
+          fila(b.cols, 1); b.rows.forEach(function(r) { fila(r, 0); }); y += 16;
+        } else if (b.k === 'sig') {
+          need(150); y += 20; var it = b.items, x0 = [ML, ML + CW / 2 + 10];
+          for (var i = 0; i < it.length; i += 2) { need(110); [it[i], it[i + 1]].forEach(function(f, j) { if (!f) return; var x = x0[j];
+            if (f.firmado) { fnt('italic', 8.5, [46, 125, 50]); pdf.text(f.firmado, x, y + 26); } pdf.setDrawColor(0, 0, 0); pdf.setLineWidth(0.5); pdf.line(x, y + 34, x + 200, y + 34);
+            fnt('bold', 9.5); pdf.text(f.nombre, x, y + 47, { maxWidth: CW / 2 - 10 }); fnt('normal', 9.5); pdf.text(f.cargo, x, y + 60, { maxWidth: CW / 2 - 10 }); }); y += 90; }
+        } else if (b.k === 'copia') { need(40); y += 16; fnt('normal', 9.5); pdf.text(b.t, PW / 2, y, { align: 'center', maxWidth: CW }); y += 14; }
+      });
+      pdf.save(m.nombre + '.pdf');
+    });
+  }
+  function actDescargar(a, tipo) {
+    actMsg('Preparando el ' + (tipo === 'pdf' ? 'PDF' : 'documento de Word') + '…');
+    var pn = a.num ? Promise.resolve(a.num) : Store.numActa(a.id).then(function(r) { a.num = r.num; (DB.actas || []).forEach(function(x) { if (x.id === a.id) x.num = r.num; }); return r.num; });
+    pn.then(function() { var m = actModelo(a); return (tipo === 'pdf' ? actPdf(m) : actWord(m)).then(function() { actMsg('✔ Se descargó ' + m.nombre + (tipo === 'pdf' ? '.pdf' : '.docx') + '. Es el acta N°' + a.num + '.'); vistaActas(); }); })
+      .catch(function(e) { actMsg(e && e.code === 'sesion' ? 'Tu sesión terminó. Ingresa de nuevo.' : 'No se pudo preparar el archivo. Revisa tu conexión a internet e inténtalo de nuevo.', true); });
+  }
+  /* ---------- pantalla ---------- */
+  function actMsg(t, bad) { actMsgT = t; var m = document.getElementById('ac-msg'); if (m) { m.textContent = t; m.style.color = bad ? 'var(--badtx)' : 'var(--blue)'; } }
+  function actFirmasHtml(a) {
+    return (a.firmantes || []).filter(function(f) { return f.rol !== 'otro'; }).map(function(f) { var s = (a.firmas || {})[f.rol]; return '<span class="mx-chip ' + (s ? 'ok' : '') + '" title="' + esc(f.cargo) + '">' + (s ? '✔ ' : '○ ') + esc(f.nombre) + (s ? ' · ' + actStamp(s.t) : ' · pendiente') + '</span>'; }).join(' ');
+  }
+  function vistaActas() {
+    var mp = misProgs(), ed = esAdmin();
+    var filas = mp.map(function(p) {
+      var a = actDe(p.id), es = actEstado(a), elec0 = a && a.firma === 'electronica', b = function(attr, txt, cl) { return '<button class="mx-btn sm ' + (cl || 'sec') + '" type="button" data-ac="' + attr + '" data-pid="' + esc(p.id) + '">' + txt + '</button>'; };
+      var bt = [];
+      if (ed) bt.push(b('edit', a ? 'Editar acta' : 'Crear acta', a ? 'sec' : ''));
+      if (a) bt.push(b('docx', 'Word'), b('pdf', 'PDF'));
+      var elec = a && a.firma === 'electronica';
+      if (ed && a && a.estado === 'borrador') bt.push(b('enviar', elec ? 'Enviar a firma' : 'Compartir con la coordinación', 'lime'));
+      if (ed && a && a.estado === 'enviada' && elec) bt.push(b('enviar', 'Reenviar a firma'));
+      if (a && elec && actPuedeFirmar(a)) bt.push(b('firmar', '✍ Firmar acta', 'lime'));
+      if (ed && a) bt.push('<button class="mx-btn sm danger" type="button" data-ac="borrar" data-pid="' + esc(p.id) + '">Eliminar</button>');
+      var fp = actFirma === p.id ? '<div class="mx-row" style="margin-top:8px"><input class="mx-in" id="ac-clave" type="password" autocomplete="current-password" placeholder="Tu clave de ingreso" style="max-width:240px" aria-label="Tu clave para firmar"><button class="mx-btn lime sm" type="button" data-ac="firmarok" data-pid="' + esc(p.id) + '">Confirmar firma</button><button class="mx-btn sec sm" type="button" data-ac="firmarno">Cancelar</button></div><p class="mx-muted" style="margin:4px 0 0">Al confirmar, tu firma electrónica queda registrada en el acta con tu nombre, la fecha y la hora.</p>' : '';
+      return '<tr><td><b>' + esc(p.nombre) + '</b>' + (a ? '<br><small class="mx-muted">' + (a.num ? 'Acta N°' + esc(a.num) : 'N° se asigna al descargar') + ' · ' + esc(actFechaLarga(a.fecha)) + ' · ' + (a.elegidos || []).length + ' admitido(s)' + ((a.reservas || []).length ? ' · ' + a.reservas.length + ' reserva(s)' : '') + ' · ingreso ' + esc(a.anioIng) + '</small>' : '') + '</td><td><span class="mx-chip ' + es[1] + '">' + (a && !elec0 ? (a.estado === 'borrador' ? 'Borrador · firma manual' : 'Compartida · firma manual') : es[0]) + '</span>' + (a && elec0 ? '<div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:4px">' + actFirmasHtml(a) + '</div>' : '') + fp + '</td><td class="act"><div class="mx-row">' + bt.join('') + '</div></td></tr>';
+    }).join('');
+    APP.innerHTML = barra() + band('Actas del Comité de Admisiones', ed ? 'Una acta por programa: se arma con los candidatos elegidos, se envía a firma y se descarga en Word o PDF' : 'Actas de los programas que coordinas', IC.table) +
+      '<p class="mx-msg" id="ac-msg" role="status" aria-live="polite">' + esc(actMsgT) + '</p>' +
+      (ed ? '<div class="mx-card2" style="margin-bottom:12px"><div class="mx-row" style="align-items:flex-end"><div class="mx-fld" style="margin:0"><label class="mx-lbl">Año del consecutivo</label><input class="mx-in" id="ac-seqy" type="number" value="' + actSeqAnio + '" style="width:100px"></div><div class="mx-fld" style="margin:0"><label class="mx-lbl">Próximo número de acta</label><input class="mx-in" id="ac-seq" inputmode="numeric" value="' + ((DB.cfg.actaSeq || {})[actSeqAnio] || 1) + '" style="width:110px"></div><button class="mx-btn sm sec" type="button" data-ac="seq">Guardar número</button></div><p class="mx-muted" style="margin:8px 0 0">El consecutivo (001, 002, 003…) se reinicia cada año: cuenta según el año de la fecha del acta y se asigna en el orden en que se descargan. Cada acta conserva su número aunque se vuelva a descargar.</p></div>' : '') +
+      (mp.length ? '<div class="mx-card2"><div class="mx-tw"><table class="mx-tb" style="min-width:760px"><thead><tr><th>Programa</th><th>Estado y firmas</th><th></th></tr></thead><tbody>' + filas + '</tbody></table></div>' +
+        (ed ? '' : '<p class="mx-muted" style="margin-top:10px">Cuando la Jefatura de Posgrados envíe el acta a firma, te aparecerá aquí el botón «Firmar acta».</p>') + '</div>' : '<p class="mx-vacio">No tienes programas asignados.</p>') +
+      (ed && actD ? actForm() : '');
+  }
+  function actForm() {
+    var d = actD, p = progDe(d.pid) || {}, f = function(k, lbl, tipo, extra) { return '<div class="mx-fld"><label class="mx-lbl">' + lbl + '</label><input class="mx-in" data-af="' + k + '" type="' + (tipo || 'text') + '" value="' + esc(d[k]) + '"' + (extra || '') + '></div>'; };
+    var person = function(k, ttl) { return '<div class="mx-fld"><label class="mx-lbl">' + ttl + '</label><label class="mx-chk"><input type="checkbox" data-aas="' + k + '"' + (d[k].asiste ? ' checked' : '') + '> Asistió al comité</label><input class="mx-in" data-afp="' + k + '.nombre" value="' + esc(d[k].nombre) + '" placeholder="Nombre completo"><input class="mx-in" style="margin-top:6px" data-afp="' + k + '.cargo" value="' + esc(d[k].cargo) + '" placeholder="Cargo"></div>'; };
+    var cos = d.coords.length > 1 ? '<div class="mx-fld"><label class="mx-lbl">Coordinación que firma</label><select class="mx-in" data-afc="1">' + d.coords.map(function(c) { return '<option value="' + esc(c.uid) + '"' + (d.coordUid === c.uid ? ' selected' : '') + '>' + esc(c.nombre) + '</option>'; }).join('') + '</select></div>' : '';
+    var cands = d.cands.map(function(c) { return '<tr><td>' + (c.rn === '' ? '—' : c.rn) + '</td><td>' + esc(c.nombre + ' ' + c.apellido) + '</td><td>' + esc(c.doc) + '</td><td class="num">' + (c.glob == null ? '—' : f2(c.glob)) + '</td><td><label class="mx-chk"><input type="checkbox" data-acv="' + esc(c.id) + '"' + (c.conv ? ' checked' : '') + '> Citado</label></td><td><select class="mx-in" data-asig="' + esc(c.id) + '"' + (c.conv ? '' : ' disabled') + ' aria-label="Resultado de ' + esc(c.nombre + ' ' + c.apellido) + '"><option value="-1"' + (c.asig === -1 || !c.conv ? ' selected' : '') + '>No elegido</option>' + d.periodos.map(function(q, i) { return '<option value="' + i + '"' + (c.conv && c.asig === i ? ' selected' : '') + '>Inicia ' + esc(q.mes + ' ' + q.anio) + '</option>'; }).join('') + '<option value="r"' + (c.conv && c.asig === 'r' ? ' selected' : '') + '>Reserva</option></select></td></tr>'; }).join('');
+    return '<div class="mx-card2" id="ac-form" style="margin-top:16px"><h3>' + (d.id ? 'Editar' : 'Crear') + ' acta · ' + esc(p.nombre) + '</h3><p class="mx-muted" style="margin:6px 0 12px">Los aspirantes y los elegidos se toman del consolidado (' + cuposTxt(p) + '); puedes ajustarlos aquí. Al guardar, las firmas anteriores se anulan.</p>' +
+      '<div class="mx-grid3">' + f('fecha', 'Fecha de la reunión', 'date') + f('hora', 'Hora de inicio', 'time') + f('horaFin', 'Hora de cierre', 'time') + f('lugar', 'Lugar') + '</div>' +
+      '<div class="mx-card2" style="margin:12px 0;background:#eef5fb"><b>Entrevistas ' + esc(d.anioEnt) + ' · ingreso de los admitidos</b><p class="mx-muted" style="margin:4px 0 10px">El acta dirá que las entrevistas son de ' + esc(d.anioEnt) + ' y que los admitidos inician en: ' + d.periodos.map(function(q) { return esc(q.mes + ' de ' + q.anio); }).join(' y ') + '. Si el programa recibe estudiantes en dos periodos (por ejemplo enero y julio), agrega otro periodo.</p><div class="mx-grid3">' + f('anioEnt', 'Año de las entrevistas', 'number', ' style="max-width:140px"') + f('anioIng', 'Año de la convocatoria de admisión', 'number', ' style="max-width:140px"') + '</div>' +
+      d.periodos.map(function(q, i) { return '<div class="mx-row" style="margin-top:8px;align-items:flex-end"><div class="mx-fld" style="margin:0"><label class="mx-lbl">Periodo de inicio ' + (i + 1) + '</label><select class="mx-in" data-apm="' + i + '">' + MESES.map(function(m) { return '<option' + (q.mes === m ? ' selected' : '') + '>' + m + '</option>'; }).join('') + '</select></div><div class="mx-fld" style="margin:0"><label class="mx-lbl">Año</label><input class="mx-in" type="number" data-apa="' + i + '" value="' + esc(q.anio) + '" style="width:100px"></div>' + (d.periodos.length > 1 ? '<button class="mx-btn sm danger" type="button" data-ac="perdel" data-i="' + i + '">Quitar</button>' : '') + '</div>'; }).join('') +
+      (d.periodos.length < 3 ? '<p style="margin-top:10px"><button class="mx-btn sm sec" type="button" data-ac="peradd">+ Agregar otro periodo de inicio</button></p>' : '') + '</div>' +
+      '<h4 style="margin:14px 0 6px">Aspirantes y elegidos</h4><div class="mx-tw"><table class="mx-tb" style="min-width:640px"><thead><tr><th>Puesto</th><th>Aspirante</th><th>Identificación</th><th>Global</th><th>Citado a entrevista</th><th>Resultado</th></tr></thead><tbody>' + cands + '</tbody></table></div>' +
+      '<h4 style="margin:14px 0 6px">Quiénes asistieron y firman</h4>' + (d.quien ? '<p class="mx-muted" style="margin:0 0 6px">' + esc(d.quien) + ' Si la Dra. Paula no estuvo, desmarca «Asistió» y no aparecerá en el acta.</p>' : '') + '<div class="mx-grid3">' + person('decana', 'Decanatura') + person('jefe', 'Jefatura de Posgrados') + person('coord', 'Coordinación del programa') + cos + '</div>' +
+      '<h4 style="margin:14px 0 6px">Firmas</h4><div class="mx-row" role="radiogroup" aria-label="Forma de firma"><label class="mx-chk"><input type="radio" name="ac-firma" value="manual" data-afm="1"' + (d.firma === 'manual' ? ' checked' : '') + '> <b>Manual</b>: el documento sale con líneas de firma en blanco (para editar el Word, imprimir y firmar)</label><label class="mx-chk"><input type="radio" name="ac-firma" value="electronica" data-afm="1"' + (d.firma === 'electronica' ? ' checked' : '') + '> <b>Electrónica en la plataforma</b>: cada firmante entra con su clave y firma desde «Actas»</label></div>' +
+      '<h4 style="margin:14px 0 6px">Otras personas que asistieron (opcional)</h4><p class="mx-muted" style="margin:0 0 6px">Por ejemplo, la dirección de INDEC. Si marcas «Firma», su nombre sale con línea de firma en el documento (firman a mano; la firma electrónica es solo para Decanatura, Jefatura y Coordinación).</p>' +
+      d.extras.map(function(x, i) { return '<div class="mx-row" style="margin-bottom:6px"><input class="mx-in" data-axn="' + i + '" value="' + esc(x.nombre) + '" placeholder="Nombre completo" style="flex:1;min-width:200px"><input class="mx-in" data-axc="' + i + '" value="' + esc(x.cargo) + '" placeholder="Cargo" style="flex:1;min-width:200px"><label class="mx-chk"><input type="checkbox" data-axf="' + i + '"' + (x.firma ? ' checked' : '') + '> Firma</label><button class="mx-btn sm danger" type="button" data-ac="exdel" data-i="' + i + '">Quitar</button></div>'; }).join('') +
+      '<p><button class="mx-btn sm sec" type="button" data-ac="exadd">+ Agregar persona</button></p>' +
+      '<div class="mx-fld" style="margin-top:12px"><label class="mx-lbl">Objetivo de la reunión (déjalo vacío para usar el texto estándar)</label><textarea class="mx-ta sm" data-af="objetivo">' + esc(d.objetivo) + '</textarea></div>' +
+      '<div class="mx-fld"><label class="mx-lbl">Observaciones adicionales (opcional)</label><textarea class="mx-ta sm" data-af="obs">' + esc(d.obs) + '</textarea></div>' + f('copia', 'Copia a') +
+      '<p class="mx-row" style="margin-top:14px"><button class="mx-btn lime" type="button" data-ac="guardar">Guardar acta</button><button class="mx-btn sec" type="button" data-ac="cancelar">Cancelar</button></p></div>';
+  }
+  function actOp(op, p, okMsg) {
+    return Store.admin(op, p).then(function() { return Store.load(); }).then(function(d) { aplicar(d); vistaActas(); actMsg(okMsg); }).catch(function(e) {
+      if (e && e.code === 'sesion') { salir('Tu sesión terminó. Ingresa de nuevo.'); return; }
+      actMsg('No se pudo guardar. Inténtalo de nuevo.', true);
+    });
+  }
+  function actClick(t) {
+    var a = t.getAttribute('data-ac'), pid = t.getAttribute('data-pid'), ac = pid ? actDe(pid) : null;
+    if (a === 'edit') { actD = ac ? actDesdeGuardada(ac) : actNuevo(pid); vistaActas(); var fm = document.getElementById('ac-form'); if (fm) fm.scrollIntoView({ behavior: 'smooth', block: 'start' }); return true; }
+    if (a === 'cancelar') { actD = null; vistaActas(); return true; }
+    if (a === 'peradd' && actD) { var q0 = actD.periodos[actD.periodos.length - 1]; actD.periodos.push({ mes: q0.mes === 'enero' ? 'julio' : 'enero', anio: q0.mes === 'enero' ? q0.anio : q0.anio + 1 }); vistaActas(); return true; }
+    if (a === 'perdel' && actD) { var qi = +t.getAttribute('data-i'); actD.periodos.splice(qi, 1); actD.cands.forEach(function(c) { if (c.asig === qi) c.asig = 0; else if (typeof c.asig === 'number' && c.asig > qi) c.asig--; }); vistaActas(); return true; }
+    if (a === 'exadd' && actD) { actD.extras.push({ nombre: '', cargo: '', firma: true }); vistaActas(); return true; }
+    if (a === 'exdel' && actD) { actD.extras.splice(+t.getAttribute('data-i'), 1); vistaActas(); return true; }
+    if (a === 'seq') { var nv = parseInt((document.getElementById('ac-seq') || {}).value, 10); if (!(nv >= 1)) { actMsg('Escribe un número de acta de 1 en adelante.', true); return true; } var ay = parseInt((document.getElementById('ac-seqy') || {}).value, 10); if (!(ay >= 2000)) { actMsg('Escribe el año del consecutivo.', true); return true; } actSeqAnio = ay; actOp('actaSeq', { n: nv, anio: ay }, 'Listo: la próxima acta de ' + ay + ' que se descargue será la N°' + ('00' + nv).slice(-3) + '.'); return true; }
+    if (a === 'guardar') { var e = actValida(actD); if (e) { actMsg(e, true); return true; } var pl = actPayload(actD); actD = null; actOp('acta', pl, 'Acta guardada. Ya puedes descargarla o enviarla a firma.'); return true; }
+    if (a === 'enviar' && ac) { actOp('actaEnviar', { id: ac.id }, (ac && ac.firma === 'electronica' ? 'Acta enviada a firma. Quienes deben firmar la verán en «Actas» y pueden firmarla con su clave.' : 'Acta compartida: la coordinación ya puede verla y descargarla en Word o PDF.')); return true; }
+    if (a === 'borrar' && ac) { if (t.getAttribute('data-sure') !== '1') { t.setAttribute('data-sure', '1'); t.textContent = 'Confirmar eliminación'; return true; } actOp('actaBorrar', { id: ac.id }, 'Acta eliminada.'); return true; }
+    if (a === 'docx' && ac) { actDescargar(ac, 'docx'); return true; }
+    if (a === 'pdf' && ac) { actDescargar(ac, 'pdf'); return true; }
+    if (a === 'firmar') { actFirma = pid; vistaActas(); var ic = document.getElementById('ac-clave'); if (ic) ic.focus(); return true; }
+    if (a === 'firmarno') { actFirma = ''; vistaActas(); return true; }
+    if (a === 'firmarok' && ac) {
+      var cl = document.getElementById('ac-clave'); if (!cl || !cl.value) { actMsg('Escribe tu clave para firmar.', true); return true; }
+      Store.firmarActa(ac.id, cl.value).then(function() { actFirma = ''; return Store.load(); }).then(function(d) { aplicar(d); vistaActas(); actMsg('✔ Acta firmada. Tu firma quedó registrada.'); }).catch(function(er) {
+        if (er && er.code === 'sesion') { salir('Tu sesión terminó. Ingresa de nuevo.'); return; }
+        actMsg(er && er.code === 'clave' ? 'La clave no es correcta.' : 'No se pudo firmar. Inténtalo de nuevo.', true);
+      });
+      return true;
+    }
+    return false;
+  }
+  function actCampo(t) {
+    var k = t.getAttribute('data-af'), kp = t.getAttribute('data-afp');
+    if (k) actD[k] = t.value; else if (kp) { var q = kp.split('.'); actD[q[0]][q[1]] = t.value; }
+    else if (t.hasAttribute('data-aas')) { actD[t.getAttribute('data-aas')].asiste = t.checked; }
+    else if (t.hasAttribute('data-afm')) { actD.firma = t.value; }
+    else if (t.hasAttribute('data-axn')) actD.extras[+t.getAttribute('data-axn')].nombre = t.value;
+    else if (t.hasAttribute('data-axc')) actD.extras[+t.getAttribute('data-axc')].cargo = t.value;
+    else if (t.hasAttribute('data-axf')) actD.extras[+t.getAttribute('data-axf')].firma = t.checked;
+    else if (t.hasAttribute('data-apm')) { actD.periodos[+t.getAttribute('data-apm')].mes = t.value; if (t.type !== 'text') vistaActas(); }
+    else if (t.hasAttribute('data-apa')) actD.periodos[+t.getAttribute('data-apa')].anio = +t.value || '';
+    else if (t.hasAttribute('data-asig')) { var cc = actD.cands.filter(function(c) { return c.id === t.getAttribute('data-asig'); })[0]; if (cc) cc.asig = t.value === 'r' ? 'r' : +t.value; }
+  }
+  function actEsCampo(t) { return !!(t.getAttribute && ['data-af', 'data-afp', 'data-aas', 'data-afm', 'data-axn', 'data-axc', 'data-axf', 'data-apm', 'data-apa', 'data-asig'].some(function(a) { return t.hasAttribute(a); })); }
+
   /* ---------------- arranque ---------------- */
   if (DEMO) LOCAL = localInit();
   var tok = ssGet('mx_tok');
