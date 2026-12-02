@@ -960,10 +960,10 @@ window.MX_CONFIG = { api: "https://script.google.com/macros/s/AKfycbwm-I-BnQ5bHP
       },
       numActa: function(id) { var a = LOCAL.actas.filter(function(x) { return x.id === id; })[0]; if (!a) return fail('permiso'); if (!a.num) { var an = String(a.fecha).slice(0, 4); LOCAL.cfg.actaSeq = LOCAL.cfg.actaSeq || {}; var n = LOCAL.cfg.actaSeq[an] || 1; a.num = ('00' + n).slice(-3); LOCAL.cfg.actaSeq[an] = n + 1; } return Promise.resolve({ ok: true, num: a.num }); },
       firmarActa: function(id, clave) {
-        var a = LOCAL.actas.filter(function(x) { return x.id === id; })[0]; if (!a || localVisible(u).indexOf(a.pid) < 0 || a.estado === 'borrador') return fail('permiso');
+        var a = LOCAL.actas.filter(function(x) { return x.id === id; })[0]; if (!a || localVisible(u).indexOf(a.pid) < 0 || a.estado === 'borrador' || a.firma !== 'electronica') return fail('permiso');
         if (clave !== u.clave) return fail('clave');
-        var rol = u.rol === 'admin' ? 'jefe' : u.rol === 'decana' ? 'decana' : 'coord'; if (!a.firmantes.some(function(f) { return f.rol === rol && (rol !== 'coord' || !f.uid || f.uid === u.id); })) return fail('permiso');
-        a.firmas = a.firmas || {}; a.firmas[rol] = { uid: u.id, nombre: u.nombre, t: Date.now() }; a.estado = a.firmantes.every(function(f) { return a.firmas[f.rol]; }) ? 'firmada' : 'enviada'; return Promise.resolve({ ok: true });
+        var rol = u.rol === 'admin' ? 'jefe' : u.rol === 'decana' ? 'decana' : 'coord', ff = a.firmantes.filter(function(f) { return f.rol !== 'otro' && (f.uid ? f.uid === u.id : f.rol === rol); })[0]; if (!ff) return fail('permiso');
+        a.firmas = a.firmas || {}; a.firmas[ff.uid || ff.rol] = { uid: u.id, nombre: u.nombre, t: Date.now() }; a.estado = a.firmantes.every(function(f) { return f.rol === 'otro' || a.firmas[f.uid || f.rol]; }) ? 'firmada' : 'enviada'; return Promise.resolve({ ok: true });
       },
       logout: function() { return Promise.resolve(); },
       admin: function(op, p) {
@@ -2375,7 +2375,6 @@ window.MX_CONFIG = { api: "https://script.google.com/macros/s/AKfycbwm-I-BnQ5bHP
     var t = ev.target;
     if (t.type === 'checkbox' && t.closest && t.closest('.mx-dd')) { var dd = t.closest('.mx-dd'), ck = dd.querySelectorAll('input[type=checkbox]:checked'); dd.querySelector('.ddt').textContent = ddResumen(ck.length, ck[0] ? ck[0].getAttribute('data-n') : ''); }
     if (actD && actEsCampo(t)) { actCampo(t); return; }
-    if (actD && t.getAttribute && t.getAttribute('data-afc')) { actD.coordUid = t.value; var cc0 = actD.coords.filter(function(c) { return c.uid === t.value; })[0]; if (cc0) { actD.coord.nombre = cc0.nombre; vistaActas(); } return; }
     if (t.id === 'ac-seqy') { actSeqAnio = parseInt(t.value, 10) || actSeqAnio; var sq = document.getElementById('ac-seq'); if (sq) sq.value = (DB.cfg.actaSeq || {})[actSeqAnio] || 1; return; }
     if (cmpD && t.name === 'cm-modo') { cmpD.modo = t.value; return; }
     if (cmpD && t.id === 'cm-sel') { cmpD.sel = t.value; vistaAdmin(); return; }
@@ -2405,26 +2404,29 @@ window.MX_CONFIG = { api: "https://script.google.com/macros/s/AKfycbwm-I-BnQ5bHP
   function actStamp(t) { var d = new Date(t); function z(n) { return (n < 10 ? '0' : '') + n; } return z(d.getDate()) + '/' + z(d.getMonth() + 1) + '/' + d.getFullYear() + ' ' + z(d.getHours()) + ':' + z(d.getMinutes()); }
   function actEstado(a) { return !a ? ['Sin acta', ''] : a.estado === 'firmada' ? ['Firmada por todos', 'ok'] : a.estado === 'enviada' ? ['Enviada a firma', 'warn'] : ['Borrador', '']; }
   function actRolFirma() { return esAdmin() ? 'jefe' : sess.yo.rol === 'decana' ? 'decana' : 'coord'; }
+  function actKey(f) { return f.uid || f.rol; }
   function actPuedeFirmar(a) {
     if (!a || a.estado !== 'enviada') return false;
-    var rol = actRolFirma(), f = (a.firmantes || []).filter(function(x) { return x.rol === rol && (rol !== 'coord' || !x.uid || x.uid === sess.yo.id); })[0];
-    return !!f && !(a.firmas || {})[rol];
+    var rol = actRolFirma(), f = (a.firmantes || []).filter(function(x) { return x.rol !== 'otro' && (x.uid ? x.uid === sess.yo.id : x.rol === rol); })[0];
+    return !!f && !(a.firmas || {})[actKey(f)];
   }
-  /* Quién calificó entrevistas de este programa en el sistema (para saber quién estuvo en el comité). */
-  function actQuienEvaluo(pid) {
-    var q = { decana: false, jefe: false, coord: {}, alguno: false }, rolDe = {}; (DB.users || []).forEach(function(u) { rolDe[u.id] = u.rol; });
-    candsDe(pid).forEach(function(c) { var e = DB.evals[c.id] || {}; Object.keys(e).forEach(function(uid) { var r = e[uid] && e[uid].r; if (!r || !Object.keys(r).length) return; q.alguno = true; var ro = rolDe[uid]; if (ro === 'decana') q.decana = true; else if (ro === 'admin') q.jefe = true; else if (ro === 'coord') q.coord[uid] = true; }); });
-    return q;
+  function actCargo(u, prog) { return u.rol === 'decana' ? 'Decana Facultad de Ciencias de la Salud' : u.rol === 'admin' ? 'Jefe de Posgrados' : 'Coordinación Especialización en ' + prog; }
+  function actRolDe(u) { return u.rol === 'admin' ? 'jefe' : u.rol === 'decana' ? 'decana' : 'coord'; }
+  function actPersDe(u, prog) { return { rol: actRolDe(u), uid: u.id, nombre: u.nombre, cargo: actCargo(u, prog), firma: true }; }
+  /* Quiénes pueden figurar como integrantes del comité: Decanatura, Jefatura y la coordinación del programa */
+  function actUsuariosComite(pid) { return (DB.users || []).filter(function(u) { return u.rol === 'decana' || u.rol === 'admin' || (u.rol === 'coord' && u.programas.indexOf(pid) >= 0); }); }
+  /* Quién calificó entrevistas de este programa en el sistema: son quienes entrevistaron */
+  function actEntrevistadores(pid) {
+    var vistos = {}, out = [], prog = (progDe(pid) || {}).nombre || '', us = {}; (DB.users || []).forEach(function(u) { us[u.id] = u; });
+    candsDe(pid).forEach(function(c) { var e = DB.evals[c.id] || {}; Object.keys(e).forEach(function(uid) { var r = e[uid] && e[uid].r; if (!r || !Object.keys(r).length || vistos[uid] || !us[uid]) return; vistos[uid] = 1; out.push(us[uid]); }); });
+    var ord = { decana: 0, admin: 1, coord: 2 }; out.sort(function(x, y) { return (ord[x.rol] || 3) - (ord[y.rol] || 3); });
+    return out.map(function(u) { return actPersDe(u, prog); });
   }
   function actNuevo(pid) {
-    var hoy = new Date(), iso = hoy.getFullYear() + '-' + ('0' + (hoy.getMonth() + 1)).slice(-2) + '-' + ('0' + hoy.getDate()).slice(-2), p = progDe(pid) || {};
-    var us = DB.users || [], dec = us.filter(function(u) { return u.rol === 'decana'; })[0], jef = us.filter(function(u) { return u.rol === 'admin'; })[0] || sess.yo;
-    var cos = us.filter(function(u) { return u.rol === 'coord' && u.programas.indexOf(pid) >= 0; }), q = actQuienEvaluo(pid), co = cos.filter(function(c) { return q.coord[c.id]; })[0] || cos[0];
-    var d = { firma: 'manual', id: '', pid: pid, fecha: iso, hora: '', horaFin: '', lugar: 'Facultad de Medicina', anioEnt: hoy.getFullYear(), anioIng: hoy.getFullYear() + 1, extras: [], objetivo: '', obs: '', copia: COPIA_DEF,
-      asistentes: [], firmantes: [], coords: cos.map(function(c) { return { uid: c.id, nombre: c.nombre }; }), coordUid: co ? co.id : '' };
-    d.decana = { nombre: dec ? dec.nombre : '', cargo: 'Decana Facultad de Medicina', asiste: !q.alguno || q.decana }; d.jefe = { nombre: jef.nombre, cargo: 'Jefe División de Postgrados Clínicos', asiste: !q.alguno || q.jefe };
-    d.coord = { nombre: co ? co.nombre : '', cargo: 'Coordinación Especialización en ' + p.nombre, asiste: !q.alguno || !!(co && q.coord[co.id]) || !Object.keys(q.coord).length };
-    d.quien = q.alguno ? 'Marcado según quiénes calificaron entrevistas de este programa en la plataforma. Puedes cambiarlo.' : '';
+    var hoy = new Date(), p = progDe(pid) || {}, pers = actEntrevistadores(pid), sug = !!pers.length;
+    if (!pers.length) pers = actUsuariosComite(pid).filter(function(u, i, l) { return l.map(function(x) { return x.rol; }).indexOf(u.rol) === i; }).map(function(u) { return actPersDe(u, p.nombre); });
+    var d = { firma: 'manual', id: '', pid: pid, fecha: actIso(hoy.getTime()), hora: '', horaFin: '', lugar: 'Facultad de Ciencias de la Salud', anioEnt: hoy.getFullYear(), anioIng: hoy.getFullYear() + 1, pers: pers, objetivo: '', obs: '', copia: COPIA_DEF,
+      quien: sug ? 'Estas son las personas que calificaron entrevistas de este programa en la plataforma. Puedes quitar o agregar integrantes.' : 'Aún no hay entrevistas calificadas en este programa; se sugieren Decanatura, Jefatura y Coordinación. Ajusta la lista según quiénes asistieron.' };
     return actCand(d, null);
   }
   /* lista de candidatos con la marca «citado» y «elegido» */
@@ -2447,21 +2449,15 @@ window.MX_CONFIG = { api: "https://script.google.com/macros/s/AKfycbwm-I-BnQ5bHP
     return d;
   }
   function actDesdeGuardada(a) {
-    var d = copia(a), g = function(rol) { var f = (a.firmantes || []).filter(function(x) { return x.rol === rol; })[0]; return f ? { nombre: f.nombre, cargo: f.cargo, asiste: true } : { nombre: ((DB.users || []).filter(function(u) { return u.rol === rol || (rol === 'jefe' && u.rol === 'admin'); })[0] || {}).nombre || '', cargo: rol === 'decana' ? 'Decana Facultad de Medicina' : rol === 'jefe' ? 'Jefe División de Postgrados Clínicos' : 'Coordinación Especialización en ' + ((progDe(a.pid) || {}).nombre || ''), asiste: false }; };
-    var nm = {}; (a.firmantes || []).forEach(function(f) { if (f.rol !== 'otro') nm[f.nombre] = 1; });
-    d.extras = (a.asistentes || []).filter(function(x) { return !nm[x.nombre]; }).map(function(x) { return { nombre: x.nombre, cargo: x.cargo, firma: (a.firmantes || []).some(function(f) { return f.rol === 'otro' && f.nombre === x.nombre; }) }; });
-    d.decana = g('decana'); d.jefe = g('jefe'); d.coord = g('coord'); d.firma = a.firma || 'manual'; d.quien = ''; var fc = (a.firmantes || []).filter(function(x) { return x.rol === 'coord'; })[0]; d.coordUid = fc ? fc.uid : '';
-    d.coords = (DB.users || []).filter(function(u) { return u.rol === 'coord' && u.programas.indexOf(a.pid) >= 0; }).map(function(c) { return { uid: c.id, nombre: c.nombre }; });
+    var d = copia(a), fm = {}; (a.firmantes || []).forEach(function(f) { fm[f.nombre] = f; });
+    d.pers = (a.asistentes || []).map(function(x) { var f = fm[x.nombre]; return { rol: f ? f.rol : 'otro', uid: f ? f.uid : '', nombre: x.nombre, cargo: x.cargo, firma: !!f }; });
+    d.firma = a.firma || 'manual'; d.quien = '';
     return actCand(d, a);
   }
   function actPayload(d) {
     var pick = function(x) { return { nombre: x.nombre, apellido: x.apellido, doc: x.doc }; };
-    var firm = []; if (d.decana.asiste && d.decana.nombre.trim()) firm.push({ rol: 'decana', uid: '', nombre: d.decana.nombre.trim(), cargo: d.decana.cargo.trim() });
-    if (d.jefe.asiste && d.jefe.nombre.trim()) firm.push({ rol: 'jefe', uid: '', nombre: d.jefe.nombre.trim(), cargo: d.jefe.cargo.trim() });
-    if (d.coord.asiste && d.coord.nombre.trim()) firm.push({ rol: 'coord', uid: d.coordUid || '', nombre: d.coord.nombre.trim(), cargo: d.coord.cargo.trim() });
-    var ex = d.extras.filter(function(x) { return x.nombre.trim(); });
-    var asi = firm.map(function(f) { return { nombre: f.nombre, cargo: f.cargo }; }).concat(ex.map(function(x) { return { nombre: x.nombre.trim(), cargo: x.cargo.trim() }; }));
-    ex.filter(function(x) { return x.firma; }).forEach(function(x) { firm.push({ rol: 'otro', uid: '', nombre: x.nombre.trim(), cargo: x.cargo.trim() }); });
+    var pr = d.pers.filter(function(x) { return x.nombre.trim(); }), asi = pr.map(function(x) { return { nombre: x.nombre.trim(), cargo: x.cargo.trim() }; });
+    var firm = pr.filter(function(x) { return x.firma; }).map(function(x) { return { rol: x.rol, uid: x.uid || '', nombre: x.nombre.trim(), cargo: x.cargo.trim() }; });
     var cv = d.cands.filter(function(c) { return c.res !== 'na'; }), adm = cv.filter(function(c) { return c.res === 'adm'; }), MI = function(c) { return +c.an * 12 + MESES.indexOf(c.mes); };
     var claves = []; adm.slice().sort(function(x, y) { return MI(x) - MI(y); }).forEach(function(c) { var k = c.mes + ' de ' + c.an; if (claves.indexOf(k) < 0) claves.push(k); });
     var anios = cv.map(function(c) { return +String(c.fe).slice(0, 4); }).filter(Boolean), conv = cv.map(function(c) { return +c.ac; }).filter(Boolean);
@@ -2477,8 +2473,8 @@ window.MX_CONFIG = { api: "https://script.google.com/macros/s/AKfycbwm-I-BnQ5bHP
     if (!d.cands.some(function(c) { return c.res !== 'na'; })) return 'No hay aspirantes citados a entrevista.';
     if (d.cands.some(function(c) { return c.res !== 'na' && (!c.fe || !(+c.ac >= 2000)); })) return 'Cada aspirante necesita la fecha de la entrevista y el año de la convocatoria.';
     if (d.cands.some(function(c) { return c.res === 'adm' && !(+c.an >= 2000); })) return 'Cada admitido necesita el mes y el año de inicio.';
-    var falta = ['decana', 'jefe', 'coord'].some(function(r) { return d[r].asiste && !d[r].nombre.trim(); }); if (falta) return 'Escribe el nombre de cada persona que asistió.';
-    if (!d.decana.asiste && !d.jefe.asiste && !d.coord.asiste && !d.extras.some(function(x) { return x.nombre.trim(); })) return 'Marca al menos una persona que asistió al comité.';
+    if (!d.pers.some(function(x) { return x.nombre.trim(); })) return 'Agrega al menos una persona que asistió al comité.';
+    if (d.pers.some(function(x) { return !x.nombre.trim() && x.cargo.trim(); })) return 'Una de las personas no tiene nombre.';
     return '';
   }
   /* ---------- modelo del documento (sirve para Word y PDF) ---------- */
@@ -2498,7 +2494,7 @@ window.MX_CONFIG = { api: "https://script.google.com/macros/s/AKfycbwm-I-BnQ5bHP
     if ((a.reservas || []).length) bl.push({ k: 'p', keep: 1, runs: [N('Reservas:')] }, tab(a.reservas));
     if (a.obs) bl.push({ k: 'p', runs: [N(a.obs)] });
     bl.push({ k: 'h', t: 'Fin de la reunión' }, { k: 'p', runs: [N('Se da fin a la reunión, siendo las ' + actHora(a.horaFin).replace(/\.?$/, '.'))] });
-    var orden = { decana: 0, jefe: 1, coord: 2, otro: 3 }, firm = (a.firmantes || []).slice().sort(function(x, y) { return orden[x.rol] - orden[y.rol]; }).map(function(f) { var s = f.rol === 'otro' ? null : (a.firmas || {})[f.rol]; return { nombre: f.nombre.toUpperCase(), cargo: f.cargo, firmado: s ? 'Firmado electrónicamente el ' + actStamp(s.t) : '' }; });
+    var orden = { decana: 0, jefe: 1, coord: 2, otro: 3 }, firm = (a.firmantes || []).slice().sort(function(x, y) { return orden[x.rol] - orden[y.rol]; }).map(function(f) { var s = f.rol === 'otro' ? null : (a.firmas || {})[actKey(f)]; return { nombre: f.nombre.toUpperCase(), cargo: f.cargo, firmado: s ? 'Firmado electrónicamente el ' + actStamp(s.t) : '' }; });
     bl.push({ k: 'sig', items: firm }, { k: 'copia', t: 'Copia: ' + (a.copia || COPIA_DEF) });
     return { prog: prog.toUpperCase(), num: a.num || '—', kv: [['FECHA:', [actFechaLarga(a.fecha)]], ['HORA:', [actHora(a.hora)]], ['LUGAR:', [a.lugar]], ['ASISTENTES CES:', (a.asistentes || []).map(function(x) { return x.nombre + (x.cargo ? ', ' + x.cargo : '') + '.'; })]], bl: bl, nombre: 'Acta_Comite_Admisiones_' + norm(prog).replace(/[^a-z0-9]+/g, '_') + '_N' + String(a.num || 'SN').replace(/[^A-Za-z0-9]+/g, '') };
   }
@@ -2592,7 +2588,7 @@ window.MX_CONFIG = { api: "https://script.google.com/macros/s/AKfycbwm-I-BnQ5bHP
   /* ---------- pantalla ---------- */
   function actMsg(t, bad) { actMsgT = t; var m = document.getElementById('ac-msg'); if (m) { m.textContent = t; m.style.color = bad ? 'var(--badtx)' : 'var(--blue)'; } }
   function actFirmasHtml(a) {
-    return (a.firmantes || []).filter(function(f) { return f.rol !== 'otro'; }).map(function(f) { var s = (a.firmas || {})[f.rol]; return '<span class="mx-chip ' + (s ? 'ok' : '') + '" title="' + esc(f.cargo) + '">' + (s ? '✔ ' : '○ ') + esc(f.nombre) + (s ? ' · ' + actStamp(s.t) : ' · pendiente') + '</span>'; }).join(' ');
+    return (a.firmantes || []).filter(function(f) { return f.rol !== 'otro'; }).map(function(f) { var s = (a.firmas || {})[actKey(f)]; return '<span class="mx-chip ' + (s ? 'ok' : '') + '" title="' + esc(f.cargo) + '">' + (s ? '✔ ' : '○ ') + esc(f.nombre) + (s ? ' · ' + actStamp(s.t) : ' · pendiente') + '</span>'; }).join(' ');
   }
   function vistaActas() {
     var mp = misProgs(), ed = esAdmin();
@@ -2618,8 +2614,6 @@ window.MX_CONFIG = { api: "https://script.google.com/macros/s/AKfycbwm-I-BnQ5bHP
   }
   function actForm() {
     var d = actD, p = progDe(d.pid) || {}, f = function(k, lbl, tipo, extra) { return '<div class="mx-fld"><label class="mx-lbl">' + lbl + '</label><input class="mx-in" data-af="' + k + '" type="' + (tipo || 'text') + '" value="' + esc(d[k]) + '"' + (extra || '') + '></div>'; };
-    var person = function(k, ttl) { return '<div class="mx-fld"><label class="mx-lbl">' + ttl + '</label><label class="mx-chk"><input type="checkbox" data-aas="' + k + '"' + (d[k].asiste ? ' checked' : '') + '> Asistió al comité</label><input class="mx-in" data-afp="' + k + '.nombre" value="' + esc(d[k].nombre) + '" placeholder="Nombre completo"><input class="mx-in" style="margin-top:6px" data-afp="' + k + '.cargo" value="' + esc(d[k].cargo) + '" placeholder="Cargo"></div>'; };
-    var cos = d.coords.length > 1 ? '<div class="mx-fld"><label class="mx-lbl">Coordinación que firma</label><select class="mx-in" data-afc="1">' + d.coords.map(function(c) { return '<option value="' + esc(c.uid) + '"' + (d.coordUid === c.uid ? ' selected' : '') + '>' + esc(c.nombre) + '</option>'; }).join('') + '</select></div>' : '';
     var cands = d.cands.map(function(c) {
       var x = esc(c.id), dis = c.na ? ' disabled' : '', ini = c.res === 'adm';
       return '<tr><td><b>' + esc(c.nombre + ' ' + c.apellido) + '</b></td><td>' + esc(c.doc) + '</td>' +
@@ -2631,11 +2625,10 @@ window.MX_CONFIG = { api: "https://script.google.com/macros/s/AKfycbwm-I-BnQ5bHP
     return '<div class="mx-card2" id="ac-form" style="margin-top:16px"><h3>' + (d.id ? 'Editar' : 'Crear') + ' acta · ' + esc(p.nombre) + '</h3><p class="mx-muted" style="margin:6px 0 12px">Los aspirantes y los elegidos se toman del consolidado (' + cuposTxt(p) + '); puedes ajustarlos aquí. Al guardar, las firmas anteriores se anulan.</p>' +
       '<div class="mx-grid3">' + f('fecha', 'Fecha de la reunión', 'date') + f('hora', 'Hora de inicio', 'time') + f('horaFin', 'Hora de cierre', 'time') + f('lugar', 'Lugar') + '</div>' +
       '<h4 style="margin:14px 0 6px">Aspirantes</h4><p class="mx-muted" style="margin:0 0 8px">Indica para cada aspirante la fecha de su entrevista, el año de la convocatoria, cuándo inicia (mes y año) y el resultado. El acta agrupa a los admitidos por fecha de inicio; quienes no asistieron a la entrevista no se incluyen.</p><div class="mx-tw"><table class="mx-tb" style="min-width:900px"><thead><tr><th>Aspirante</th><th>Identificación</th><th>Fecha de entrevista</th><th>Año de convocatoria</th><th>Inicio (mes y año)</th><th>Resultado</th></tr></thead><tbody>' + cands + '</tbody></table></div>' +
-      '<h4 style="margin:14px 0 6px">Quiénes asistieron y firman</h4>' + (d.quien ? '<p class="mx-muted" style="margin:0 0 6px">' + esc(d.quien) + ' Si la Dra. Paula no estuvo, desmarca «Asistió» y no aparecerá en el acta.</p>' : '') + '<div class="mx-grid3">' + person('decana', 'Decanatura') + person('jefe', 'Jefatura de Posgrados') + person('coord', 'Coordinación del programa') + cos + '</div>' +
-      '<h4 style="margin:14px 0 6px">Firmas</h4><div class="mx-row" role="radiogroup" aria-label="Forma de firma"><label class="mx-chk"><input type="radio" name="ac-firma" value="manual" data-afm="1"' + (d.firma === 'manual' ? ' checked' : '') + '> <b>Manual</b>: el documento sale con líneas de firma en blanco (para editar el Word, imprimir y firmar)</label><label class="mx-chk"><input type="radio" name="ac-firma" value="electronica" data-afm="1"' + (d.firma === 'electronica' ? ' checked' : '') + '> <b>Electrónica en la plataforma</b>: cada firmante entra con su clave y firma desde «Actas»</label></div>' +
-      '<h4 style="margin:14px 0 6px">Otras personas que asistieron (opcional)</h4><p class="mx-muted" style="margin:0 0 6px">Por ejemplo, la dirección de INDEC. Si marcas «Firma», su nombre sale con línea de firma en el documento (firman a mano; la firma electrónica es solo para Decanatura, Jefatura y Coordinación).</p>' +
-      d.extras.map(function(x, i) { return '<div class="mx-row" style="margin-bottom:6px"><input class="mx-in" data-axn="' + i + '" value="' + esc(x.nombre) + '" placeholder="Nombre completo" style="flex:1;min-width:200px"><input class="mx-in" data-axc="' + i + '" value="' + esc(x.cargo) + '" placeholder="Cargo" style="flex:1;min-width:200px"><label class="mx-chk"><input type="checkbox" data-axf="' + i + '"' + (x.firma ? ' checked' : '') + '> Firma</label><button class="mx-btn sm danger" type="button" data-ac="exdel" data-i="' + i + '">Quitar</button></div>'; }).join('') +
-      '<p><button class="mx-btn sm sec" type="button" data-ac="exadd">+ Agregar persona</button></p>' +
+      '<h4 style="margin:14px 0 6px">Entrevistadores que asistieron al comité</h4><p class="mx-muted" style="margin:0 0 8px">' + esc(d.quien) + ' Si alguien no pudo asistir, quítalo y agrega a quien lo reemplazó: quedará en el acta. «Firma» pone su línea de firma en el documento.</p>' +
+      d.pers.map(function(x, i) { return '<div class="mx-row" style="margin-bottom:6px"><input class="mx-in" data-apn="' + i + '" value="' + esc(x.nombre) + '" placeholder="Nombre completo" style="flex:1;min-width:200px"><input class="mx-in" data-apc="' + i + '" value="' + esc(x.cargo) + '" placeholder="Cargo" style="flex:1;min-width:200px"><label class="mx-chk"><input type="checkbox" data-apf="' + i + '"' + (x.firma ? ' checked' : '') + '> Firma</label><button class="mx-btn sm danger" type="button" data-ac="pdel" data-i="' + i + '">Quitar</button></div>'; }).join('') +
+      '<div class="mx-row" style="margin:8px 0">' + actUsuariosComite(d.pid).filter(function(u) { return !d.pers.some(function(x) { return x.uid === u.id; }); }).map(function(u) { return '<button class="mx-btn sm sec" type="button" data-ac="padd" data-u="' + esc(u.id) + '">+ ' + esc(u.nombre) + '</button>'; }).join('') + '<button class="mx-btn sm sec" type="button" data-ac="padd" data-u="">+ Otra persona</button></div>' +
+      '<h4 style="margin:14px 0 6px">Firmas</h4><div class="mx-row" role="radiogroup" aria-label="Forma de firma"><label class="mx-chk"><input type="radio" name="ac-firma" value="manual" data-afm="1"' + (d.firma === 'manual' ? ' checked' : '') + '> <b>Manual</b>: el documento sale con líneas de firma en blanco (para editar el Word, imprimir y firmar)</label><label class="mx-chk"><input type="radio" name="ac-firma" value="electronica" data-afm="1"' + (d.firma === 'electronica' ? ' checked' : '') + '> <b>Electrónica en la plataforma</b>: quienes tienen usuario en la plataforma firman con su clave desde «Actas»; las demás personas firman a mano</label></div>' +
       '<div class="mx-fld" style="margin-top:12px"><label class="mx-lbl">Objetivo de la reunión (déjalo vacío para usar el texto estándar)</label><textarea class="mx-ta sm" data-af="objetivo">' + esc(d.objetivo) + '</textarea></div>' +
       '<div class="mx-fld"><label class="mx-lbl">Observaciones adicionales (opcional)</label><textarea class="mx-ta sm" data-af="obs">' + esc(d.obs) + '</textarea></div>' + f('copia', 'Copia a') +
       '<p class="mx-row" style="margin-top:14px"><button class="mx-btn lime" type="button" data-ac="guardar">Guardar acta</button><button class="mx-btn sec" type="button" data-ac="cancelar">Cancelar</button></p></div>';
@@ -2650,8 +2643,8 @@ window.MX_CONFIG = { api: "https://script.google.com/macros/s/AKfycbwm-I-BnQ5bHP
     var a = t.getAttribute('data-ac'), pid = t.getAttribute('data-pid'), ac = pid ? actDe(pid) : null;
     if (a === 'edit') { actD = ac ? actDesdeGuardada(ac) : actNuevo(pid); vistaActas(); var fm = document.getElementById('ac-form'); if (fm) fm.scrollIntoView({ behavior: 'smooth', block: 'start' }); return true; }
     if (a === 'cancelar') { actD = null; vistaActas(); return true; }
-    if (a === 'exadd' && actD) { actD.extras.push({ nombre: '', cargo: '', firma: true }); vistaActas(); return true; }
-    if (a === 'exdel' && actD) { actD.extras.splice(+t.getAttribute('data-i'), 1); vistaActas(); return true; }
+    if (a === 'padd' && actD) { var uu = (DB.users || []).filter(function(u) { return u.id === t.getAttribute('data-u'); })[0]; actD.pers.push(uu ? actPersDe(uu, (progDe(actD.pid) || {}).nombre) : { rol: 'otro', uid: '', nombre: '', cargo: '', firma: true }); vistaActas(); return true; }
+    if (a === 'pdel' && actD) { actD.pers.splice(+t.getAttribute('data-i'), 1); vistaActas(); return true; }
     if (a === 'seq') { var nv = parseInt((document.getElementById('ac-seq') || {}).value, 10); if (!(nv >= 1)) { actMsg('Escribe un número de acta de 1 en adelante.', true); return true; } var ay = parseInt((document.getElementById('ac-seqy') || {}).value, 10); if (!(ay >= 2000)) { actMsg('Escribe el año del consecutivo.', true); return true; } actSeqAnio = ay; actOp('actaSeq', { n: nv, anio: ay }, 'Listo: la próxima acta de ' + ay + ' que se descargue será la N°' + ('00' + nv).slice(-3) + '.'); return true; }
     if (a === 'guardar') { var e = actValida(actD); if (e) { actMsg(e, true); return true; } var pl = actPayload(actD); actD = null; actOp('acta', pl, 'Acta guardada. Ya puedes descargarla o enviarla a firma.'); return true; }
     if (a === 'enviar' && ac) { actOp('actaEnviar', { id: ac.id }, (ac && ac.firma === 'electronica' ? 'Acta enviada a firma. Quienes deben firmar la verán en «Actas» y pueden firmarla con su clave.' : 'Acta compartida: la coordinación ya puede verla y descargarla en Word o PDF.')); return true; }
@@ -2673,14 +2666,13 @@ window.MX_CONFIG = { api: "https://script.google.com/macros/s/AKfycbwm-I-BnQ5bHP
   function actCampo(t) {
     var k = t.getAttribute('data-af'), kp = t.getAttribute('data-afp');
     if (k) actD[k] = t.value; else if (kp) { var q = kp.split('.'); actD[q[0]][q[1]] = t.value; }
-    else if (t.hasAttribute('data-aas')) { actD[t.getAttribute('data-aas')].asiste = t.checked; }
     else if (t.hasAttribute('data-afm')) { actD.firma = t.value; }
-    else if (t.hasAttribute('data-axn')) actD.extras[+t.getAttribute('data-axn')].nombre = t.value;
-    else if (t.hasAttribute('data-axc')) actD.extras[+t.getAttribute('data-axc')].cargo = t.value;
-    else if (t.hasAttribute('data-axf')) actD.extras[+t.getAttribute('data-axf')].firma = t.checked;
+    else if (t.hasAttribute('data-apn')) actD.pers[+t.getAttribute('data-apn')].nombre = t.value;
+    else if (t.hasAttribute('data-apc')) actD.pers[+t.getAttribute('data-apc')].cargo = t.value;
+    else if (t.hasAttribute('data-apf')) actD.pers[+t.getAttribute('data-apf')].firma = t.checked;
     else if (t.hasAttribute('data-acf')) { var pq = t.getAttribute('data-acf').split('|'), cq = actD.cands.filter(function(c) { return c.id === pq[1]; })[0]; if (cq) { cq[pq[0]] = (pq[0] === 'ac' || pq[0] === 'an') ? (+t.value || '') : t.value; if (pq[0] === 'res') { if (t.value === 'adm' && !cq.mes) cq.mes = 'enero'; vistaActas(); } } }
   }
-  function actEsCampo(t) { return !!(t.getAttribute && ['data-af', 'data-afp', 'data-aas', 'data-afm', 'data-axn', 'data-axc', 'data-axf', 'data-acf'].some(function(a) { return t.hasAttribute(a); })); }
+  function actEsCampo(t) { return !!(t.getAttribute && ['data-af', 'data-afp', 'data-afm', 'data-apn', 'data-apc', 'data-apf', 'data-acf'].some(function(a) { return t.hasAttribute(a); })); }
 
   /* ---------------- arranque ---------------- */
   if (DEMO) LOCAL = localInit();
