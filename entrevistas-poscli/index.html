@@ -2377,7 +2377,6 @@ window.MX_CONFIG = { api: "https://script.google.com/macros/s/AKfycbwm-I-BnQ5bHP
     if (actD && actEsCampo(t)) { actCampo(t); return; }
     if (actD && t.getAttribute && t.getAttribute('data-afc')) { actD.coordUid = t.value; var cc0 = actD.coords.filter(function(c) { return c.uid === t.value; })[0]; if (cc0) { actD.coord.nombre = cc0.nombre; vistaActas(); } return; }
     if (t.id === 'ac-seqy') { actSeqAnio = parseInt(t.value, 10) || actSeqAnio; var sq = document.getElementById('ac-seq'); if (sq) sq.value = (DB.cfg.actaSeq || {})[actSeqAnio] || 1; return; }
-    if (actD && t.getAttribute && t.getAttribute('data-acv')) { var k1 = actD.cands.filter(function(c) { return c.id === t.getAttribute('data-acv'); })[0]; if (k1) { k1.conv = t.checked; vistaActas(); } return; }
     if (cmpD && t.name === 'cm-modo') { cmpD.modo = t.value; return; }
     if (cmpD && t.id === 'cm-sel') { cmpD.sel = t.value; vistaAdmin(); return; }
     if (cmpD && t.getAttribute && t.getAttribute('data-ckp') !== null && t.type === 'checkbox') { var kc = cmpD.comps[+t.getAttribute('data-ckp')]; if (kc) kc.progs = [].map.call(t.closest('.mx-dd').querySelectorAll('input[type=checkbox]:checked'), function(i) { return i.value; }); return; }
@@ -2421,7 +2420,7 @@ window.MX_CONFIG = { api: "https://script.google.com/macros/s/AKfycbwm-I-BnQ5bHP
     var hoy = new Date(), iso = hoy.getFullYear() + '-' + ('0' + (hoy.getMonth() + 1)).slice(-2) + '-' + ('0' + hoy.getDate()).slice(-2), p = progDe(pid) || {};
     var us = DB.users || [], dec = us.filter(function(u) { return u.rol === 'decana'; })[0], jef = us.filter(function(u) { return u.rol === 'admin'; })[0] || sess.yo;
     var cos = us.filter(function(u) { return u.rol === 'coord' && u.programas.indexOf(pid) >= 0; }), q = actQuienEvaluo(pid), co = cos.filter(function(c) { return q.coord[c.id]; })[0] || cos[0];
-    var d = { firma: 'manual', id: '', pid: pid, fecha: iso, hora: '', horaFin: '', lugar: 'Facultad de Medicina', anioEnt: hoy.getFullYear(), anioIng: hoy.getFullYear() + 1, periodos: [{ mes: 'enero', anio: hoy.getFullYear() + 1 }], extras: [], objetivo: '', obs: '', copia: COPIA_DEF,
+    var d = { firma: 'manual', id: '', pid: pid, fecha: iso, hora: '', horaFin: '', lugar: 'Facultad de Medicina', anioEnt: hoy.getFullYear(), anioIng: hoy.getFullYear() + 1, extras: [], objetivo: '', obs: '', copia: COPIA_DEF,
       asistentes: [], firmantes: [], coords: cos.map(function(c) { return { uid: c.id, nombre: c.nombre }; }), coordUid: co ? co.id : '' };
     d.decana = { nombre: dec ? dec.nombre : '', cargo: 'Decana Facultad de Medicina', asiste: !q.alguno || q.decana }; d.jefe = { nombre: jef.nombre, cargo: 'Jefe División de Postgrados Clínicos', asiste: !q.alguno || q.jefe };
     d.coord = { nombre: co ? co.nombre : '', cargo: 'Coordinación Especialización en ' + p.nombre, asiste: !q.alguno || !!(co && q.coord[co.id]) || !Object.keys(q.coord).length };
@@ -2429,18 +2428,26 @@ window.MX_CONFIG = { api: "https://script.google.com/macros/s/AKfycbwm-I-BnQ5bHP
     return actCand(d, null);
   }
   /* lista de candidatos con la marca «citado» y «elegido» */
+  function actIso(t) { var x = new Date(t); function z(n) { return (n < 10 ? '0' : '') + n; } return x.getFullYear() + '-' + z(x.getMonth() + 1) + '-' + z(x.getDate()); }
+  function actFechaEnt(c, def) { var mx = 0, e = DB.evals[c.id] || {}; Object.keys(e).forEach(function(u) { var r = e[u]; if (r && r.r && Object.keys(r.r).length && r.t > mx) mx = r.t; }); return mx ? actIso(mx) : def; }
+  function actConvAnio(def) { var m = /(20\d\d)/.exec((DB.cfg && DB.cfg.conv) || ''); return m ? +m[1] : def; }
+  /* Una fila por aspirante: fecha de entrevista, año de convocatoria, inicio (mes y año) y resultado */
   function actCand(d, a) {
     var rows = filasPond(d.pid), R = pwRank(rows), sel = {}; seleccionados(d.pid).forEach(function(x) { sel[x.c.id] = 1; });
-    var prev = null;
-    if (a) { prev = { conv: {}, asig: {} }; (a.convocados || []).forEach(function(x) { prev.conv[x.doc] = 1; });
-      var gr = a.grupos || [{ t: '', l: a.elegidos || [] }]; gr.forEach(function(g, i) { (g.l || []).forEach(function(x) { prev.asig[x.doc] = i; }); }); (a.reservas || []).forEach(function(x) { prev.asig[x.doc] = 'r'; }); }
-    d.cands = rows.map(function(x, i) { var c = x.c; return { id: c.id, nombre: c.nombre, apellido: c.apellidos, doc: c.doc || '', rn: R.glob[i], glob: x.glob, conv: prev ? !!prev.conv[c.doc] : !noAsiste(c), asig: prev ? (prev.asig[c.doc] === undefined ? -1 : prev.asig[c.doc]) : (sel[c.id] ? 0 : -1) }; })
+    var det = {}; if (a) { (a.detalle || []).forEach(function(x) { det[x.doc] = x; });
+      if (!(a.detalle || []).length) { var gr = a.grupos || [{ t: a.inicio || '', l: a.elegidos || [] }], m0 = /^(\S+)\s+de\s+(\d{4})$/;
+        (a.convocados || []).forEach(function(x) { det[x.doc] = { doc: x.doc, fe: a.fecha, ac: a.anioIng, mes: 'enero', an: a.anioIng, res: 'no' }; });
+        gr.forEach(function(g) { var m = m0.exec(g.t || ''); (g.l || []).forEach(function(x) { det[x.doc] = { doc: x.doc, fe: a.fecha, ac: a.anioIng, mes: m ? m[1] : 'enero', an: m ? +m[2] : a.anioIng, res: 'adm' }; }); });
+        (a.reservas || []).forEach(function(x) { det[x.doc] = { doc: x.doc, fe: a.fecha, ac: a.anioIng, mes: 'enero', an: a.anioIng, res: 'res' }; }); } }
+    var ac0 = actConvAnio(new Date().getFullYear() + 1);
+    d.cands = rows.map(function(x, i) { var c = x.c, k = det[c.doc || ''], na = noAsiste(c);
+      return { id: c.id, nombre: c.nombre, apellido: c.apellidos, doc: c.doc || '', rn: R.glob[i], glob: x.glob, na: na,
+        fe: k ? k.fe : actFechaEnt(c, d.fecha), ac: k ? k.ac : ac0, mes: k ? k.mes : 'enero', an: k ? k.an : ac0, res: k ? k.res : (na ? 'na' : sel[c.id] ? 'adm' : 'no') }; })
       .sort(function(a1, b1) { return (a1.rn === '' ? 1e9 : a1.rn) - (b1.rn === '' ? 1e9 : b1.rn) || (a1.apellido + a1.nombre).localeCompare(b1.apellido + b1.nombre); });
     return d;
   }
   function actDesdeGuardada(a) {
     var d = copia(a), g = function(rol) { var f = (a.firmantes || []).filter(function(x) { return x.rol === rol; })[0]; return f ? { nombre: f.nombre, cargo: f.cargo, asiste: true } : { nombre: ((DB.users || []).filter(function(u) { return u.rol === rol || (rol === 'jefe' && u.rol === 'admin'); })[0] || {}).nombre || '', cargo: rol === 'decana' ? 'Decana Facultad de Medicina' : rol === 'jefe' ? 'Jefe División de Postgrados Clínicos' : 'Coordinación Especialización en ' + ((progDe(a.pid) || {}).nombre || ''), asiste: false }; };
-    if (!a.periodos || !a.periodos.length) { var m = /^(\S+)\s+de\s+(\d{4})$/.exec(a.inicio || ''); d.periodos = [{ mes: m ? m[1] : 'enero', anio: m ? +m[2] : a.anioIng }]; }
     var nm = {}; (a.firmantes || []).forEach(function(f) { if (f.rol !== 'otro') nm[f.nombre] = 1; });
     d.extras = (a.asistentes || []).filter(function(x) { return !nm[x.nombre]; }).map(function(x) { return { nombre: x.nombre, cargo: x.cargo, firma: (a.firmantes || []).some(function(f) { return f.rol === 'otro' && f.nombre === x.nombre; }) }; });
     d.decana = g('decana'); d.jefe = g('jefe'); d.coord = g('coord'); d.firma = a.firma || 'manual'; d.quien = ''; var fc = (a.firmantes || []).filter(function(x) { return x.rol === 'coord'; })[0]; d.coordUid = fc ? fc.uid : '';
@@ -2455,18 +2462,21 @@ window.MX_CONFIG = { api: "https://script.google.com/macros/s/AKfycbwm-I-BnQ5bHP
     var ex = d.extras.filter(function(x) { return x.nombre.trim(); });
     var asi = firm.map(function(f) { return { nombre: f.nombre, cargo: f.cargo }; }).concat(ex.map(function(x) { return { nombre: x.nombre.trim(), cargo: x.cargo.trim() }; }));
     ex.filter(function(x) { return x.firma; }).forEach(function(x) { firm.push({ rol: 'otro', uid: '', nombre: x.nombre.trim(), cargo: x.cargo.trim() }); });
-    var cv = d.cands.filter(function(c) { return c.conv; });
-    return { id: d.id, pid: d.pid, datos: { firma: d.firma, fecha: d.fecha, hora: d.hora, horaFin: d.horaFin, lugar: d.lugar.trim(), anioEnt: +d.anioEnt, anioIng: +d.anioIng, objetivo: d.objetivo.trim(), obs: d.obs.trim(), copia: d.copia.trim(),
-      periodos: d.periodos.map(function(q) { return { mes: q.mes, anio: +q.anio }; }),
+    var cv = d.cands.filter(function(c) { return c.res !== 'na'; }), adm = cv.filter(function(c) { return c.res === 'adm'; }), MI = function(c) { return +c.an * 12 + MESES.indexOf(c.mes); };
+    var claves = []; adm.slice().sort(function(x, y) { return MI(x) - MI(y); }).forEach(function(c) { var k = c.mes + ' de ' + c.an; if (claves.indexOf(k) < 0) claves.push(k); });
+    var anios = cv.map(function(c) { return +String(c.fe).slice(0, 4); }).filter(Boolean), conv = cv.map(function(c) { return +c.ac; }).filter(Boolean);
+    return { id: d.id, pid: d.pid, datos: { firma: d.firma, fecha: d.fecha, hora: d.hora, horaFin: d.horaFin, lugar: d.lugar.trim(), anioEnt: anios.length ? Math.min.apply(null, anios) : +String(d.fecha).slice(0, 4), anioIng: conv.length ? Math.min.apply(null, conv) : 0, objetivo: d.objetivo.trim(), obs: d.obs.trim(), copia: d.copia.trim(),
       asistentes: asi, firmantes: firm, convocados: cv.map(pick),
-      grupos: d.periodos.map(function(q, i) { return { t: q.mes + ' de ' + q.anio, l: cv.filter(function(c) { return c.asig === i; }).map(pick) }; }),
-      reservas: cv.filter(function(c) { return c.asig === 'r'; }).map(pick) } };
+      grupos: claves.map(function(k) { return { t: k, l: adm.filter(function(c) { return c.mes + ' de ' + c.an === k; }).map(pick) }; }),
+      reservas: cv.filter(function(c) { return c.res === 'res'; }).map(pick),
+      detalle: d.cands.map(function(c) { return { doc: c.doc, fe: c.fe, ac: +c.ac, mes: c.mes, an: +c.an, res: c.res }; }) } };
   }
   function actValida(d) {
     if (!d.fecha) return 'Escribe la fecha de la reunión.'; if (!d.hora || !d.horaFin) return 'Escribe la hora de inicio y la hora de cierre.';
-    if (!d.lugar.trim()) return 'Escribe el lugar.'; if (!(+d.anioEnt > 2000) || !(+d.anioIng >= +d.anioEnt)) return 'Revisa el año de las entrevistas y el año de ingreso.';
-    if (!d.cands.some(function(c) { return c.conv; })) return 'Marca al menos un aspirante citado a entrevista.';
-    if (!d.periodos.length || d.periodos.some(function(q) { return !(+q.anio >= +d.anioEnt); })) return 'Revisa los periodos de inicio (mes y año).';
+    if (!d.lugar.trim()) return 'Escribe el lugar.'; 
+    if (!d.cands.some(function(c) { return c.res !== 'na'; })) return 'No hay aspirantes citados a entrevista.';
+    if (d.cands.some(function(c) { return c.res !== 'na' && (!c.fe || !(+c.ac >= 2000)); })) return 'Cada aspirante necesita la fecha de la entrevista y el año de la convocatoria.';
+    if (d.cands.some(function(c) { return c.res === 'adm' && !(+c.an >= 2000); })) return 'Cada admitido necesita el mes y el año de inicio.';
     var falta = ['decana', 'jefe', 'coord'].some(function(r) { return d[r].asiste && !d[r].nombre.trim(); }); if (falta) return 'Escribe el nombre de cada persona que asistió.';
     if (!d.decana.asiste && !d.jefe.asiste && !d.coord.asiste && !d.extras.some(function(x) { return x.nombre.trim(); })) return 'Marca al menos una persona que asistió al comité.';
     return '';
@@ -2610,13 +2620,17 @@ window.MX_CONFIG = { api: "https://script.google.com/macros/s/AKfycbwm-I-BnQ5bHP
     var d = actD, p = progDe(d.pid) || {}, f = function(k, lbl, tipo, extra) { return '<div class="mx-fld"><label class="mx-lbl">' + lbl + '</label><input class="mx-in" data-af="' + k + '" type="' + (tipo || 'text') + '" value="' + esc(d[k]) + '"' + (extra || '') + '></div>'; };
     var person = function(k, ttl) { return '<div class="mx-fld"><label class="mx-lbl">' + ttl + '</label><label class="mx-chk"><input type="checkbox" data-aas="' + k + '"' + (d[k].asiste ? ' checked' : '') + '> Asistió al comité</label><input class="mx-in" data-afp="' + k + '.nombre" value="' + esc(d[k].nombre) + '" placeholder="Nombre completo"><input class="mx-in" style="margin-top:6px" data-afp="' + k + '.cargo" value="' + esc(d[k].cargo) + '" placeholder="Cargo"></div>'; };
     var cos = d.coords.length > 1 ? '<div class="mx-fld"><label class="mx-lbl">Coordinación que firma</label><select class="mx-in" data-afc="1">' + d.coords.map(function(c) { return '<option value="' + esc(c.uid) + '"' + (d.coordUid === c.uid ? ' selected' : '') + '>' + esc(c.nombre) + '</option>'; }).join('') + '</select></div>' : '';
-    var cands = d.cands.map(function(c) { return '<tr><td>' + (c.rn === '' ? '—' : c.rn) + '</td><td>' + esc(c.nombre + ' ' + c.apellido) + '</td><td>' + esc(c.doc) + '</td><td class="num">' + (c.glob == null ? '—' : f2(c.glob)) + '</td><td><label class="mx-chk"><input type="checkbox" data-acv="' + esc(c.id) + '"' + (c.conv ? ' checked' : '') + '> Citado</label></td><td><select class="mx-in" data-asig="' + esc(c.id) + '"' + (c.conv ? '' : ' disabled') + ' aria-label="Resultado de ' + esc(c.nombre + ' ' + c.apellido) + '"><option value="-1"' + (c.asig === -1 || !c.conv ? ' selected' : '') + '>No elegido</option>' + d.periodos.map(function(q, i) { return '<option value="' + i + '"' + (c.conv && c.asig === i ? ' selected' : '') + '>Inicia ' + esc(q.mes + ' ' + q.anio) + '</option>'; }).join('') + '<option value="r"' + (c.conv && c.asig === 'r' ? ' selected' : '') + '>Reserva</option></select></td></tr>'; }).join('');
+    var cands = d.cands.map(function(c) {
+      var x = esc(c.id), dis = c.na ? ' disabled' : '', ini = c.res === 'adm';
+      return '<tr><td><b>' + esc(c.nombre + ' ' + c.apellido) + '</b></td><td>' + esc(c.doc) + '</td>' +
+        '<td><input class="mx-in" type="date" data-acf="fe|' + x + '" value="' + esc(c.fe) + '"' + dis + ' aria-label="Fecha de entrevista"></td>' +
+        '<td><input class="mx-in" type="number" data-acf="ac|' + x + '" value="' + esc(c.ac) + '" style="width:92px"' + dis + ' aria-label="Año de convocatoria"></td>' +
+        '<td>' + (ini ? '<div class="mx-row" style="flex-wrap:nowrap"><select class="mx-in" data-acf="mes|' + x + '" aria-label="Mes de inicio">' + MESES.map(function(m) { return '<option' + (c.mes === m ? ' selected' : '') + '>' + m + '</option>'; }).join('') + '</select><input class="mx-in" type="number" data-acf="an|' + x + '" value="' + esc(c.an) + '" style="width:92px" aria-label="Año de inicio"></div>' : '<span class="mx-muted">—</span>') + '</td>' +
+        '<td>' + (c.na ? '<span class="mx-muted">No asistió</span>' : '<select class="mx-in" data-acf="res|' + x + '" aria-label="Resultado de ' + esc(c.nombre + ' ' + c.apellido) + '"><option value="adm"' + (c.res === 'adm' ? ' selected' : '') + '>Admitido</option><option value="no"' + (c.res === 'no' ? ' selected' : '') + '>No admitido</option><option value="res"' + (c.res === 'res' ? ' selected' : '') + '>Reserva</option></select>') + '</td></tr>';
+    }).join('');
     return '<div class="mx-card2" id="ac-form" style="margin-top:16px"><h3>' + (d.id ? 'Editar' : 'Crear') + ' acta · ' + esc(p.nombre) + '</h3><p class="mx-muted" style="margin:6px 0 12px">Los aspirantes y los elegidos se toman del consolidado (' + cuposTxt(p) + '); puedes ajustarlos aquí. Al guardar, las firmas anteriores se anulan.</p>' +
       '<div class="mx-grid3">' + f('fecha', 'Fecha de la reunión', 'date') + f('hora', 'Hora de inicio', 'time') + f('horaFin', 'Hora de cierre', 'time') + f('lugar', 'Lugar') + '</div>' +
-      '<div class="mx-card2" style="margin:12px 0;background:#eef5fb"><b>Entrevistas ' + esc(d.anioEnt) + ' · ingreso de los admitidos</b><p class="mx-muted" style="margin:4px 0 10px">El acta dirá que las entrevistas son de ' + esc(d.anioEnt) + ' y que los admitidos inician en: ' + d.periodos.map(function(q) { return esc(q.mes + ' de ' + q.anio); }).join(' y ') + '. Si el programa recibe estudiantes en dos periodos (por ejemplo enero y julio), agrega otro periodo.</p><div class="mx-grid3">' + f('anioEnt', 'Año de las entrevistas', 'number', ' style="max-width:140px"') + f('anioIng', 'Año de la convocatoria de admisión', 'number', ' style="max-width:140px"') + '</div>' +
-      d.periodos.map(function(q, i) { return '<div class="mx-row" style="margin-top:8px;align-items:flex-end"><div class="mx-fld" style="margin:0"><label class="mx-lbl">Periodo de inicio ' + (i + 1) + '</label><select class="mx-in" data-apm="' + i + '">' + MESES.map(function(m) { return '<option' + (q.mes === m ? ' selected' : '') + '>' + m + '</option>'; }).join('') + '</select></div><div class="mx-fld" style="margin:0"><label class="mx-lbl">Año</label><input class="mx-in" type="number" data-apa="' + i + '" value="' + esc(q.anio) + '" style="width:100px"></div>' + (d.periodos.length > 1 ? '<button class="mx-btn sm danger" type="button" data-ac="perdel" data-i="' + i + '">Quitar</button>' : '') + '</div>'; }).join('') +
-      (d.periodos.length < 3 ? '<p style="margin-top:10px"><button class="mx-btn sm sec" type="button" data-ac="peradd">+ Agregar otro periodo de inicio</button></p>' : '') + '</div>' +
-      '<h4 style="margin:14px 0 6px">Aspirantes y elegidos</h4><div class="mx-tw"><table class="mx-tb" style="min-width:640px"><thead><tr><th>Puesto</th><th>Aspirante</th><th>Identificación</th><th>Global</th><th>Citado a entrevista</th><th>Resultado</th></tr></thead><tbody>' + cands + '</tbody></table></div>' +
+      '<h4 style="margin:14px 0 6px">Aspirantes</h4><p class="mx-muted" style="margin:0 0 8px">Indica para cada aspirante la fecha de su entrevista, el año de la convocatoria, cuándo inicia (mes y año) y el resultado. El acta agrupa a los admitidos por fecha de inicio; quienes no asistieron a la entrevista no se incluyen.</p><div class="mx-tw"><table class="mx-tb" style="min-width:900px"><thead><tr><th>Aspirante</th><th>Identificación</th><th>Fecha de entrevista</th><th>Año de convocatoria</th><th>Inicio (mes y año)</th><th>Resultado</th></tr></thead><tbody>' + cands + '</tbody></table></div>' +
       '<h4 style="margin:14px 0 6px">Quiénes asistieron y firman</h4>' + (d.quien ? '<p class="mx-muted" style="margin:0 0 6px">' + esc(d.quien) + ' Si la Dra. Paula no estuvo, desmarca «Asistió» y no aparecerá en el acta.</p>' : '') + '<div class="mx-grid3">' + person('decana', 'Decanatura') + person('jefe', 'Jefatura de Posgrados') + person('coord', 'Coordinación del programa') + cos + '</div>' +
       '<h4 style="margin:14px 0 6px">Firmas</h4><div class="mx-row" role="radiogroup" aria-label="Forma de firma"><label class="mx-chk"><input type="radio" name="ac-firma" value="manual" data-afm="1"' + (d.firma === 'manual' ? ' checked' : '') + '> <b>Manual</b>: el documento sale con líneas de firma en blanco (para editar el Word, imprimir y firmar)</label><label class="mx-chk"><input type="radio" name="ac-firma" value="electronica" data-afm="1"' + (d.firma === 'electronica' ? ' checked' : '') + '> <b>Electrónica en la plataforma</b>: cada firmante entra con su clave y firma desde «Actas»</label></div>' +
       '<h4 style="margin:14px 0 6px">Otras personas que asistieron (opcional)</h4><p class="mx-muted" style="margin:0 0 6px">Por ejemplo, la dirección de INDEC. Si marcas «Firma», su nombre sale con línea de firma en el documento (firman a mano; la firma electrónica es solo para Decanatura, Jefatura y Coordinación).</p>' +
@@ -2636,8 +2650,6 @@ window.MX_CONFIG = { api: "https://script.google.com/macros/s/AKfycbwm-I-BnQ5bHP
     var a = t.getAttribute('data-ac'), pid = t.getAttribute('data-pid'), ac = pid ? actDe(pid) : null;
     if (a === 'edit') { actD = ac ? actDesdeGuardada(ac) : actNuevo(pid); vistaActas(); var fm = document.getElementById('ac-form'); if (fm) fm.scrollIntoView({ behavior: 'smooth', block: 'start' }); return true; }
     if (a === 'cancelar') { actD = null; vistaActas(); return true; }
-    if (a === 'peradd' && actD) { var q0 = actD.periodos[actD.periodos.length - 1]; actD.periodos.push({ mes: q0.mes === 'enero' ? 'julio' : 'enero', anio: q0.mes === 'enero' ? q0.anio : q0.anio + 1 }); vistaActas(); return true; }
-    if (a === 'perdel' && actD) { var qi = +t.getAttribute('data-i'); actD.periodos.splice(qi, 1); actD.cands.forEach(function(c) { if (c.asig === qi) c.asig = 0; else if (typeof c.asig === 'number' && c.asig > qi) c.asig--; }); vistaActas(); return true; }
     if (a === 'exadd' && actD) { actD.extras.push({ nombre: '', cargo: '', firma: true }); vistaActas(); return true; }
     if (a === 'exdel' && actD) { actD.extras.splice(+t.getAttribute('data-i'), 1); vistaActas(); return true; }
     if (a === 'seq') { var nv = parseInt((document.getElementById('ac-seq') || {}).value, 10); if (!(nv >= 1)) { actMsg('Escribe un número de acta de 1 en adelante.', true); return true; } var ay = parseInt((document.getElementById('ac-seqy') || {}).value, 10); if (!(ay >= 2000)) { actMsg('Escribe el año del consecutivo.', true); return true; } actSeqAnio = ay; actOp('actaSeq', { n: nv, anio: ay }, 'Listo: la próxima acta de ' + ay + ' que se descargue será la N°' + ('00' + nv).slice(-3) + '.'); return true; }
@@ -2666,11 +2678,9 @@ window.MX_CONFIG = { api: "https://script.google.com/macros/s/AKfycbwm-I-BnQ5bHP
     else if (t.hasAttribute('data-axn')) actD.extras[+t.getAttribute('data-axn')].nombre = t.value;
     else if (t.hasAttribute('data-axc')) actD.extras[+t.getAttribute('data-axc')].cargo = t.value;
     else if (t.hasAttribute('data-axf')) actD.extras[+t.getAttribute('data-axf')].firma = t.checked;
-    else if (t.hasAttribute('data-apm')) { actD.periodos[+t.getAttribute('data-apm')].mes = t.value; if (t.type !== 'text') vistaActas(); }
-    else if (t.hasAttribute('data-apa')) actD.periodos[+t.getAttribute('data-apa')].anio = +t.value || '';
-    else if (t.hasAttribute('data-asig')) { var cc = actD.cands.filter(function(c) { return c.id === t.getAttribute('data-asig'); })[0]; if (cc) cc.asig = t.value === 'r' ? 'r' : +t.value; }
+    else if (t.hasAttribute('data-acf')) { var pq = t.getAttribute('data-acf').split('|'), cq = actD.cands.filter(function(c) { return c.id === pq[1]; })[0]; if (cq) { cq[pq[0]] = (pq[0] === 'ac' || pq[0] === 'an') ? (+t.value || '') : t.value; if (pq[0] === 'res') { if (t.value === 'adm' && !cq.mes) cq.mes = 'enero'; vistaActas(); } } }
   }
-  function actEsCampo(t) { return !!(t.getAttribute && ['data-af', 'data-afp', 'data-aas', 'data-afm', 'data-axn', 'data-axc', 'data-axf', 'data-apm', 'data-apa', 'data-asig'].some(function(a) { return t.hasAttribute(a); })); }
+  function actEsCampo(t) { return !!(t.getAttribute && ['data-af', 'data-afp', 'data-aas', 'data-afm', 'data-axn', 'data-axc', 'data-axf', 'data-acf'].some(function(a) { return t.hasAttribute(a); })); }
 
   /* ---------------- arranque ---------------- */
   if (DEMO) LOCAL = localInit();
