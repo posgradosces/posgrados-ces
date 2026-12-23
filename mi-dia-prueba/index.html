@@ -969,7 +969,7 @@ window.addEventListener('DOMContentLoaded', () => {
 // CONSEJO DE FACULTAD (Consejo.gs) — la jefe pone fechas, ordena y responde; las coordinadoras proponen temas.
 // Lo que cada una puede ver y hacer lo decide el servidor.
 // ============================================================
-const CF = { datos: null, error: '', sel: null, form: null, respuestas: {}, resultados: {}, actas: {}, fecha: '', editaFecha: '', ocupado: '', pedido: 0, todo: false, relojOrden: null };
+const CF = { datos: null, error: '', sel: null, form: null, respuestas: {}, resultados: {}, actas: {}, fecha: '', editaFecha: '', ocupado: '', membrete: null, pedido: 0, todo: false, relojOrden: null };
 const AREAS_CF = { clinicos: 'Clínicos', salud: 'Salud Pública' };
 // Los mismos resultados de Consejo.gs, con el color de su etiqueta.
 const RESULTADOS_CF = { 'Avalado': 'verde', 'Avalado con ajustes': 'verde', 'Negado': 'rojo', 'Informado': 'informar', 'Queda en estudio': 'amarillo' };
@@ -980,7 +980,7 @@ const cuantosTemas_ = n => n + (n === 1 ? ' tema' : ' temas');
 
 function limpiarConsejo_() {
   clearTimeout(CF.relojOrden);
-  Object.assign(CF, { datos: null, error: '', sel: null, form: null, respuestas: {}, resultados: {}, actas: {}, fecha: '', editaFecha: '', ocupado: '', todo: false, relojOrden: null });
+  Object.assign(CF, { datos: null, error: '', sel: null, form: null, respuestas: {}, resultados: {}, actas: {}, fecha: '', editaFecha: '', ocupado: '', membrete: null, todo: false, relojOrden: null });
   $('vista-consejo').innerHTML = '';
 }
 
@@ -1216,8 +1216,15 @@ async function descargarActa_(id) {
   const sinGuardar = CF.datos.temas.find(t => t.idFecha === id && t.tratado && (respuestaCF_(t) !== t.respuesta || resultadoCF_(t) !== t.resultado));
   if (sinGuardar) { mostrarMensaje('Primero guarda la respuesta de «' + sinGuardar.titulo + '».', 'error'); return; }
   if (CF.actas[id] && !await guardarActaCF_(id)) return;
+  // La hoja membrete la entrega el servidor una vez por sesión; no está en esta página, que es pública.
+  if (!CF.membrete) {
+    const r = await accionConsejo_('membreteActa', {}, 'acta');
+    if (!r) return;
+    CF.membrete = Uint8Array.from(atob(r.membrete), c => c.charCodeAt(0));
+    pintarConsejo_();
+  }
   const f = fechaCF_(id), enlace = document.createElement('a');
-  enlace.href = URL.createObjectURL(actaWord_(f));
+  enlace.href = URL.createObjectURL(actaWord_(f, CF.membrete));
   enlace.download = 'Acta Consejo de Facultad ' + f.fecha + '.docx';
   document.body.appendChild(enlace); enlace.click(); enlace.remove();
   setTimeout(() => URL.revokeObjectURL(enlace.href), 60000);
@@ -1296,7 +1303,7 @@ function zip_(archivos, tipo) {
   const num = (...pares) => { const v = new DataView(new ArrayBuffer(pares.reduce((n, p) => n + p[1], 0))); let i = 0; pares.forEach(([x, n]) => { if (n === 2) v.setUint16(i, x, true); else v.setUint32(i, x, true); i += n; }); return new Uint8Array(v.buffer); };
   let pos = 0, tamIndice = 0;
   Object.keys(archivos).forEach(nombre => {
-    const n = enc.encode(nombre), d = enc.encode(archivos[nombre]), crc = crc32_(d);
+    const n = enc.encode(nombre), d = typeof archivos[nombre] === 'string' ? enc.encode(archivos[nombre]) : archivos[nombre], crc = crc32_(d);
     const comun = [[20, 2], [0x0800, 2], [0, 2], [0, 2], [0x21, 2], [crc, 4], [d.length, 4], [d.length, 4], [n.length, 2], [0, 2]];
     const local = num([0x04034b50, 4], ...comun);
     partes.push(local, n, d);
@@ -1309,7 +1316,8 @@ function zip_(archivos, tipo) {
   return new Blob([...partes, ...indice, num([0x06054b50, 4], [0, 2], [0, 2], [cuantos, 2], [cuantos, 2], [tamIndice, 4], [pos, 4], [0, 2])], { type: tipo });
 }
 
-function actaWord_(f) {
+// Mismas medidas de la hoja membrete de la Universidad CES: carta, márgenes de 3 cm y la imagen detrás del texto.
+function actaWord_(f, membrete) {
   const d = CF.datos, a = actaCF_(f);
   const x = t => String(t || '').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   // Un trozo de texto; los saltos de línea se conservan.
@@ -1327,10 +1335,10 @@ function actaWord_(f) {
   const elaboro = usuarioActual.nombre, asistentes = a.asistentes.split('\n').map(s => s.trim()).filter(Boolean);
 
   const cuerpo = p(r('Acta del Consejo de Facultad'), { estilo: 'Title', despues: 40 }) +
-    p(r('Posgrados · Universidad CES', { color: '46566B' }), { despues: 220 }) +
-    tabla([2300, 7060], [['Fecha', mayuscula(fechaLarga(f.fecha)) + ' de ' + f.fecha.slice(0, 4)], ['Elaboró', elaboro + ', ' + usuarioActual.perfilTexto], ['Asistentes', asistentes.join('\n') || 'Por completar']]) +
+    p(r('Posgrados', { color: '46566B' }), { despues: 220 }) +
+    tabla([2000, 6838], [['Fecha', mayuscula(fechaLarga(f.fecha)) + ' de ' + f.fecha.slice(0, 4)], ['Elaboró', elaboro + ', ' + usuarioActual.perfilTexto], ['Asistentes', asistentes.join('\n') || 'Por completar']]) +
     p(r('Resumen'), { estilo: 'Heading1' }) +
-    (temas.length ? tabla([560, 4300, 2100, 2400], [['N.º', 'Tema', 'Propuso', 'En qué quedó']].concat(temas.map((m, i) => [String(i + 1), m.t.titulo, m.t.nombrePropuso, m.quedo])), true) : p(r('No se registraron temas.'))) +
+    (temas.length ? tabla([560, 3978, 2000, 2300], [['N.º', 'Tema', 'Propuso', 'En qué quedó']].concat(temas.map((m, i) => [String(i + 1), m.t.titulo, m.t.nombrePropuso, m.quedo])), true) : p(r('No se registraron temas.'))) +
     (temas.length ? p(r('Desarrollo'), { estilo: 'Heading1' }) : '') +
     temas.map((m, i) => p(r((i + 1) + '. ' + m.t.titulo), { estilo: 'Heading2' }) +
       dato('Propuso', m.t.nombrePropuso + (AREAS_CF[m.t.area] ? ' (' + AREAS_CF[m.t.area] + ')' : '')) + dato('Para qué se llevó', m.t.pide) + dato('Lo que se presentó', m.t.detalle) +
@@ -1340,17 +1348,20 @@ function actaWord_(f) {
     p(r('______________________________'), { antes: 700, despues: 20, junto: true }) + p(r(elaboro, { b: true }), { despues: 0, junto: true }) + p(r(usuarioActual.perfilTexto), { junto: true }) +
     p(r('______________________________'), { antes: 700, despues: 20, junto: true }) + p(r('Nombre y cargo de quien aprueba'));
 
-  const cab = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n', w = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"', of = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships', pk = 'http://schemas.openxmlformats.org/package/2006/';
+  const cab = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n', w = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"', of = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships', pk = 'http://schemas.openxmlformats.org/package/2006/', dml = 'http://schemas.openxmlformats.org/drawingml/2006/';
   const estilo = (id, nombre, tam, antes, nivel) => `<w:style w:type="paragraph" w:styleId="${id}"><w:name w:val="${nombre}"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:pPr><w:keepNext/><w:spacing w:before="${antes}" w:after="120"/>${nivel === undefined ? '' : `<w:outlineLvl w:val="${nivel}"/>`}</w:pPr><w:rPr><w:b/><w:color w:val="15284B"/><w:sz w:val="${tam * 2}"/></w:rPr></w:style>`;
   // El espacio de los títulos lo pone su estilo, no el párrafo.
   const limpio = cuerpo.replace(/(<w:pStyle w:val="Heading\d"\/>)<w:spacing [^>]*\/>/g, '$1');
   return zip_({
-    '[Content_Types].xml': cab + `<Types xmlns="${pk}content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/></Types>`,
+    '[Content_Types].xml': cab + `<Types xmlns="${pk}content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/header1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml"/><Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/></Types>`,
     '_rels/.rels': cab + `<Relationships xmlns="${pk}relationships"><Relationship Id="rId1" Type="${of}/officeDocument" Target="word/document.xml"/></Relationships>`,
-    'word/_rels/document.xml.rels': cab + `<Relationships xmlns="${pk}relationships"><Relationship Id="rId1" Type="${of}/styles" Target="styles.xml"/><Relationship Id="rId2" Type="${of}/footer" Target="footer1.xml"/></Relationships>`,
+    'word/_rels/document.xml.rels': cab + `<Relationships xmlns="${pk}relationships"><Relationship Id="rId1" Type="${of}/styles" Target="styles.xml"/><Relationship Id="rId2" Type="${of}/footer" Target="footer1.xml"/><Relationship Id="rId3" Type="${of}/header" Target="header1.xml"/></Relationships>`,
+    'word/_rels/header1.xml.rels': cab + `<Relationships xmlns="${pk}relationships"><Relationship Id="rId1" Type="${of}/image" Target="media/membrete.png"/></Relationships>`,
+    'word/media/membrete.png': membrete,
+    'word/header1.xml': cab + `<w:hdr ${w} xmlns:r="${of}" xmlns:wp="${dml}wordprocessingDrawing" xmlns:a="${dml}main" xmlns:pic="${dml}picture"><w:p><w:r><w:drawing><wp:anchor distT="0" distB="0" distL="0" distR="0" simplePos="0" relativeHeight="1" behindDoc="1" locked="0" layoutInCell="1" allowOverlap="1"><wp:simplePos x="0" y="0"/><wp:positionH relativeFrom="page"><wp:posOffset>-400050</wp:posOffset></wp:positionH><wp:positionV relativeFrom="page"><wp:posOffset>-400050</wp:posOffset></wp:positionV><wp:extent cx="8157196" cy="10448925"/><wp:effectExtent l="0" t="0" r="0" b="0"/><wp:wrapNone/><wp:docPr id="1" name="Membrete" descr="Hoja membrete de la Universidad CES"/><wp:cNvGraphicFramePr/><a:graphic><a:graphicData uri="${dml}picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="1" name="membrete.png"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rId1"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="8157196" cy="10448925"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:anchor></w:drawing></w:r></w:p></w:hdr>`,
     'word/styles.xml': cab + `<w:styles ${w}><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:eastAsia="Calibri" w:cs="Calibri"/><w:sz w:val="22"/><w:lang w:val="es-CO"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="100" w:line="264" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style>${estilo('Title', 'Title', 20, 0)}${estilo('Heading1', 'heading 1', 14, 320, 0)}${estilo('Heading2', 'heading 2', 12, 220, 1)}</w:styles>`,
     'word/footer1.xml': cab + `<w:ftr ${w}><w:p><w:pPr><w:jc w:val="center"/></w:pPr>${r('Consejo de Facultad, ' + fechaLarga(f.fecha) + ' de ' + f.fecha.slice(0, 4) + ' · Página ', { color: '46566B', tam: 9 })}<w:fldSimple w:instr=" PAGE "><w:r><w:rPr><w:color w:val="46566B"/><w:sz w:val="18"/></w:rPr><w:t>1</w:t></w:r></w:fldSimple></w:p></w:ftr>`,
-    'word/document.xml': cab + `<w:document ${w} xmlns:r="${of}"><w:body>${limpio}<w:sectPr><w:footerReference w:type="default" r:id="rId2"/><w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1300" w:left="1440" w:header="708" w:footer="600" w:gutter="0"/></w:sectPr></w:body></w:document>`
+    'word/document.xml': cab + `<w:document ${w} xmlns:r="${of}"><w:body>${limpio}<w:sectPr><w:headerReference w:type="default" r:id="rId3"/><w:footerReference w:type="default" r:id="rId2"/><w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="1850" w:right="1701" w:bottom="1700" w:left="1701" w:header="709" w:footer="1080" w:gutter="0"/></w:sectPr></w:body></w:document>`
   }, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
 }
 
