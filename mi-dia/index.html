@@ -1,0 +1,1006 @@
+<!-- ARCHIVO: MI DÍA (entrada única del equipo de posgrados) — subir SOLO a /mi-dia/ como index.html -->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Mi día — Posgrados CES</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root { --azul-ces: #15284b; --lima: #cadd30; --cielo: #429be2; --texto: #1f2a3a; --suave: #46566b; --linea: #dde5ee; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f4f7fb; color: var(--texto); font-family: -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; min-height: 100vh; }
+  h1, h2, h3, .marca { font-family: 'Montserrat', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; color: var(--azul-ces); font-weight: 800; margin: 0; }
+  button, input, select, textarea { font: inherit; }
+  button { cursor: pointer; border: none; }
+  a { color: #004e8c; }
+  [hidden] { display: none !important; }
+  :focus-visible { outline: 3px solid var(--cielo); outline-offset: 2px; }
+  .franja-ces { height: 6px; background: linear-gradient(90deg, #15284b 0 65%, #429be2 65% 88%, #cadd30 88% 100%); }
+
+  /* Ingreso */
+  #ingreso { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; position: relative; overflow: hidden; background: linear-gradient(135deg, #15284b 0%, #0f1d38 55%, #004e8c 100%); }
+  #ingreso::before { content: ''; position: absolute; top: -110px; right: -70px; width: 380px; height: 380px; border-radius: 50%; background: rgba(202,221,48,.14); }
+  #ingreso::after { content: ''; position: absolute; bottom: -130px; left: -80px; width: 320px; height: 320px; border-radius: 50%; background: rgba(66,155,226,.20); }
+  .caja-ingreso { position: relative; z-index: 1; width: 380px; max-width: 100%; background: white; border-radius: 20px; padding: 34px 32px; box-shadow: 0 14px 40px rgba(0,0,0,.25); }
+  .caja-ingreso h1 { font-size: 22px; }
+  .caja-ingreso h1::after { content: ''; display: block; width: 56px; height: 4px; border-radius: 3px; background: var(--lima); margin: 10px 0 14px; }
+  .caja-ingreso form { display: flex; flex-direction: column; gap: 14px; }
+
+  /* Barra */
+  .barra { background: var(--azul-ces); border-bottom: 4px solid var(--lima); padding: 12px 28px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 24px; color: white; }
+  .barra.salud { border-bottom-color: var(--cielo); }
+  .marca { font-size: 18px; color: white; white-space: nowrap; }
+  .espacios { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; border-radius: 24px; background: #24395f; }
+  .espacios a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 17px; border-radius: 999px; color: #dbe6f3; font-size: 14px; font-weight: 700; text-decoration: none; white-space: nowrap; }
+  .espacios a:hover { background: #33497a; }
+  .espacios a[aria-current] { background: white; color: var(--azul-ces); }
+  .quien-soy { margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font-size: 14px; font-weight: 700; line-height: 1.3; }
+  .quien-soy small { display: block; font-size: 12px; font-weight: 500; color: #dbe6f3; }
+  .btn-barra { min-height: 36px; padding: 0 13px; border-radius: 8px; background: #e3edf7; color: var(--azul-ces); font-size: 12.5px; font-weight: 600; }
+  .btn-barra:hover { background: white; }
+  #franja-prueba { background: #FFD580; color: #823C00; padding: 9px 20px; font-size: 13px; font-weight: 700; text-align: center; }
+
+  main { max-width: 1480px; margin: 0 auto; padding: 24px 28px 36px; display: flex; flex-direction: column; gap: 20px; }
+  .vista { display: flex; flex-direction: column; gap: 20px; }
+  .tarjeta, .panel { background: white; border: 1px solid var(--linea); border-radius: 14px; padding: 20px; min-width: 0; }
+  .tarjeta h2, .panel h2 { font-size: 17px; }
+  .titulo { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+  .titulo > div { flex: 1 1 380px; }
+  .titulo h1 { font-size: 26px; }
+  .titulo p, .nota { margin: 6px 0 0; font-size: 14px; line-height: 1.5; color: var(--suave); }
+  .boton { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #9fb3ca; background: white; color: var(--azul-ces); font-size: 14px; font-weight: 700; text-decoration: none; white-space: nowrap; }
+  .boton:hover { background: #eef3f9; }
+  .boton.fuerte { background: var(--azul-ces); border-color: var(--azul-ces); color: white; }
+  .boton.fuerte:hover { background: #004e8c; }
+  .boton.lima { background: var(--lima); border-color: var(--lima); color: var(--azul-ces); }
+  .boton:disabled { opacity: .55; cursor: default; }
+  .aviso { background: #FFD580; color: #823C00; border-radius: 12px; padding: 12px 16px; font-size: 14px; line-height: 1.5; margin: 0; }
+  .error { color: #9C0006; font-size: 14px; font-weight: 600; margin: 0; }
+
+  /* Punto de trabajo */
+  #areas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(460px, 100%), 1fr)); gap: 16px; }
+  .area { background: var(--azul-ces); color: white; border-radius: 14px; padding: 18px 22px; display: flex; flex-wrap: wrap; align-items: center; gap: 14px 30px; }
+  .area > div:first-child { flex: 1 1 200px; font-size: 13px; color: #dbe6f3; }
+  .area h2 { color: white; font-size: 20px; margin-top: 2px; }
+  .cifras { display: flex; flex-wrap: wrap; gap: 10px 30px; }
+  .area:not(:only-child) .cifras { order: 1; flex-basis: 100%; }
+  .cifra { font-size: 13px; color: #dbe6f3; }
+  .cifra strong { display: block; font-size: 24px; line-height: 1.15; color: white; }
+
+  /* Tablero */
+  .controles { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+  .pastillas { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pastilla { min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid #9fb3ca; background: white; color: var(--azul-ces); font-size: 14px; font-weight: 600; }
+  .pastilla.cuadrada { border-radius: 10px; }
+  .pastilla[aria-pressed="true"], .pastilla[aria-checked="true"] { background: var(--azul-ces); border-color: var(--azul-ces); color: white; }
+  .tablero { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(225px, 100%), 1fr)); gap: 14px; align-items: start; }
+  .semana { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr)); gap: 12px; align-items: start; }
+  .columna { background: #e9eff6; border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .columna > header { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border-radius: 10px; }
+  .columna > header h2 { font-size: 14px; line-height: 1.3; color: inherit; }
+  .columna > header small { display: block; font-size: 12px; font-weight: 600; font-family: -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; }
+  .columna > header strong { font-size: 24px; }
+  .semana .columna { min-height: 220px; }
+  .semana h2 { font-size: 14px; }
+  .vencida { background: #7a1230; color: white; } .rojo { background: #ffc7ce; color: #9c0006; } .amarillo { background: #ffd580; color: #823c00; } .verde { background: #c6efce; color: #006100; } .gris { background: #d5dee9; color: #34445a; }
+  .tarea { background: white; border: 1px solid var(--linea); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 8px; overflow-wrap: anywhere; }
+  .tarea .arriba { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: #56657a; }
+  .tarea h3 { font-family: inherit; font-size: 15px; font-weight: 700; line-height: 1.35; }
+  .tarea p { margin: 0; font-size: 13px; line-height: 1.45; color: var(--suave); white-space: pre-line; }
+  .tarea p.larga { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+  .tarea .abajo { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tarea .boton { min-height: 40px; padding: 0 15px; font-size: 13px; }
+  .chip { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+  .dia-tarea { border-radius: 10px; padding: 12px; font-size: 13px; font-weight: 700; line-height: 1.4; text-align: left; width: 100%; overflow-wrap: anywhere; }
+  .dia-tarea small { display: block; font-size: 12px; font-weight: 600; }
+  .vacio { margin: 0; padding: 12px; font-size: 13px; color: var(--suave); }
+  .tabla-caja { overflow-x: auto; margin-top: 10px; }
+  table { width: 100%; min-width: 640px; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 11px 12px; border-bottom: 1px solid #e6ebf1; line-height: 1.4; }
+  thead th { font-size: 12px; color: var(--suave); border-bottom-color: #c5d2e0; padding: 10px 12px; }
+  tbody th { color: var(--azul-ces); overflow-wrap: anywhere; }
+  tbody tr:last-child > * { border-bottom: 0; }
+  td .boton { min-height: 38px; padding: 0 13px; font-size: 13px; }
+
+  /* Formulario de tarea */
+  .dos { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; }
+  .dos > form { flex: 3 1 520px; display: flex; flex-direction: column; gap: 18px; }
+  .dos > aside { flex: 2 1 340px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  .campo { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 700; color: var(--azul-ces); }
+  .campo input, .campo textarea, .campo select { width: 100%; min-height: 46px; padding: 10px 14px; border: 1px solid #9fb3ca; border-radius: 10px; background: white; color: var(--texto); font-size: 16px; font-weight: 400; }
+  .campo textarea { resize: vertical; }
+  .tres { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 14px; }
+  fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+  legend { padding: 0 0 8px; font-size: 13px; font-weight: 700; color: var(--azul-ces); }
+  .casilla { display: flex; align-items: center; gap: 10px; min-height: 42px; font-size: 14px; }
+  .casilla input { width: 20px; height: 20px; flex: none; accent-color: var(--azul-ces); }
+  .correo { background: white; border: 1px solid var(--linea); border-radius: 14px; overflow: hidden; overflow-wrap: anywhere; }
+  .correo > div { padding: 14px 20px; font-size: 14px; line-height: 1.5; }
+  .correo .sobre { border-bottom: 1px solid var(--linea); font-size: 13px; color: var(--suave); }
+  .correo .cabeza { background: var(--azul-ces); border-bottom: 4px solid var(--lima); color: white; font-family: 'Montserrat', sans-serif; font-weight: 800; font-size: 16px; }
+  .correo h3 { font-size: 17px; margin: 10px 0 6px; }
+  .correo p { margin: 0 0 10px; white-space: pre-line; }
+
+  #mensaje { position: fixed; bottom: 20px; right: 20px; max-width: min(400px, calc(100vw - 40px)); padding: 12px 18px; border-radius: 10px; background: #006100; color: white; font-size: 14px; line-height: 1.4; z-index: 200; display: flex; align-items: center; gap: 14px; }
+  #mensaje.error { background: #9C0006; }
+  #mensaje button { background: white; color: #15284b; border-radius: 999px; padding: 8px 14px; font-size: 13px; font-weight: 700; }
+  @media (max-width: 640px) { main { padding: 18px 14px 30px; } .barra { padding: 12px 14px; } .quien-soy { margin-left: 0; }
+    .asignadas { min-width: 0; } .asignadas, .asignadas tbody { display: block; } .asignadas thead { display: none; }
+    .asignadas tr { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 14px 0; border-bottom: 1px solid #e6ebf1; } .asignadas tr:last-child { border-bottom: 0; }
+    .asignadas th, .asignadas td { padding: 0; border: 0; } .asignadas tbody th, .asignadas td:last-child { flex-basis: 100%; } .asignadas td:nth-child(3) { display: none; } }
+
+  /* Personas y accesos · Mi clave */
+  .pa-cab { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; margin-bottom: 16px; }
+  .pa-cab > div:first-child { flex: 1 1 320px; }
+  .pa-cab p, .pa-nota { margin: 4px 0 0; font-size: 13px; line-height: 1.5; color: #46566b; }
+  .pa-cols { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; }
+  .pa-lista { flex: 3 1 480px; min-width: 0; }
+  .pa-editor { flex: 2 1 340px; min-width: 0; border: 1px solid #dde5ee; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+  @media (min-width: 900px) { .pa-editor { position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow-y: auto; } }
+  .pa-editor h3 { margin: 0; font-family: 'Montserrat', -apple-system, Segoe UI, Roboto, Arial, sans-serif; font-size: 17px; font-weight: 800; color: var(--azul-ces); }
+  .pa-pastillas { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pa-pastilla { min-height: 40px; padding: 0 15px; border-radius: 999px; border: 1px solid #9fb3ca; background: white; color: var(--azul-ces); font-weight: 600; font-size: 13px; }
+  .pa-pastilla[aria-pressed="true"] { background: var(--azul-ces); border-color: var(--azul-ces); color: white; }
+  .pa-lista ul { list-style: none; margin: 12px 0 0; padding: 0; }
+  .pa-lista li { border-bottom: 1px solid #e6ebf1; }
+  .pa-persona { width: 100%; min-height: 58px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; padding: 9px 12px; border-radius: 10px; background: white; text-align: left; font-family: inherit; color: #1f2a3a; }
+  .pa-persona:hover { background: #f4f7fb; }
+  .pa-persona[aria-pressed="true"] { background: #e3edf7; }
+  .pa-persona .quien { flex: 1 1 200px; min-width: 0; }
+  .pa-persona strong { font-size: 14px; color: var(--azul-ces); }
+  .pa-persona small { display: block; font-size: 12.5px; color: #46566b; margin-top: 2px; }
+  .pa-persona .ultimo { flex: 0 1 170px; font-size: 12.5px; color: #46566b; }
+  .pa-estado { padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+  .pa-campo { display: flex; flex-direction: column; gap: 5px; font-size: 13px; font-weight: 700; color: var(--azul-ces); }
+  .pa-campo input { width: 100%; min-height: 44px; padding: 9px 13px; border: 1px solid #9fb3ca; border-radius: 10px; font: inherit; font-weight: 400; font-size: 15px; color: #1f2a3a; background: white; }
+  .pa-campo input:focus-visible, .pa-persona:focus-visible, .pa-pastilla:focus-visible, .pa-boton:focus-visible { outline: 3px solid var(--cielo); outline-offset: 1px; }
+  .pa-puede { background: #eef3f9; border-radius: 10px; padding: 12px 14px; font-size: 13.5px; line-height: 1.5; color: #34445a; }
+  .pa-check { display: flex; gap: 10px; align-items: flex-start; font-size: 13.5px; line-height: 1.45; cursor: pointer; }
+  .pa-check input { width: 18px; height: 18px; margin: 1px 0 0; flex: none; }
+  .pa-clave { background: #ffd580; color: #823c00; border-radius: 10px; padding: 14px; font-size: 13.5px; line-height: 1.5; }
+  .pa-clave code { display: block; font-size: 21px; font-weight: 700; letter-spacing: .5px; margin: 6px 0; user-select: all; overflow-wrap: anywhere; }
+  .pa-boton { min-height: 42px; padding: 0 17px; border-radius: 999px; border: 1px solid #9fb3ca; background: white; color: var(--azul-ces); font-size: 13px; font-weight: 700; }
+  .pa-boton.fuerte { background: var(--azul-ces); border-color: var(--azul-ces); color: white; }
+  .pa-boton:disabled { opacity: .55; cursor: default; }
+  .pa-error { color: #9C0006; font-size: 13px; font-weight: 600; margin: 0; }
+  .pa-programas { max-height: 190px; overflow-y: auto; border: 1px solid #dde5ee; border-radius: 10px; padding: 8px 12px; }
+  .pa-programas label { display: flex; gap: 8px; align-items: center; padding: 5px 0; font-size: 13px; font-weight: 400; color: #1f2a3a; cursor: pointer; }
+  .pa-form-clave { max-width: 520px; display: flex; flex-direction: column; gap: 14px; }
+</style>
+</head>
+<body>
+
+<div id="ingreso" hidden>
+  <div class="caja-ingreso">
+    <h1>Posgrados CES</h1>
+    <form id="form-direccion" hidden>
+      <p class="nota" style="margin:0;">Página de prueba. Pega aquí la dirección de la aplicación web de la <strong>copia</strong> (termina en /exec). Solo se pide una vez en este navegador.</p>
+      <label class="campo">Dirección de la copia<input type="url" id="direccion-prueba" placeholder="https://script.google.com/macros/s/…/exec"></label>
+      <button class="boton fuerte">Continuar</button>
+    </form>
+    <form id="form-ingreso" hidden>
+      <label class="campo">Usuario<select id="login-usuario" autocomplete="username"><option value="">Selecciona tu usuario</option></select></label>
+      <label class="campo">Contraseña<input type="password" id="login-password" autocomplete="current-password"></label>
+      <button class="boton fuerte" id="boton-entrar">Entrar</button>
+    </form>
+    <p class="error" id="login-error" role="alert" style="margin-top:12px;"></p>
+  </div>
+</div>
+
+<div id="app" hidden>
+  <div id="franja-prueba" hidden>COPIA DE PRUEBA · nada de lo que hagas aquí cambia el sistema real</div>
+  <header class="barra" id="barra">
+    <div class="marca">Posgrados CES</div>
+    <nav class="espacios" id="espacios" aria-label="Espacios"></nav>
+    <div class="quien-soy">
+      <span id="nombre-usuario"></span>
+      <button type="button" class="btn-barra" id="btn-personas" onclick="ir('personas')">Personas y accesos</button>
+      <button type="button" class="btn-barra" id="btn-mi-clave" onclick="ir('clave')">Mi clave</button>
+      <button type="button" class="btn-barra" onclick="cerrarSesion()">Salir</button>
+    </div>
+  </header>
+  <main>
+    <div class="vista" id="vista-tareas" hidden>
+      <div class="titulo"><div><h1 id="saludo"></h1><p id="fecha-hoy"></p></div>
+        <button type="button" class="boton fuerte" onclick="nuevaTarea()">Nueva tarea</button></div>
+      <p class="aviso" id="aviso-preparar" hidden>Los correos de Mi día todavía no están programados: falta correr <strong>prepararMiDia()</strong> en Apps Script.</p>
+      <div id="areas"></div>
+      <div class="controles">
+        <div class="pastillas" id="filtros" role="group" aria-label="Qué tareas ver"></div>
+        <div class="pastillas" id="modos" role="group" aria-label="Cómo verlas"></div>
+      </div>
+      <div id="tareas" aria-live="polite"></div>
+      <section class="tarjeta" id="asignadas"></section>
+    </div>
+
+    <div class="vista" id="vista-tarea" hidden></div>
+
+    <div class="vista" id="vista-salud" hidden>
+      <div class="titulo"><div><h1>Salud Pública</h1><p>Este espacio está reservado y todavía no se ha construido. Se empieza cuando el equipo de Salud Pública defina cómo quiere trabajar.</p></div>
+        <button type="button" class="boton" onclick="ir('tareas')">Volver a Mi día</button></div>
+      <section class="tarjeta"><h2>Qué falta definir</h2><p class="nota">Qué programas manejan, a qué le hacen seguimiento, qué estados usan y quién participa. Mientras tanto, las tareas de Salud Pública se llevan en Mi día.</p></section>
+    </div>
+
+    <div id="vista-personas" hidden><div id="panel-personas" class="panel"></div></div>
+
+    <div id="vista-clave" hidden><div class="panel">
+      <h2>Mi clave</h2>
+      <p class="pa-nota" id="mc-intro" style="margin-bottom:14px;"></p>
+      <form class="pa-form-clave" onsubmit="event.preventDefault(); cambiarMiClave();">
+        <label class="pa-campo">Clave actual<input type="password" id="mc-actual" autocomplete="current-password"></label>
+        <label class="pa-campo">Clave nueva<input type="password" id="mc-nueva" autocomplete="new-password"></label>
+        <label class="pa-campo">Repite la clave nueva<input type="password" id="mc-repite" autocomplete="new-password"></label>
+        <p class="pa-nota">Mínimo 10 caracteres. Puede ser una frase fácil de recordar. Al cambiarla se cierran las sesiones que tengas abiertas en otros equipos.</p>
+        <p class="pa-error" id="mc-error" role="alert"></p>
+        <div><button type="submit" class="pa-boton fuerte" id="mc-boton">Cambiar mi clave</button></div>
+      </form>
+    </div></div>
+  </main>
+  <div class="franja-ces" aria-hidden="true"></div>
+</div>
+<div id="mensaje" role="status" hidden></div>
+
+<script>
+const URL_SERVIDOR_REAL = 'https://script.google.com/macros/s/AKfycbwgzWT4TQgmE87Kbc2vIypW_QNhcpWtONQC5ssrZmtTGABfBuXMZBkmRVcc_mHPId7hxg/exec';
+
+// PÁGINA DE PRUEBA: cuando este archivo se abre desde /mi-dia-prueba/ nunca habla con el sistema
+// real. Usa la dirección de la copia, que se pega una vez y queda guardada en ese navegador
+// (la misma que usa /gestion-prueba/).
+const ES_PAGINA_PRUEBA = /\/mi-dia-prueba\//.test(location.pathname);
+const URL_GESTION_CLINICOS = ES_PAGINA_PRUEBA ? '../gestion-prueba/' : '../gestion/';
+const CLAVE_DIRECCION_PRUEBA = 'direccionServidorPruebaPosgrados';
+// Gestión Operativa lee esta misma sesión: por eso no vuelve a pedir la clave.
+const CLAVE_SESION = 'sesionGestionRotaciones' + (ES_PAGINA_PRUEBA ? 'Prueba' : '');
+const CLAVE_USUARIOS_INGRESO = 'usuariosIngresoGestion' + (ES_PAGINA_PRUEBA ? 'Prueba' : '');
+const MINUTOS_INACTIVIDAD = 60;
+const TIMEOUT_BACKEND_MS = 30000;
+const $ = id => document.getElementById(id);
+
+function direccionPruebaValida_(u) {
+  return /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u) && u !== URL_SERVIDOR_REAL;
+}
+function direccionPrueba_() {
+  let u = '';
+  try { u = localStorage.getItem(CLAVE_DIRECCION_PRUEBA) || ''; } catch (err) { /* sin almacenamiento */ }
+  return direccionPruebaValida_(u) ? u : '';
+}
+const WEB_APP_URL = ES_PAGINA_PRUEBA ? direccionPrueba_() : URL_SERVIDOR_REAL;
+
+// Solo se muestra mientras responde el servidor o si no hay conexión. Aquí no vive ninguna clave ni rol.
+const USUARIOS_RESPALDO = [
+  { id: 'Ana', nombre: 'Ana Maria Palacio' }, { id: 'Carolina', nombre: 'Carolina Salas' }, { id: 'Eliana', nombre: 'Eliana Ramirez' },
+  { id: 'Jeimy', nombre: 'Jeimy Saldarriaga' }, { id: 'Laura', nombre: 'Laura Libreros' }, { id: 'Liliana', nombre: 'Liliana Montoya' },
+  { id: 'Sara', nombre: 'Sara Bedoya' }
+];
+
+let usuarioActual = null;
+
+// Todo texto que venga de la hoja pasa por aquí antes de mostrarse: así nunca se ejecuta como código.
+function esc(v) {
+  return String(v === null || v === undefined ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+let relojMensaje_ = null;
+function mostrarMensaje(texto, tipo, alDeshacer) {
+  const el = $('mensaje');
+  el.className = tipo === 'error' ? 'error' : '';
+  el.textContent = texto;
+  if (alDeshacer) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = 'Deshacer';
+    b.onclick = () => { el.hidden = true; alDeshacer(); };
+    el.appendChild(b);
+  }
+  el.hidden = false;
+  clearTimeout(relojMensaje_);
+  relojMensaje_ = setTimeout(() => { el.hidden = true; }, alDeshacer ? 9000 : 5000);
+}
+
+// ============================================================
+// SERVIDOR
+// ============================================================
+async function pedir_(url, opciones) {
+  const control = new AbortController();
+  const reloj = setTimeout(() => control.abort(), TIMEOUT_BACKEND_MS);
+  try {
+    return await (await fetch(url, Object.assign({}, opciones, { signal: control.signal }))).json();
+  } catch (err) {
+    return { ok: false, sinConexion: true, error: err.name === 'AbortError'
+      ? 'El servidor tardó demasiado en responder. Intenta de nuevo.'
+      : 'No se pudo conectar con el servidor. Intenta de nuevo en unos segundos.' };
+  } finally { clearTimeout(reloj); }
+}
+
+function revisarSesion_(res) {
+  if (!usuarioActual) return res;
+  if (!res.ok && res.error === 'No autorizado. Vuelve a iniciar sesión.') cerrarSesion('Tu sesión ya no es válida. Ingresa de nuevo.');
+  else if (res.codigo === 'CAMBIAR_CLAVE' && !usuarioActual.debeCambiarClave) {
+    usuarioActual.debeCambiarClave = true; guardarSesion(); mostrarVista();
+  }
+  return res;
+}
+
+async function llamarBackend(accion, datos) {
+  return revisarSesion_(await pedir_(WEB_APP_URL, {
+    method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ accion, datos, credencial: { usuario: usuarioActual.usuarioCorto, claveHash: usuarioActual.claveHash } })
+  }));
+}
+async function leerBackend(accion) {
+  return revisarSesion_(await pedir_(WEB_APP_URL + '?accion=' + accion + '&usuario=' + encodeURIComponent(usuarioActual.usuarioCorto) + '&claveHash=' + encodeURIComponent(usuarioActual.claveHash)));
+}
+
+// ============================================================
+// INGRESO Y SESIÓN — se cierra sola tras 60 minutos sin uso o al cerrar la pestaña.
+// ============================================================
+let ultimaActividadMs = Date.now();
+let ultimoGuardadoMs = 0;
+
+function guardarSesion() {
+  try { sessionStorage.setItem(CLAVE_SESION, JSON.stringify({ usuarioActual, actividad: Date.now() })); } catch (err) { /* la sesión no sobrevive a una recarga */ }
+}
+function restaurarSesion_() {
+  let g = null;
+  try { g = JSON.parse(sessionStorage.getItem(CLAVE_SESION) || 'null'); } catch (err) { /* sesión dañada */ }
+  // Una sesión abierta antes de este cambio no trae las áreas: se pide ingresar de nuevo.
+  if (!g || !g.usuarioActual || !Array.isArray(g.usuarioActual.areas) || (Date.now() - g.actividad) / 60000 >= MINUTOS_INACTIVIDAD) {
+    sessionStorage.removeItem(CLAVE_SESION);
+    return false;
+  }
+  usuarioActual = g.usuarioActual;
+  ultimaActividadMs = g.actividad;
+  return true;
+}
+function marcarActividad_() {
+  if (!usuarioActual) return;
+  ultimaActividadMs = Date.now();
+  if (ultimaActividadMs - ultimoGuardadoMs > 10000) { ultimoGuardadoMs = ultimaActividadMs; guardarSesion(); }
+}
+
+async function sha256Hex(texto) {
+  const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(texto));
+  return Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2, '0')).join('');
+}
+
+function pintarUsuarios_(usuarios) {
+  const s = $('login-usuario'), elegido = s.value;
+  s.length = 1;
+  usuarios.slice().sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')).forEach(u => s.add(new Option(u.nombre, u.id)));
+  if (usuarios.some(u => u.id === elegido)) s.value = elegido;
+}
+
+async function mostrarIngreso_(mensaje) {
+  $('app').hidden = true;
+  $('ingreso').hidden = false;
+  $('login-error').textContent = mensaje || '';
+  const faltaDireccion = ES_PAGINA_PRUEBA && !WEB_APP_URL;
+  $('form-direccion').hidden = !faltaDireccion;
+  $('form-ingreso').hidden = faltaDireccion;
+  if (faltaDireccion) return;
+  let guardados = null;
+  try { guardados = JSON.parse(localStorage.getItem(CLAVE_USUARIOS_INGRESO) || 'null'); } catch (err) { /* sin copia local */ }
+  pintarUsuarios_(Array.isArray(guardados) && guardados.length ? guardados : USUARIOS_RESPALDO);
+  const r = await pedir_(WEB_APP_URL + '?accion=usuariosIngreso');
+  if (!r.ok || !Array.isArray(r.usuarios) || !r.usuarios.length) return;
+  pintarUsuarios_(r.usuarios);
+  try { localStorage.setItem(CLAVE_USUARIOS_INGRESO, JSON.stringify(r.usuarios)); } catch (err) { /* sin almacenamiento */ }
+}
+
+function guardarDireccionPrueba_(ev) {
+  ev.preventDefault();
+  const u = $('direccion-prueba').value.trim();
+  if (!direccionPruebaValida_(u)) {
+    $('login-error').textContent = u === URL_SERVIDOR_REAL ? 'Esa es la dirección del sistema real. Pega la de la copia.'
+      : 'Esa dirección no es de una aplicación web de Apps Script. Debe terminar en /exec.';
+    return;
+  }
+  localStorage.setItem(CLAVE_DIRECCION_PRUEBA, u);
+  location.reload();
+}
+
+async function intentarIngreso_(ev) {
+  ev.preventDefault();
+  const usuario = $('login-usuario').value, clave = $('login-password').value, boton = $('boton-entrar');
+  $('login-error').textContent = '';
+  if (!usuario || !clave) { $('login-error').textContent = 'Selecciona tu usuario y escribe tu contraseña.'; return; }
+  boton.disabled = true; boton.textContent = 'Entrando…';
+  const claveHash = await sha256Hex(clave);
+  const r = await pedir_(WEB_APP_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ accion: 'login', credencial: { usuario, claveHash } }) });
+  boton.disabled = false; boton.textContent = 'Entrar';
+  if (!r.ok) { $('login-error').textContent = r.error || 'Usuario o contraseña incorrectos.'; return; }
+  if (ES_PAGINA_PRUEBA && r.prueba !== true) { $('login-error').textContent = 'Esa dirección no es de una copia de prueba. No se entró, para no tocar el sistema real.'; return; }
+  if (!Array.isArray(r.areas)) { $('login-error').textContent = 'El servidor todavía tiene la versión anterior. Falta implementar la nueva en Apps Script.'; return; }
+  // Rol, nombre y áreas los confirma el servidor: el navegador nunca los decide.
+  usuarioActual = {
+    nombre: r.nombreCompleto, rol: r.rol, areas: r.areas, usuarioCorto: usuario, claveHash,
+    perfilTexto: (ROLES_PERSONA[r.perfil] || {}).texto || r.perfilTexto, administra: r.administra === true,
+    debeCambiarClave: r.debeCambiarClave === true, prueba: r.prueba === true
+  };
+  $('login-password').value = '';
+  ultimaActividadMs = Date.now();
+  guardarSesion();
+  history.replaceState(null, '', location.pathname);   // siempre se empieza en Mi día
+  entrar_();
+}
+
+function cerrarSesion(mensaje) {
+  usuarioActual = null;
+  sessionStorage.removeItem(CLAVE_SESION);
+  Object.assign(MD, { datos: null, error: '', resumen: null, form: null, ocupada: '' });
+  limpiarPersonas_();
+  history.replaceState(null, '', location.pathname);
+  mostrarIngreso_(typeof mensaje === 'string' ? mensaje : '');
+}
+
+function entrar_() {
+  $('ingreso').hidden = true;
+  $('app').hidden = false;
+  $('franja-prueba').hidden = !usuarioActual.prueba;
+  $('nombre-usuario').innerHTML = esc(usuarioActual.nombre) + '<small>' + esc(usuarioActual.perfilTexto) + '</small>';
+  mostrarVista();
+}
+
+// ============================================================
+// NAVEGACIÓN — la vista va en la dirección (#clave), para que sirva el botón Atrás.
+// ============================================================
+function vistaActual_() {
+  if (usuarioActual.debeCambiarClave) return 'clave';
+  const v = location.hash.slice(1);
+  if (v === 'salud' && usuarioActual.areas.includes('salud')) return v;
+  if (v === 'personas' && usuarioActual.administra) return v;
+  if (v === 'clave') return v;
+  if (v === 'tarea' && MD.form) return v;
+  return 'tareas';
+}
+function ir(vista) {
+  const h = vista === 'tareas' ? '' : '#' + vista;
+  if (location.hash !== h) history.pushState(null, '', location.pathname + h);
+  mostrarVista();
+}
+function mostrarVista() {
+  if (!usuarioActual) return;
+  const v = vistaActual_(), libre = !usuarioActual.debeCambiarClave;
+  ['tareas', 'tarea', 'salud', 'personas', 'clave'].forEach(x => { $('vista-' + x).hidden = x !== v; });
+  $('barra').classList.toggle('salud', v === 'salud');
+  $('btn-personas').hidden = !libre || !usuarioActual.administra;
+  $('btn-mi-clave').hidden = !libre;
+  $('espacios').hidden = !libre;
+  const enlace = (href, texto, actual) => `<a href="${href}" ${actual ? 'aria-current="page"' : ''}>${texto}</a>`;
+  $('espacios').innerHTML = enlace('#', 'Mi día', v !== 'salud') +
+    (usuarioActual.areas.includes('clinicos') ? enlace(URL_GESTION_CLINICOS, 'Posgrados Clínicos') : '') +
+    (usuarioActual.areas.includes('salud') ? enlace('#salud', 'Salud Pública', v === 'salud') : '');
+  window.scrollTo(0, 0);
+  if (v === 'tareas') { pintarMiDia_(); cargarMiDia_(); }
+  else if (v === 'tarea') pintarFormulario_();
+  else if (v === 'personas') abrirPersonas();
+  else if (v === 'clave') abrirMiClave();
+}
+
+// ============================================================
+// MI DÍA
+// ============================================================
+const MD = { datos: null, error: '', resumen: null, filtro: 'todas', modo: 'tablero', form: null, ocupada: '', pedido: 0 };
+const MESES_MD = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+const DIAS_MD = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+const REPITE_MD = { no: 'No se repite', semana: 'Cada semana', mes: 'Cada mes', semestre: 'Cada semestre' };
+const DIAS_ROJO = 3, DIAS_AMARILLO = 7;
+
+const fechaMD = iso => new Date(iso + 'T00:00:00Z');
+const sumarDias = (iso, n) => new Date(fechaMD(iso).getTime() + n * 86400000).toISOString().slice(0, 10);
+const hoyBogota_ = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Bogota', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+const hoyMD = () => (MD.datos ? MD.datos.hoy : hoyBogota_());
+const mayuscula = t => t.charAt(0).toUpperCase() + t.slice(1);
+const fechaCorta = iso => { const f = fechaMD(iso); return mayuscula(DIAS_MD[f.getUTCDay()].slice(0, 3)) + ' ' + f.getUTCDate() + ' ' + MESES_MD[f.getUTCMonth()].slice(0, 3) + (iso.slice(0, 4) !== hoyMD().slice(0, 4) ? ' ' + iso.slice(0, 4) : ''); };
+const fechaLarga = iso => { const f = fechaMD(iso); return DIAS_MD[f.getUTCDay()] + ' ' + f.getUTCDate() + ' de ' + MESES_MD[f.getUTCMonth()]; };
+const primerNombre = n => String(n || '').trim().split(/\s+/)[0] || '';
+const diasPara = iso => Math.round((fechaMD(iso) - fechaMD(hoyMD())) / 86400000);
+
+function semaforo(iso) {
+  const d = diasPara(iso);
+  return { dias: d, color: d < 0 ? 'vencida' : d <= DIAS_ROJO ? 'rojo' : d <= DIAS_AMARILLO ? 'amarillo' : 'verde',
+    texto: d < -1 ? 'Venció hace ' + -d + ' días' : d === -1 ? 'Venció ayer' : d === 0 ? 'Vence hoy' : d === 1 ? 'Vence mañana' : 'Vence ' + fechaCorta(iso).toLowerCase() };
+}
+
+async function cargarMiDia_() {
+  const pedido = ++MD.pedido;
+  const conResumen = usuarioActual.areas.includes('clinicos');
+  leerBackend('miDia').then(r => {
+    if (!usuarioActual || pedido !== MD.pedido) return;
+    if (r.ok) aplicarDatos_(r); else { MD.error = r.error; pintarMiDia_(); }
+  });
+  if (conResumen) {
+    const r = await leerBackend('resumenClinicos');
+    if (usuarioActual && r.ok) { MD.resumen = r; pintarAreas_(); }
+  }
+}
+function aplicarDatos_(r) {
+  MD.datos = r; MD.error = '';
+  if (!$('vista-tareas').hidden) pintarMiDia_();
+}
+
+function pintarAreas_() {
+  const r = MD.resumen, cifra = (n, uno, varios) => `<div class="cifra"><strong>${n}</strong>${n === 1 ? uno : varios}</div>`;
+  $('areas').innerHTML = usuarioActual.areas.map(a => a === 'clinicos'
+    ? `<section class="area"><div>Mi punto de trabajo<h2>Posgrados Clínicos</h2></div>
+        ${r ? '<div class="cifras">' + cifra(r.pendientes, 'campo pendiente', 'campos pendientes') + cifra(r.negados, 'campo negado', 'campos negados') + (r.cartas === undefined ? '' : cifra(r.cartas, 'carta de aval por revisar', 'cartas de aval por revisar')) + '</div>' : ''}
+        <a class="boton lima" href="${URL_GESTION_CLINICOS}">Entrar a Gestión Operativa</a></section>`
+    : `<section class="area"><div>Mi punto de trabajo<h2>Salud Pública</h2></div><div class="cifras"><div class="cifra">Espacio reservado, por definir</div></div>
+        <a class="boton lima" href="#salud">Entrar a Salud Pública</a></section>`).join('');
+}
+
+function pastillas_(id, opciones, actual, clase) {
+  $(id).innerHTML = Object.keys(opciones).map(k => `<button type="button" class="pastilla ${clase || ''}" data-v="${k}" aria-pressed="${k === actual}">${opciones[k]}</button>`).join('');
+}
+
+function pintarMiDia_() {
+  const h = Number(new Intl.DateTimeFormat('en-US', { timeZone: 'America/Bogota', hour: 'numeric', hourCycle: 'h23' }).format(new Date()));
+  $('saludo').textContent = (h < 12 ? 'Buenos días, ' : h < 19 ? 'Buenas tardes, ' : 'Buenas noches, ') + primerNombre(usuarioActual.nombre);
+  $('fecha-hoy').textContent = mayuscula(fechaLarga(hoyMD())) + ' de ' + hoyMD().slice(0, 4) + '. Esto es lo que tienes pendiente.';
+  $('aviso-preparar').hidden = !(MD.datos && !MD.datos.avisosListos && usuarioActual.administra);
+  pintarAreas_();
+  pastillas_('filtros', { todas: 'Todas', yo: 'Las que agendé yo', otras: 'Las que me asignaron' }, MD.filtro);
+  pastillas_('modos', { tablero: 'Tablero', semana: 'Semana' }, MD.modo, 'cuadrada');
+  if (!MD.datos) {
+    $('asignadas').hidden = true;
+    $('tareas').innerHTML = MD.error
+      ? `<div class="tarjeta"><p class="error">${esc(MD.error)}</p><button type="button" class="boton" style="margin-top:12px;" onclick="MD.error=''; pintarMiDia_(); cargarMiDia_();">Volver a intentar</button></div>`
+      : '<p class="vacio">Cargando tus tareas…</p>';
+    return;
+  }
+  const yo = usuarioActual.usuarioCorto;
+  const mias = MD.datos.tareas.filter(t => t.responsable === yo && (MD.filtro === 'todas' || (MD.filtro === 'yo') === (t.asignadaPor === yo)));
+  $('tareas').innerHTML = (MD.error ? `<p class="error" style="margin-bottom:12px;">No se pudo actualizar: ${esc(MD.error)}</p>` : '') + (MD.modo === 'tablero' ? tablero_(mias) : semana_(mias));
+  pintarAsignadas_(MD.datos.tareas.filter(t => t.asignadaPor === yo && t.responsable !== yo));
+}
+
+const porVence = (a, b) => a.vence.localeCompare(b.vence) || a.titulo.localeCompare(b.titulo, 'es');
+
+function tablero_(mias) {
+  const abiertas = mias.filter(t => !t.completada).sort(porVence);
+  const de = c => abiertas.filter(t => semaforo(t.vence).color === c);
+  return '<div class="tablero">' + [
+    ['vencida', 'Vencidas', 'Sin gestionar', de('vencida')], ['rojo', 'Rojo', 'Vence hoy o en 1 a 3 días', de('rojo')],
+    ['amarillo', 'Amarillo', 'Vence en 4 a 7 días', de('amarillo')], ['verde', 'Verde', 'Faltan más de 7 días', de('verde')],
+    ['gris', 'Completadas', 'Últimos 7 días', mias.filter(t => t.completada).sort((a, b) => b.completadaEn.localeCompare(a.completadaEn))]
+  ].map(([clase, nombre, regla, lista]) => `<section class="columna" data-columna="${clase}"><header class="${clase}"><h2>${nombre}<small>${regla}</small></h2><strong>${lista.length}</strong></header>
+    ${lista.map(tarjetaTarea_).join('') || '<p class="vacio">Nada por aquí.</p>'}</section>`).join('') + '</div>';
+}
+
+function tarjetaTarea_(t) {
+  const s = semaforo(t.vence), ocupada = MD.ocupada === t.id;
+  const extra = [t.relacionada ? 'Relacionada con: ' + t.relacionada : '', t.repite !== 'no' ? REPITE_MD[t.repite] : ''].filter(Boolean).join(' · ');
+  return `<article class="tarea" data-tarea="${esc(t.id)}">
+    <div class="arriba"><span class="chip ${t.completada ? 'gris' : s.color}">${t.completada ? 'Completada' : s.texto}</span><span>${t.asignadaPor === usuarioActual.usuarioCorto ? 'La agendé yo' : esc(primerNombre(t.nombreAsignadaPor))}</span></div>
+    <h3>${esc(t.titulo)}</h3>
+    ${t.descripcion ? `<p class="${t.descripcion.length > 170 ? 'larga' : ''}">${esc(t.descripcion)}</p>${t.descripcion.length > 170 ? '<button type="button" class="ver-mas" data-accion="mas" style="align-self:flex-start; background:none; padding:6px 0; color:#004e8c; font-size:13px; font-weight:700;">Ver todo</button>' : ''}` : ''}
+    ${extra ? `<p>${esc(extra)}</p>` : ''}
+    <div class="abajo">${botonesTarea_(t, ocupada)}</div></article>`;
+}
+
+function botonesTarea_(t, ocupada) {
+  const dis = MD.ocupada ? 'disabled' : '';
+  if (t.completada) return `<button type="button" class="boton" data-accion="reabrir" ${dis}>${ocupada ? 'Guardando…' : 'Deshacer'}</button>`;
+  return `<button type="button" class="boton" data-accion="completar" ${dis}>${ocupada ? 'Guardando…' : 'Completar'}</button>` +
+    (t.puedeEditar ? `<button type="button" class="boton" data-accion="editar" ${dis}>Editar</button>` : '');
+}
+
+// Hoy y los 6 días siguientes. Sábado y domingo solo aparecen si tienen algo.
+function semana_(mias) {
+  const hoy = hoyMD(), abiertas = mias.filter(t => !t.completada).sort(porVence);
+  const dias = Array.from({ length: 7 }, (_, i) => sumarDias(hoy, i));
+  const columnas = dias.map((d, i) => {
+    const lista = abiertas.filter(t => (i === 0 ? t.vence <= d : t.vence === d));
+    const n = fechaMD(d).getUTCDay(), finde = n === 0 || n === 6;
+    if (finde && !lista.length && i !== 0) return '';
+    const nota = [i === 0 ? 'Hoy, con lo vencido' : i === 1 ? 'Mañana' : '', MD.datos.festivos.includes(d) ? 'Festivo, no salen avisos' : finde ? 'No salen avisos' : ''].filter(Boolean).join('. ');
+    return `<section class="columna" data-dia="${d}"><h2>${mayuscula(DIAS_MD[n])} ${fechaMD(d).getUTCDate()}</h2>${nota ? `<p class="vacio" style="padding:0; font-size:12px;">${nota}</p>` : ''}
+      ${lista.map(t => { const s = semaforo(t.vence); return `<button type="button" class="dia-tarea ${s.color}" data-ver="${esc(t.id)}">${esc(t.titulo)}<small>${s.texto}</small></button>`; }).join('')}</section>`;
+  }).join('');
+  const despues = abiertas.filter(t => t.vence > dias[6]).length;
+  return `<div class="semana">${columnas}</div>${despues ? `<p class="nota">Y ${despues === 1 ? 'una tarea' : despues + ' tareas'} para más adelante. Las ves en el tablero.</p>` : ''}`;
+}
+
+function pintarAsignadas_(lista) {
+  $('asignadas').hidden = !lista.length;
+  if (!lista.length) return;
+  lista.sort((a, b) => (a.completada - b.completada) || porVence(a, b));
+  $('asignadas').innerHTML = `<h2>Lo que asigné al equipo</h2><div class="tabla-caja"><table class="asignadas"><thead><tr><th>Tarea</th><th>Responsable</th><th>Vence</th><th>Estado</th><th></th></tr></thead><tbody>${lista.map(t => {
+    const s = semaforo(t.vence);
+    return `<tr data-tarea="${esc(t.id)}"><th scope="row">${esc(t.titulo)}</th><td>${esc(t.nombreResponsable)}</td><td style="white-space:nowrap;">${fechaCorta(t.vence)}</td>
+      <td><span class="chip ${t.completada ? 'gris' : s.color}">${t.completada ? 'Completada' : s.texto}</span></td>
+      <td><div class="pastillas" style="flex-wrap:nowrap;">${botonesTarea_(t, MD.ocupada === t.id)}</div></td></tr>`;
+  }).join('')}</tbody></table></div>`;
+}
+
+async function accionTarea_(accion, id) {
+  if (MD.ocupada) return null;
+  MD.ocupada = id; MD.pedido++; pintarMiDia_();
+  const r = await llamarBackend(accion, { id });
+  MD.ocupada = '';
+  if (!usuarioActual) return null;
+  if (!r.ok) { pintarMiDia_(); mostrarMensaje(r.error, 'error'); return null; }
+  aplicarDatos_(r);
+  return r;
+}
+async function completar_(id) {
+  const r = await accionTarea_('completarTarea', id);
+  if (r) mostrarMensaje('Tarea completada.' + (r.siguiente ? ' La siguiente quedó para el ' + fechaLarga(r.siguiente) + '.' : ''), 'ok', () => reabrir_(id));
+}
+async function reabrir_(id) { if (await accionTarea_('reabrirTarea', id)) mostrarMensaje('La tarea volvió a pendientes.', 'ok'); }
+
+document.addEventListener('click', ev => {
+  const b = ev.target.closest('[data-accion], [data-ver], #filtros [data-v], #modos [data-v]');
+  if (!b || !usuarioActual) return;
+  if (b.dataset.v) { MD[b.parentElement.id === 'filtros' ? 'filtro' : 'modo'] = b.dataset.v; pintarMiDia_(); return; }
+  if (b.dataset.ver) {   // de la semana a la tarjeta del tablero
+    MD.modo = 'tablero'; pintarMiDia_();
+    const t = Array.from(document.querySelectorAll('article[data-tarea]')).find(x => x.dataset.tarea === b.dataset.ver);
+    if (t) { t.scrollIntoView({ block: 'center' }); t.querySelector('button').focus(); }
+    return;
+  }
+  const caja = b.closest('[data-tarea]'), id = caja.dataset.tarea;
+  if (b.dataset.accion === 'mas') { caja.querySelector('p.larga').classList.remove('larga'); b.remove(); }
+  if (b.dataset.accion === 'completar') completar_(id);
+  if (b.dataset.accion === 'reabrir') reabrir_(id);
+  if (b.dataset.accion === 'editar') editarTarea_(id);
+});
+
+// ---------- Crear y editar ----------
+function nuevaTarea() {
+  if (!MD.datos) { mostrarMensaje('Espera a que carguen tus tareas.', 'error'); return; }
+  MD.form = { id: '', titulo: '', descripcion: '', responsable: usuarioActual.usuarioCorto, vence: '', relacionada: '', repite: 'no', avisoAsignar: true, avisoDiario: true, avisoCompletar: true };
+  ir('tarea');
+}
+function editarTarea_(id) {
+  const t = MD.datos.tareas.find(x => x.id === id);
+  MD.form = Object.assign({}, t, { original: t.responsable });
+  ir('tarea');
+}
+
+function pintarFormulario_() {
+  const f = MD.form, yo = usuarioActual.usuarioCorto;
+  const equipo = MD.datos.equipo.slice().sort((a, b) => (b.id === yo) - (a.id === yo) || a.nombre.localeCompare(b.nombre, 'es'));
+  $('vista-tarea').innerHTML = `
+    <div class="titulo"><div><h1>${f.id ? 'Editar tarea' : 'Nueva tarea'}</h1><p>Para ti o para cualquiera del equipo.</p></div></div>
+    <div class="dos"><form class="tarjeta" id="form-tarea" novalidate>
+      <label class="campo">Qué hay que hacer<input type="text" name="titulo" maxlength="140" autocomplete="off" value="${esc(f.titulo)}"></label>
+      <label class="campo">Descripción (opcional)<textarea name="descripcion" rows="3" maxlength="2000">${esc(f.descripcion)}</textarea></label>
+      <fieldset><legend>Para quién</legend><div class="pastillas" role="radiogroup" aria-label="Para quién">${equipo.map(p =>
+        `<button type="button" class="pastilla" role="radio" data-para="${esc(p.id)}" aria-checked="${p.id === f.responsable}">${p.id === yo ? 'Yo' : esc(p.nombre)}</button>`).join('')}</div></fieldset>
+      <div class="tres">
+        <label class="campo">Vence<input type="date" name="vence" min="${f.vence && f.vence < hoyMD() ? f.vence : hoyMD()}" value="${esc(f.vence)}"></label>
+        <label class="campo">Se repite<select name="repite">${Object.keys(REPITE_MD).map(k => `<option value="${k}" ${k === f.repite ? 'selected' : ''}>${REPITE_MD[k]}</option>`).join('')}</select></label>
+        <label class="campo">Relacionada con (opcional)<input type="text" name="relacionada" maxlength="120" autocomplete="off" placeholder="Programa, residente o centro" value="${esc(f.relacionada)}"></label>
+      </div>
+      <fieldset><legend style="padding-bottom:2px;">Avisos al correo</legend>
+        <label class="casilla" data-solo-otra><input type="checkbox" name="avisoAsignar" ${f.avisoAsignar ? 'checked' : ''}>Avisarle al asignarla</label>
+        <label class="casilla"><input type="checkbox" name="avisoDiario" ${f.avisoDiario ? 'checked' : ''}>Incluirla en el resumen de las 7 a. m. cuando esté en amarillo, en rojo o vencida</label>
+        <label class="casilla" data-solo-otra><input type="checkbox" name="avisoCompletar" ${f.avisoCompletar ? 'checked' : ''}>Avisarme cuando la completen</label>
+        <p class="nota" id="nota-correo"></p></fieldset>
+      <p class="error" id="error-tarea" role="alert"></p>
+      <div class="pastillas"><button class="boton fuerte" id="guardar-tarea">${f.id ? 'Guardar cambios' : 'Guardar tarea'}</button>
+        <button type="button" class="boton" onclick="cerrarFormulario_()">Cancelar</button>
+        ${f.id ? '<button type="button" class="boton" id="eliminar-tarea" style="margin-left:auto; color:#9C0006;" onclick="eliminarTarea_()">Eliminar</button>' : ''}</div>
+    </form><aside id="vista-correo"></aside></div>`;
+  const form = $('form-tarea');
+  form.addEventListener('input', () => { $('error-tarea').textContent = ''; leerFormulario_(); pintarVistaCorreo_(); });
+  form.addEventListener('submit', ev => { ev.preventDefault(); guardarTarea_(); });
+  form.querySelectorAll('[data-para]').forEach(b => b.addEventListener('click', () => {
+    MD.form.responsable = b.dataset.para;
+    form.querySelectorAll('[data-para]').forEach(x => x.setAttribute('aria-checked', x === b));
+    pintarVistaCorreo_();
+  }));
+  pintarVistaCorreo_();
+  form.elements.titulo.focus({ preventScroll: true });
+}
+function leerFormulario_() {
+  const e = $('form-tarea').elements;
+  ['titulo', 'descripcion', 'vence', 'repite', 'relacionada'].forEach(c => { MD.form[c] = e[c].value; });
+  ['avisoAsignar', 'avisoDiario', 'avisoCompletar'].forEach(c => { MD.form[c] = e[c].checked; });
+}
+
+function pintarVistaCorreo_() {
+  const f = MD.form, para = MD.datos.equipo.find(p => p.id === f.responsable), esYo = f.responsable === usuarioActual.usuarioCorto;
+  document.querySelectorAll('[data-solo-otra]').forEach(x => { x.hidden = esYo; });
+  $('nota-correo').textContent = para && !para.conCorreo
+    ? (esYo ? 'Todavía no tienes correo registrado, así que no te llegarán avisos.' : primerNombre(para.nombre) + ' no tiene correo registrado: verá la tarea en Mi día, pero no le llegará el aviso.') + (usuarioActual.administra ? ' Se agrega en Personas y accesos.' : ' Lo agrega una administradora en Personas y accesos.')
+    : '';
+  const s = f.vence ? semaforo(f.vence) : null;
+  const muestra = !esYo && para && (!f.id || f.responsable !== f.original) && f.avisoAsignar && para.conCorreo;
+  $('vista-correo').innerHTML = (muestra ? `<h2 style="font-size:17px;">Así le llega el aviso</h2>
+    <div class="correo"><div class="sobre">Para: <strong>${esc(para.nombre)}</strong><br>Asunto: <strong>Nueva tarea: ${esc(f.titulo || '…')}</strong></div><div class="cabeza">Posgrados CES</div>
+      <div>Hola, ${esc(primerNombre(para.nombre))}. ${esc(usuarioActual.nombre)} te asignó una tarea:<h3>${esc(f.titulo || '…')}</h3>${f.descripcion ? `<p>${esc(f.descripcion)}</p>` : ''}${s ? `<span class="chip ${s.color}">${s.texto}</span>` : ''}</div></div>` : '') +
+    `<div class="tarjeta"><h2>Resumen de las 7 a. m.</h2><p class="nota">Un solo correo con lo vencido, lo rojo y lo amarillo de cada persona, para no llenar la bandeja. Si no hay nada, no llega. Tampoco sale en festivos ni fines de semana.</p></div>`;
+}
+
+function cerrarFormulario_() { MD.form = null; ir('tareas'); }
+
+async function guardarTarea_() {
+  leerFormulario_();
+  const f = MD.form, boton = $('guardar-tarea'), error = $('error-tarea');
+  error.textContent = f.titulo.trim().length < 3 ? 'Escribe qué hay que hacer.' : !f.vence ? 'Elige la fecha en que vence.' : '';
+  if (error.textContent || boton.disabled) return;
+  boton.disabled = true; boton.textContent = 'Guardando…'; MD.pedido++;
+  const r = await llamarBackend('guardarTarea', { id: f.id, titulo: f.titulo, descripcion: f.descripcion, responsable: f.responsable, vence: f.vence, relacionada: f.relacionada, repite: f.repite, avisoAsignar: f.avisoAsignar, avisoDiario: f.avisoDiario, avisoCompletar: f.avisoCompletar });
+  if (!usuarioActual) return;
+  if (!r.ok) { boton.disabled = false; boton.textContent = f.id ? 'Guardar cambios' : 'Guardar tarea'; error.textContent = r.error; return; }
+  aplicarDatos_(r);
+  cerrarFormulario_();
+  mostrarMensaje((f.id ? 'Cambios guardados.' : 'Tarea guardada.') + (r.correo === 'enviado' ? ' El aviso salió al correo.' : r.correo === 'fallo' ? ' El correo de aviso no salió, pero la tarea sí quedó en su Mi día.' : ''), 'ok');
+}
+
+async function eliminarTarea_() {
+  const id = MD.form.id, boton = $('eliminar-tarea');
+  boton.disabled = true; boton.textContent = 'Eliminando…'; MD.pedido++;
+  const r = await llamarBackend('eliminarTarea', { id });
+  if (!usuarioActual) return;
+  if (!r.ok) { boton.disabled = false; boton.textContent = 'Eliminar'; $('error-tarea').textContent = r.error; return; }
+  aplicarDatos_(r);
+  cerrarFormulario_();
+  mostrarMensaje('Tarea eliminada.', 'ok', () => reabrir_(id));
+}
+
+// ============================================================
+// ARRANQUE
+// ============================================================
+window.addEventListener('DOMContentLoaded', () => {
+  $('form-direccion').addEventListener('submit', guardarDireccionPrueba_);
+  $('form-ingreso').addEventListener('submit', intentarIngreso_);
+  window.addEventListener('popstate', mostrarVista);
+  // Con el botón Atrás el navegador puede mostrar una copia guardada: se vuelve a validar la sesión.
+  window.addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
+  ['click', 'keydown', 'mousemove', 'touchstart', 'scroll'].forEach(e => document.addEventListener(e, marcarActividad_, { passive: true }));
+  setInterval(() => {
+    if (usuarioActual && (Date.now() - ultimaActividadMs) / 60000 >= MINUTOS_INACTIVIDAD) cerrarSesion('Se cerró tu sesión por inactividad (60 min). Ingresa de nuevo.');
+  }, 30000);
+  // Cada 2 minutos, en silencio, para ver lo que asignó el resto del equipo.
+  setInterval(() => { if (usuarioActual && !document.hidden && !MD.ocupada && !$('vista-tareas').hidden) cargarMiDia_(); }, 120000);
+  const motivo = new URLSearchParams(location.search).get('motivo');
+  if (location.search) history.replaceState(null, '', location.pathname + location.hash);
+  if (restaurarSesion_()) entrar_();
+  else mostrarIngreso_(motivo === 'inactividad' ? 'Se cerró tu sesión por inactividad (60 min). Ingresa de nuevo.' : motivo === 'sesion' ? 'Tu sesión ya no es válida. Ingresa de nuevo.' : '');
+});
+
+// ============================================================
+// PERSONAS Y ACCESOS · MI CLAVE
+// El servidor decide todo: estas pantallas solo muestran y piden. La clave escrita nunca sale del
+// navegador (se manda su resumen) y las temporales las genera el servidor.
+// ============================================================
+const ROLES_PERSONA = {
+  jefe:           { texto: 'Jefe de Posgrados', equipo: true, administra: true, puede: 'Mi día y los dos espacios: Gestión Operativa de Clínicos completa y Salud Pública.' },
+  coord_clinicos: { texto: 'Coordinadora Clínicos', equipo: true, administra: true, puede: 'Mi día y Gestión Operativa de Clínicos completa. No ve Salud Pública.' },
+  coord_salud:    { texto: 'Coordinadora Salud Pública', equipo: true, administra: true, puede: 'Mi día y el espacio de Salud Pública. No ve nada de Clínicos.' },
+  asistente:      { texto: 'Asistente', equipo: true, administra: false, puede: 'Mi día y Gestión Operativa de Clínicos con los permisos de asistente.' },
+  coord_programa: { texto: 'Coordinador de programa', equipo: false, administra: false, puede: 'Solo el portal de coordinadores y solo sus programas. Entra únicamente con su clave.' }
+};
+const PA = { personas: [], programas: [], grupo: 'equipo', sel: null, form: null, clave: null, error: '', ocupado: false, confirmarClave: false, cargando: false };
+
+function limpiarPersonas_() {
+  Object.assign(PA, { personas: [], programas: [], grupo: 'equipo', sel: null, form: null, clave: null, error: '', ocupado: false, confirmarClave: false, cargando: false });
+  document.getElementById('panel-personas').innerHTML = '';
+  ['mc-actual', 'mc-nueva', 'mc-repite'].forEach(id => { document.getElementById(id).value = ''; });
+}
+
+// ---------- Mi clave ----------
+function abrirMiClave() {
+  document.getElementById('mc-intro').textContent = usuarioActual.debeCambiarClave
+    ? 'Entraste con una clave temporal. Crea la tuya para continuar.' : 'Cámbiala cuando quieras.';
+  document.getElementById('mc-error').textContent = '';
+  ['mc-actual', 'mc-nueva', 'mc-repite'].forEach(id => { document.getElementById(id).value = ''; });
+  document.getElementById('mc-actual').focus();
+}
+
+async function cambiarMiClave() {
+  const errorEl = document.getElementById('mc-error');
+  const actual = document.getElementById('mc-actual').value;
+  const nueva = document.getElementById('mc-nueva').value;
+  const repite = document.getElementById('mc-repite').value;
+  errorEl.textContent = '';
+  if (!actual || !nueva) { errorEl.textContent = 'Escribe tu clave actual y la nueva.'; return; }
+  if (nueva.length < 10) { errorEl.textContent = 'La clave nueva debe tener mínimo 10 caracteres.'; return; }
+  if (/^(.)\1+$/.test(nueva) || /^(1234567890|0123456789|contrase[nñ]a)/i.test(nueva)) { errorEl.textContent = 'Esa clave es muy fácil de adivinar. Prueba con una frase.'; return; }
+  if (nueva !== repite) { errorEl.textContent = 'Las dos claves nuevas no coinciden.'; return; }
+
+  const boton = document.getElementById('mc-boton');
+  boton.disabled = true; boton.textContent = 'Guardando…';
+  const claveNuevaHash = await sha256Hex(nueva);
+  const res = await llamarBackend('cambiarMiClave', { claveActualHash: await sha256Hex(actual), claveNuevaHash });
+  boton.disabled = false; boton.textContent = 'Cambiar mi clave';
+  if (!usuarioActual) return;
+  if (!res.ok) { errorEl.textContent = res.error; return; }
+
+  usuarioActual.claveHash = claveNuevaHash;
+  usuarioActual.debeCambiarClave = false;
+  guardarSesion();
+  mostrarMensaje('Tu clave quedó cambiada.', 'ok');
+  ir('tareas');
+}
+
+// ---------- Personas y accesos ----------
+async function abrirPersonas() {
+  if (!usuarioActual || !usuarioActual.administra) return;
+  Object.assign(PA, { form: null, sel: null, clave: null, error: '' });
+  await cargarPersonas();
+}
+
+async function cargarPersonas() {
+  PA.cargando = true; pintarPersonas();
+  const res = await leerBackend('listarPersonas');
+  if (!usuarioActual) return;
+  PA.cargando = false;
+  if (!res.ok) { PA.error = res.error; pintarPersonas(); return; }
+  PA.error = ''; PA.personas = res.personas; PA.programas = res.programas;
+  if (PA.sel && !PA.form) elegirPersona(PA.sel, true); else pintarPersonas();
+}
+
+function grupoDePersona_(p) { return p.rol === 'coord_programa' ? 'programa' : 'equipo'; }
+
+function elegirPersona(id, conservarClave) {
+  const p = PA.personas.find(x => x.id === id);
+  if (!p) { PA.sel = null; PA.form = null; pintarPersonas(); return; }
+  PA.sel = id; PA.error = ''; PA.confirmarClave = false;
+  if (!conservarClave) PA.clave = null;
+  PA.form = { id, nombre: p.nombre, correo: p.correo, rol: p.rol, administra: p.administra, programas: p.programas.slice() };
+  pintarPersonas();
+}
+
+// En celular el editor queda debajo de la lista: se lleva la pantalla hasta él.
+function mostrarEditorPersona_() {
+  if (window.innerWidth < 900) document.querySelector('#panel-personas .pa-editor').scrollIntoView({ block: 'start' });
+}
+
+function nuevaPersona() {
+  PA.sel = null; PA.clave = null; PA.error = ''; PA.confirmarClave = false;
+  PA.form = { id: '', nombre: '', correo: '', rol: PA.grupo === 'programa' ? 'coord_programa' : 'asistente', administra: false, programas: [] };
+  pintarPersonas();
+  document.getElementById('pa-nombre').focus();
+}
+
+function leerFormularioPersona_() {
+  const f = PA.form;
+  if (!f || !document.getElementById('pa-nombre')) return;
+  f.nombre = document.getElementById('pa-nombre').value;
+  f.correo = document.getElementById('pa-correo').value;
+  const adm = document.getElementById('pa-administra');
+  if (adm) f.administra = adm.checked;
+  if (f.rol === 'coord_programa') {
+    f.programas = Array.from(document.querySelectorAll('#panel-personas .pa-programas input:checked')).map(c => PA.programas[Number(c.dataset.i)]);
+  }
+}
+
+function elegirRolPersona(rol) {
+  leerFormularioPersona_();
+  PA.form.rol = rol;
+  if (!ROLES_PERSONA[rol].administra) PA.form.administra = false;
+  pintarPersonas();
+}
+
+function fechaCortaPersona_(t) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(t || '');
+  return m ? Number(m[3]) + ' ' + ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'][Number(m[2]) - 1] + ' ' + m[1] : '';
+}
+
+function estadoPersona_(p) {
+  if (!p.activo) return ['Inactiva', '#e6ebf1', '#46566b'];
+  if (!p.tieneClave) return ['Sin clave', '#FFD580', '#823C00'];
+  if (p.debeCambiarClave) return ['Clave temporal', '#BDD7EE', '#1F4E79'];
+  return ['Activa', '#C6EFCE', '#006100'];
+}
+
+function pintarPersonas() {
+  const caja = document.getElementById('panel-personas');
+  const lista = PA.personas.filter(p => grupoDePersona_(p) === PA.grupo)
+    .sort((a, b) => (b.activo - a.activo) || a.nombre.localeCompare(b.nombre, 'es'));
+  const cuenta = g => PA.personas.filter(p => grupoDePersona_(p) === g && p.activo).length;
+  const filas = lista.map(p => {
+    const e = estadoPersona_(p);
+    const detalle = p.rol === 'coord_programa' ? p.programas.join(', ') : (ROLES_PERSONA[p.rol] ? ROLES_PERSONA[p.rol].texto : p.rolTexto) + (p.administra ? ' · Administra' : '');
+    return `<li><button type="button" class="pa-persona" data-persona="${esc(p.id)}" aria-pressed="${p.id === PA.sel}">
+      <span class="quien"><strong>${esc(p.nombre)}</strong><small>${esc(detalle)}</small></span>
+      <span class="ultimo">${p.ultimoIngreso ? 'Ingresó el ' + esc(fechaCortaPersona_(p.ultimoIngreso)) : 'Sin ingresos registrados'}</span>
+      <span class="pa-estado" style="background:${e[1]}; color:${e[2]};">${e[0]}</span></button></li>`;
+  }).join('');
+
+  caja.innerHTML = `
+    <div class="pa-cab"><div><h2 style="margin:0;">Personas y accesos</h2><p>Agrega, cambia o desactiva personas. Los cambios quedan activos de inmediato.</p></div>
+      <button type="button" class="pa-boton fuerte" onclick="nuevaPersona()" ${PA.personas.length ? '' : 'disabled'}>Agregar persona</button></div>
+    ${PA.error && !PA.form ? `<p class="pa-error" role="alert">${esc(PA.error)}</p>` : ''}
+    <div class="pa-cols"><div class="pa-lista">
+      <div class="pa-pastillas">
+        <button type="button" class="pa-pastilla" data-grupo="equipo" aria-pressed="${PA.grupo === 'equipo'}">Equipo (${cuenta('equipo')})</button>
+        <button type="button" class="pa-pastilla" data-grupo="programa" aria-pressed="${PA.grupo === 'programa'}">Coordinadores de programa (${cuenta('programa')})</button>
+      </div>
+      ${PA.cargando && !PA.personas.length ? '<p class="pa-nota">Cargando…</p>' : `<ul>${filas}</ul>`}
+    </div>${PA.form ? editorPersona_() : '<div class="pa-editor"><p class="pa-nota" style="margin:0;">Elige una persona de la lista para ver y cambiar su acceso.</p></div>'}</div>
+    <p class="pa-nota" style="margin-top:16px;">Las claves no se pueden leer, ni siquiera abriendo la hoja de cálculo: si alguien la olvida, se restablece. Quien se va queda inactivo y su historial se conserva. Todo cambio queda en LogAuditoria.</p>`;
+
+  caja.querySelectorAll('[data-persona]').forEach(b => b.addEventListener('click', () => { if (PA.ocupado) return; elegirPersona(b.dataset.persona); mostrarEditorPersona_(); }));
+  caja.querySelectorAll('[data-grupo]').forEach(b => b.addEventListener('click', () => {
+    if (PA.ocupado) return;
+    Object.assign(PA, { grupo: b.dataset.grupo, sel: null, form: null, clave: null, error: '' }); pintarPersonas();
+  }));
+  caja.querySelectorAll('[data-rol]').forEach(b => b.addEventListener('click', () => elegirRolPersona(b.dataset.rol)));
+}
+
+function editorPersona_() {
+  const f = PA.form;
+  const p = PA.personas.find(x => x.id === f.id);
+  const def = ROLES_PERSONA[f.rol];
+  const esYo = !!p && p.id === usuarioActual.usuarioCorto;
+  const dis = PA.ocupado ? 'disabled' : '';
+  // Un coordinador de programa no se convierte en persona del equipo ni al revés: entran distinto.
+  const roles = Object.keys(ROLES_PERSONA).filter(r => ROLES_PERSONA[r].equipo === (PA.grupo === 'equipo'));
+  const atr = v => esc(v).replace(/"/g, '&quot;');
+  return `<div class="pa-editor">
+    <div><h3>${p ? esc(p.nombre) : 'Persona nueva'}</h3>
+      ${p ? `<p class="pa-nota">${p.actualizadaPor ? 'Último cambio: ' + esc(p.actualizadaPor) + ', ' + esc(fechaCortaPersona_(p.actualizadaEn)) : ''}</p>` : ''}</div>
+    ${PA.clave ? `<div class="pa-clave" role="status">${f.rol === 'coord_programa' ? 'Clave de acceso' : 'Clave temporal'} de ${esc(p ? p.nombre : f.nombre)}:<code id="pa-clave-texto">${esc(PA.clave)}</code>
+      Se muestra una sola vez. Cópiala y entrégasela. ${f.rol === 'coord_programa' ? 'Con ella entra al portal de coordinadores.' : 'Al entrar, el sistema le pide crear la suya.'}
+      <div style="margin-top:10px;"><button type="button" class="pa-boton" onclick="copiarClavePersona()">Copiar clave</button></div></div>` : ''}
+    <label class="pa-campo">Nombre completo<input type="text" id="pa-nombre" maxlength="80" autocomplete="off" value="${atr(f.nombre)}"></label>
+    <label class="pa-campo">Correo para avisos<input type="email" id="pa-correo" autocomplete="off" placeholder="nombre@ces.edu.co" value="${atr(f.correo)}"></label>
+    ${roles.length > 1 ? `<div><div class="pa-campo" style="margin-bottom:8px;">Rol</div><div class="pa-pastillas">${roles.map(r => `<button type="button" class="pa-pastilla" data-rol="${r}" aria-pressed="${r === f.rol}">${ROLES_PERSONA[r].texto}</button>`).join('')}</div></div>` : ''}
+    ${f.rol === 'coord_programa' ? `<div><div class="pa-campo" style="margin-bottom:6px;">Programas que puede ver</div><div class="pa-programas">${PA.programas.map((prog, i) => `<label><input type="checkbox" data-i="${i}" ${f.programas.includes(prog) ? 'checked' : ''}> ${esc(prog)}</label>`).join('')}</div></div>` : ''}
+    ${def ? `<div class="pa-puede"><strong>Qué puede hacer</strong><br>${def.puede}</div>` : '<p class="pa-error">Su rol no se reconoce. Elige uno y guarda.</p>'}
+    ${def && def.administra ? `<label class="pa-check"><input type="checkbox" id="pa-administra" ${f.administra ? 'checked' : ''} ${esYo ? 'disabled' : ''}><span><strong>Puede administrar</strong> personas, claves y roles.${esYo ? ' Tu propio permiso solo lo puede quitar otra administradora.' : ''}</span></label>` : ''}
+    ${p && !p.activo && p.tareasPendientes ? `<div class="pa-puede"><strong>Tiene ${p.tareasPendientes === 1 ? 'una tarea pendiente' : p.tareasPendientes + ' tareas pendientes'} en Mi día</strong>
+      <label class="pa-campo" style="margin:10px 0;">Pasarlas a<select id="pa-pasar-a" style="width:100%; min-height:44px; padding:9px 13px; border:1px solid #9fb3ca; border-radius:10px; background:white; font-weight:400; font-size:15px;"><option value="">Elige a una persona</option>${PA.personas.filter(x => x.activo && grupoDePersona_(x) === 'equipo').map(x => `<option value="${esc(x.id)}">${esc(x.nombre)}</option>`).join('')}</select></label>
+      <button type="button" class="pa-boton" onclick="pasarTareasPersona()" ${dis}>Pasar tareas</button></div>` : ''}
+    ${PA.error ? `<p class="pa-error" role="alert">${esc(PA.error)}</p>` : ''}
+    <div class="pa-pastillas">
+      <button type="button" class="pa-boton fuerte" onclick="guardarPersona()" ${dis}>${PA.ocupado ? 'Guardando…' : (p ? 'Guardar cambios' : 'Agregar y generar clave')}</button>
+      ${p && !esYo && p.activo ? `<button type="button" class="pa-boton" onclick="restablecerClavePersona()" ${dis}>${PA.confirmarClave ? 'Sí, cambiarle la clave ahora' : (p.tieneClave ? 'Restablecer clave' : 'Generar clave')}</button>` : ''}
+      ${p && !esYo ? `<button type="button" class="pa-boton" onclick="cambiarActivoPersona(${!p.activo})" ${dis}>${p.activo ? 'Desactivar' : 'Volver a activar'}</button>` : ''}
+    </div>
+    ${PA.confirmarClave ? '<p class="pa-nota" style="margin:0;">Su clave actual dejará de servir de inmediato.</p>' : ''}
+  </div>`;
+}
+
+async function accionPersona_(accion, datos, mensajeOk) {
+  leerFormularioPersona_();
+  PA.ocupado = true; PA.error = ''; pintarPersonas();
+  const res = await llamarBackend(accion, datos);
+  if (!usuarioActual) return;
+  PA.ocupado = false; PA.confirmarClave = false;
+  if (!res.ok) { PA.error = res.error; pintarPersonas(); return; }
+  PA.clave = res.claveTemporal || null;
+  PA.sel = res.id; PA.form = null;
+  mostrarMensaje(res.sinCambios ? 'No había cambios por guardar.' : mensajeOk, 'ok');
+  await cargarPersonas();
+  if (PA.clave) mostrarEditorPersona_();
+}
+
+function guardarPersona() {
+  leerFormularioPersona_();
+  const f = PA.form;
+  accionPersona_('guardarPersona', { id: f.id, nombre: f.nombre, correo: f.correo, rol: f.rol, administra: f.administra, programas: f.programas },
+    f.id ? 'Cambios guardados.' : 'Persona agregada.');
+}
+
+// Primer clic avisa; el segundo la cambia. Si todavía no tiene clave, se genera de una vez.
+function restablecerClavePersona() {
+  const p = PA.personas.find(x => x.id === PA.sel);
+  if (p.tieneClave && !PA.confirmarClave) { leerFormularioPersona_(); PA.confirmarClave = true; pintarPersonas(); return; }
+  accionPersona_('restablecerClavePersona', { id: PA.sel }, 'Clave generada.');
+}
+
+function cambiarActivoPersona(activo) {
+  accionPersona_('cambiarActivoPersona', { id: PA.sel, activo }, activo ? 'Persona activada.' : 'Persona desactivada.');
+}
+
+function pasarTareasPersona() {
+  const para = document.getElementById('pa-pasar-a').value;
+  if (!para) { mostrarMensaje('Elige a quién le pasas las tareas.', 'error'); return; }
+  accionPersona_('pasarTareas', { de: PA.sel, para }, 'Tareas pasadas.');
+}
+
+async function copiarClavePersona() {
+  try { await navigator.clipboard.writeText(PA.clave); mostrarMensaje('Clave copiada.', 'ok'); }
+  catch (err) { mostrarMensaje('No se pudo copiar. Selecciónala y cópiala a mano.', 'error'); }
+}
+</script>
+</body>
+</html>
