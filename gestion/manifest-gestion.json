@@ -1,9 +1,9 @@
 {
-  "name": "Gestion Operativa - Posgrados CES",
-  "short_name": "Gestion Operativa",
+  "name": "Gestión Operativa - Posgrados CES",
+  "short_name": "Gestión Operativa",
   "start_url": "./",
-  "scope": "./",
-  "display": "standalone",
+  "scope": "../",
+  "display": "browser",
   "background_color": "#1F4E79",
   "theme_color": "#1F4E79",
   "icons": [

@@ -3,7 +3,7 @@
   "short_name": "Residentes CES",
   "start_url": "./",
   "scope": "./",
-  "display": "standalone",
+  "display": "browser",
   "background_color": "#1F4E79",
   "theme_color": "#1F4E79",
   "icons": [
