@@ -196,8 +196,19 @@
   .guia-lista strong { color: var(--azul-ces); }
   .suena { background: var(--azul-ces); color: white; border-radius: 16px; border-bottom: 4px solid var(--lima); padding: 24px; }
   .suena h2 { color: white; font-size: 22px; } .suena p { margin: 8px 0 0; font-size: 15px; line-height: 1.55; max-width: 680px; }
-  #form-tablero { display: flex; flex-direction: column; gap: 18px; }
-  #form-tablero .campo { font-size: 16px; }
+  #form-tablero, .tb-preguntas { display: flex; flex-direction: column; gap: 18px; }
+  .tb-preguntas .campo { font-size: 15px; }
+  .tb-otra { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; margin-top: 16px; } .tb-otra .campo { flex: 1 1 240px; max-width: 460px; }
+  .tb-boceto { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(290px, 100%), 1fr)); gap: 14px; margin-top: 14px; padding: 14px; border-radius: 14px; background: #e3edf7; }
+  .tb-pieza { background: white; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .tb-cab { display: flex; align-items: flex-start; gap: 2px; } .tb-cab h3 { flex: 1; margin: 0; padding-top: 5px; font-size: 15px; line-height: 1.35; color: var(--azul-ces); overflow-wrap: anywhere; }
+  .tb-mover { width: 32px; height: 32px; padding: 0; display: grid; place-items: center; border-radius: 8px; background: none; color: var(--azul-ces); } .tb-mover:hover { background: #e3edf7; } .tb-mover:disabled { opacity: .3; background: none; }
+  .tb-dibujo { flex: 1; min-height: 112px; display: flex; flex-direction: column; justify-content: center; gap: 9px; padding: 12px; border: 1px dashed #9fb3ca; border-radius: 10px; font-size: 12px; color: var(--suave); }
+  .tb-dibujo svg { width: 100%; height: auto; max-height: 90px; }
+  .tb-barra span { display: block; margin-bottom: 3px; } .tb-barra i { display: block; height: 9px; border-radius: 5px; background: #dbe6f1; } .tb-barra b { display: block; height: 100%; border-radius: 5px; background: #004e8c; }
+  .tb-fila { display: flex; justify-content: space-between; align-items: center; gap: 8px; } .tb-dos { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; font-weight: 700; } .tb-dos span { font-weight: 400; }
+  .tb-leyenda { display: flex; gap: 14px; } .tb-leyenda i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; }
+  .tb-idea { margin: 0; text-align: center; font-size: 14px; line-height: 1.5; }
   .guia-colores { display: flex; flex-wrap: wrap; gap: 6px; }
   @media (prefers-reduced-motion: reduce) { .guia-foco, #guia .guia-caja { transition: none !important; } }
 
@@ -515,7 +526,7 @@ function cerrarSesion(mensaje) {
   sessionStorage.removeItem(CLAVE_SESION);
   Object.assign(MD, { datos: null, error: '', resumen: null, form: null, ocupada: '' });
   limpiarConsejo_();
-  Object.assign(TB, { datos: null, textos: null, error: '', ocupado: false });
+  Object.assign(TB, { datos: null, textos: null, piezas: [], error: '', ocupado: false });
   $('vista-tablero').innerHTML = '';
   limpiarPersonas_();
   history.replaceState(null, '', location.pathname);
@@ -866,45 +877,108 @@ async function eliminarTarea_() {
 // ============================================================
 // MI TABLERO — solo para la jefe. Todavía no hay tablero: aquí cuenta cómo lo sueña.
 // ============================================================
-const TB = { datos: null, textos: null, error: '', ocupado: false };
+const TB = { datos: null, textos: null, piezas: [], error: '', ocupado: false };
 const esJefe_ = () => usuarioActual.areas.includes('clinicos') && usuarioActual.areas.includes('salud');
-const PREGUNTAS_TB = [
-  ['¿Qué quieres ver apenas lo abras?', 'Lo que necesitas saber en el primer minuto del día'],
-  ['¿De qué quieres enterarte a tiempo?', 'Ej.: que faltan seis meses para una visita de acreditación'],
-  ['Si todo fuera posible, ¿qué tendría?', 'Sin límites, tal como lo imaginas']
-];
-const INSPIRACION_TB = ['Calidad', 'Acreditaciones que vienen', 'Presupuestos', 'Convenios', 'Mi agenda', 'Comparar un año con otro', 'Cómo va cada programa', 'Clínicos y Salud Pública juntos'];
+// Las piezas entre las que puede elegir. Cada una trae la pregunta que nos falta responder para construirla
+// y un dibujo de cómo se vería. Los dibujos no tienen datos reales.
+const PIEZAS_TB = {
+  'Calidad': ['¿Qué revisas hoy de calidad y dónde está ese dato?', () => barrasTB_(['Indicador 1', 'Indicador 2', 'Indicador 3'], [86, 64, 43])],
+  'Acreditaciones que vienen': ['¿De qué programas, y con cuántos meses de aviso?', () => listaTB_([['Programa A', 'En 3 meses', 'rojo'], ['Programa B', 'En 8 meses', 'amarillo'], ['Programa C', 'En 2 años', 'verde']])],
+  'Presupuestos': ['¿Por programa, por rubro o por año?', () => barrasTB_(['Ejecutado', 'Comprometido', 'Disponible'], [55, 25, 20])],
+  'Convenios': ['¿Qué te preocupa más: vencimientos, cupos o costos?', () => listaTB_([['Centro A', 'Por vencer', 'rojo'], ['Centro B', 'En renovación', 'amarillo'], ['Centro C', 'Vigente', 'verde']])],
+  'Cómo va cada programa': ['¿Qué te diría que un programa va bien?', () => listaTB_([['Programa A', 'Al día', 'verde'], ['Programa B', 'Para revisar', 'amarillo'], ['Programa C', 'Necesita apoyo', 'rojo']])],
+  'Comparar un año con otro': ['¿Qué te gustaría comparar?', () => columnasTB_()],
+  'Lo que opinan los residentes': ['¿Hay alguna encuesta hoy, o habría que crearla?', () => lineaTB_()],
+  'Compromisos del Consejo': ['¿Los tuyos, o también los que quedaron a cargo del equipo?', () => listaTB_([['Compromiso 1', 'Cumplido', 'verde'], ['Compromiso 2', 'En curso', 'amarillo'], ['Compromiso 3', 'Sin empezar', 'gris']])],
+  'Mi agenda': ['¿Qué quieres ver: reuniones, visitas, entregas?', () => listaTB_([['Hoy', 'Comité', 'informar'], ['Mañana', 'Visita', 'informar'], ['Viernes', 'Entrega', 'informar']])],
+  'Clínicos y Salud Pública juntos': ['¿Qué te gustaría ver de los dos en una sola mirada?', () => '<div class="tb-dos"><div>Clínicos' + barrasTB_(['Avance'], [72]) + '</div><div>Salud Pública' + barrasTB_(['Avance'], [58]) + '</div></div>']
+};
+const barrasTB_ = (nombres, v) => nombres.map((n, i) => `<div class="tb-barra"><span>${n}</span><i><b style="width:${v[i]}%"></b></i></div>`).join('');
+const listaTB_ = filas => filas.map(f => `<div class="tb-fila"><span>${f[0]}</span><span class="chip ${f[2]}">${f[1]}</span></div>`).join('');
+const columnasTB_ = () => '<svg viewBox="0 0 240 84">' + [[40, 52], [46, 44], [34, 60], [52, 66]].map((p, i) => `<rect x="${14 + i * 58}" y="${76 - p[0]}" width="18" height="${p[0]}" rx="4" fill="#a9c6e3"/><rect x="${34 + i * 58}" y="${76 - p[1]}" width="18" height="${p[1]}" rx="4" fill="#004e8c"/>`).join('') + '<path d="M4 77h232" stroke="#c5d2e0"/></svg><div class="tb-leyenda"><span><i style="background:#a9c6e3"></i>Año anterior</span><span><i style="background:#004e8c"></i>Este año</span></div>';
+const lineaTB_ = () => '<svg viewBox="0 0 240 84"><path d="M4 77h232" stroke="#c5d2e0"/><path d="M10 60L64 52L118 56L172 36L226 22" fill="none" stroke="#004e8c" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="226" cy="22" r="5" fill="#004e8c"/></svg><div class="tb-leyenda"><span>Satisfacción por semestre</span></div>';
+
+// Las piezas se guardan como texto en la primera respuesta, una por renglón: «• Pieza: lo que quiere saber».
+function leerPiezas_(texto) {
+  return String(texto || '').split('\n').map(l => l.replace(/^•\s*/, '').trim()).filter(Boolean).map(l => {
+    const i = l.indexOf(': ');
+    return i > 0 ? { nombre: l.slice(0, i), nota: l.slice(i + 2) } : { nombre: l.replace(/:$/, ''), nota: '' };
+  });
+}
+const textoPiezas_ = () => TB.piezas.map(p => '• ' + p.nombre + (p.nota.trim() ? ': ' + p.nota.trim() : '')).join('\n');
 
 async function cargarTablero_() {
   const r = await llamarBackend('verTablero', {});
   if (!usuarioActual) return;
-  if (r.ok) { TB.datos = r; TB.textos = TB.textos || r.respuestas.slice(); TB.error = ''; } else TB.error = r.error;
+  if (r.ok) {
+    TB.datos = r; TB.error = '';
+    if (!TB.textos) { TB.textos = r.respuestas.slice(); TB.piezas = leerPiezas_(r.respuestas[0]); }
+  } else TB.error = r.error;
   pintarTablero_();
 }
 function pintarTablero_() {
   const v = $('vista-tablero');
   if (v.hidden) return;
-  const cabeza = `<div class="titulo"><div><h1>Mi tablero</h1><p>Todavía no existe: lo vamos a construir a tu medida.</p></div></div>
-    <section class="suena"><h2>¡Atrévete a soñar!</h2><p>Imagina que abres esta página y en un minuto sabes cómo va todo en Posgrados. ¿Qué estarías viendo? No pienses en si se puede o no: cuéntalo como lo quieres, y desde ahí lo armamos.</p></section>`;
+  const cabeza = `<div class="titulo"><div><h1>Mi tablero</h1><p>Todavía no existe: lo diseñamos contigo.</p></div></div>
+    <section class="suena"><h2>¡Atrévete a soñar!</h2><p>Imagina que abres esta página y en un minuto sabes cómo va todo en Posgrados. Elige las piezas que te gustaría ver y mira cómo se va armando. No pienses en si se puede o no: cuéntalo como lo quieres.</p></section>`;
   if (!TB.textos) { v.innerHTML = cabeza + (TB.error ? `<div class="tarjeta"><p class="error">${esc(TB.error)}</p><button type="button" class="boton" style="margin-top:12px;" onclick="TB.error=''; pintarTablero_(); cargarTablero_();">Volver a intentar</button></div>` : '<p class="vacio">Cargando…</p>'); return; }
-  v.innerHTML = cabeza + `<form class="tarjeta" id="form-tablero" novalidate>
-    <div><h2>Para inspirarte</h2><p class="nota">Toca lo que te interese y se agrega a la primera respuesta.</p>
-      <div class="pastillas" style="margin-top:10px;">${INSPIRACION_TB.map(x => `<button type="button" class="pastilla" data-idea="${x}">${x}</button>`).join('')}</div></div>
-    ${PREGUNTAS_TB.map((p, i) => `<label class="campo">${p[0]}<textarea rows="4" maxlength="4000" data-respuesta-tb="${i}" placeholder="${p[1]}">${esc(TB.textos[i])}</textarea></label>`).join('')}
-    <p class="error" id="error-tablero" role="alert"></p>
-    <div><button class="boton fuerte" ${TB.ocupado ? 'disabled' : ''}>${TB.ocupado ? 'Enviando…' : TB.datos.fecha ? 'Enviar cambios' : 'Enviar mis ideas'}</button>
-      <p class="nota">${TB.datos.fecha ? 'Último envío: ' + fechaLarga(TB.datos.fecha) + '. Puedes volver y agregar más cuando quieras.' : 'No tiene que quedar completo hoy: puedes volver y agregar más cuando quieras.'}</p></div></form>`;
+  const mover = (i, paso, texto, d, no) => `<button type="button" class="tb-mover" data-mover="${paso}" aria-label="${texto}" title="${texto}" ${no ? 'disabled' : ''}><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg></button>`;
+  v.innerHTML = cabeza + `<form id="form-tablero" novalidate>
+    <section class="tarjeta"><h2>1. Elige tus piezas</h2><p class="nota">Toca una para ponerla en tu tablero. Tócala otra vez para quitarla.</p>
+      <div class="pastillas" style="margin-top:12px;">${Object.keys(PIEZAS_TB).map(x => `<button type="button" class="pastilla" data-idea="${x}" aria-pressed="${TB.piezas.some(p => p.nombre === x)}">${x}</button>`).join('')}</div>
+      <div class="tb-otra"><label class="campo">¿Falta algo? Inventa tu pieza<input id="tb-otra" maxlength="80" placeholder="Ej.: Investigación y publicaciones" autocomplete="off"></label><button type="button" class="boton" id="tb-agregar">Agregar</button></div></section>
+    <section class="tarjeta"><h2>2. Así se va armando</h2><p class="nota">${TB.piezas.length ? 'Son dibujos de ejemplo, no datos reales. Pon primero lo más importante y responde la pregunta de cada pieza, si puedes.' : 'Aquí aparece tu tablero cuando elijas la primera pieza.'}</p>
+      ${TB.piezas.length ? `<div class="tb-boceto">${TB.piezas.map((p, i) => { const k = Object.prototype.hasOwnProperty.call(PIEZAS_TB, p.nombre) && PIEZAS_TB[p.nombre]; return `<article class="tb-pieza" data-pieza="${i}"><div class="tb-cab"><h3>${esc(p.nombre)}</h3>${mover(i, -1, 'Mover antes', 'M10 3l-5 5 5 5', i === 0)}${mover(i, 1, 'Mover después', 'M6 3l5 5-5 5', i === TB.piezas.length - 1)}${mover(i, 0, 'Quitar', 'M4 4l8 8M12 4l-8 8')}</div>
+        <div class="tb-dibujo" aria-hidden="true">${k ? k[1]() : '<p class="tb-idea">Tu idea.<br>La dibujamos contigo.</p>'}</div>
+        <label class="campo">${k ? k[0] : '¿Qué te gustaría ver aquí?'}<textarea rows="2" maxlength="400" data-nota="${i}">${esc(p.nota)}</textarea></label></article>`; }).join('')}</div>` : ''}</section>
+    <section class="tarjeta tb-preguntas"><h2>3. Cuéntanos un poco más</h2>
+      <label class="campo">¿De qué quieres enterarte a tiempo?<textarea rows="3" maxlength="4000" data-respuesta-tb="1" placeholder="Ej.: que faltan seis meses para una visita de acreditación">${esc(TB.textos[1])}</textarea></label>
+      <label class="campo">Si todo fuera posible, ¿qué tendría?<textarea rows="3" maxlength="4000" data-respuesta-tb="2" placeholder="Sin límites, tal como lo imaginas">${esc(TB.textos[2])}</textarea></label>
+      <p class="error" id="error-tablero" role="alert"></p>
+      <div><button class="boton fuerte" ${TB.ocupado ? 'disabled' : ''}>${TB.ocupado ? 'Enviando…' : TB.datos.fecha ? 'Enviar cambios' : 'Enviar mi tablero'}</button>
+        <p class="nota">${TB.datos.fecha ? 'Último envío: ' + fechaLarga(TB.datos.fecha) + '. ' : ''}No tiene que quedar completo hoy: puedes volver y cambiarlo cuando quieras.</p></div></section></form>`;
+}
+function agregarPieza_(nombre) {
+  const n = nombre.replace(/[\s:•]+/g, ' ').trim();
+  if (!n || TB.piezas.some(p => p.nombre.toLowerCase() === n.toLowerCase())) return false;
+  TB.piezas.push({ nombre: n, nota: '' });
+  return true;
+}
+function clicTablero_(ev) {
+  const idea = ev.target.closest('[data-idea]'), boton = ev.target.closest('[data-mover]');
+  if (idea) {
+    const i = TB.piezas.findIndex(p => p.nombre === idea.dataset.idea);
+    if (i === -1) agregarPieza_(idea.dataset.idea); else quitarPieza_(i);
+    pintarTablero_();
+    $('vista-tablero').querySelector(`[data-idea="${idea.dataset.idea}"]`).focus({ preventScroll: true });
+  } else if (boton) {
+    const i = Number(boton.closest('[data-pieza]').dataset.pieza), paso = Number(boton.dataset.mover);
+    if (paso) TB.piezas.splice(i + paso, 0, TB.piezas.splice(i, 1)[0]); else quitarPieza_(i);
+    pintarTablero_();
+    const queda = $('vista-tablero').querySelector(`[data-pieza="${paso ? i + paso : Math.min(i, TB.piezas.length - 1)}"] [data-mover]:not(:disabled)`);
+    if (queda) queda.focus({ preventScroll: true });
+  } else if (ev.target.id === 'tb-agregar') agregarOtra_();
+}
+function quitarPieza_(i) {
+  const [p] = TB.piezas.splice(i, 1);
+  if (p.nota.trim()) mostrarMensaje('Quitaste «' + p.nombre + '».', 'ok', () => { TB.piezas.splice(i, 0, p); pintarTablero_(); });
+}
+function agregarOtra_() {
+  if (agregarPieza_($('tb-otra').value)) pintarTablero_();
+  $('tb-otra').focus({ preventScroll: true });
 }
 async function enviarTablero_() {
   if (TB.ocupado) return;
-  if (!TB.textos.some(t => t.trim())) { $('error-tablero').textContent = 'Escribe al menos una idea.'; return; }
+  const enviados = [textoPiezas_(), TB.textos[1], TB.textos[2]];
+  if (!enviados.some(t => t.trim())) { $('error-tablero').textContent = 'Elige al menos una pieza o escribe una idea.'; return; }
+  if (enviados[0].length > 4000) { $('error-tablero').textContent = 'Las respuestas de las piezas quedaron muy largas. Acórtalas un poco para no perder nada.'; return; }
   TB.ocupado = true; pintarTablero_();
-  const enviados = TB.textos.slice(), r = await llamarBackend('guardarTablero', { respuestas: enviados });
+  const r = await llamarBackend('guardarTablero', { respuestas: enviados });
   TB.ocupado = false;
   if (!usuarioActual) return;
   if (r.ok) TB.datos = r;
   pintarTablero_();
-  mostrarMensaje(!r.ok ? r.error : r.correo === 'enviado' ? '¡Gracias! Tus ideas quedaron guardadas y ya le llegaron al equipo.' : r.correo === 'igual' ? 'Ya estaba guardado así.' : 'Tus ideas quedaron guardadas, pero el correo al equipo no salió. Cuéntales que ya las escribiste.', r.ok ? 'ok' : 'error');
+  mostrarMensaje(!r.ok ? r.error : r.correo === 'enviado' ? '¡Gracias! Tu tablero quedó guardado y ya le llegó al equipo.' : r.correo === 'igual' ? 'Ya estaba guardado así.' : 'Tu tablero quedó guardado, pero el correo al equipo no salió. Cuéntales que ya lo armaste.', r.ok ? 'ok' : 'error');
 }
 
 // ============================================================
@@ -929,7 +1003,7 @@ function pasosGuia_() {
     { tarjetas: true, titulo: 'Tarjetas de cumpleaños para los residentes', texto: 'Cada residente recibe en su correo la tarjeta del mes el día de su cumpleaños. Salen solas, a las 7 a. m. Toca una para verla completa.' },
     usuarioActual.administra && { ver: '#btn-personas', titulo: 'Personas y accesos', texto: 'Tú administras quién entra.', extra: lista('Agregas a quien llega y desactivas a quien se va.', 'Cambias correos y roles.', 'Generas claves nuevas.', 'Pasas las tareas de una persona a otra.') },
     { ver: '#btn-mi-clave', titulo: 'Tu clave es solo tuya', texto: 'Cámbiala aquí cuando quieras.' },
-    { ver: '#pestanas a[href="#tablero"]', titulo: 'Y ahora, ¡atrévete a soñar!', texto: 'Aquí va a estar tu tablero, y queremos hacerlo a tu medida. Cuéntanos qué quieres ver: calidad, acreditaciones, presupuestos o lo que imagines. Sin límites.', tablero: true }
+    { ver: '#pestanas a[href="#tablero"]', titulo: 'Y ahora, ¡atrévete a soñar!', texto: 'Aquí va a estar tu tablero, y lo diseñas tú. Elige piezas como calidad, acreditaciones o presupuestos, inventa las tuyas y mira cómo se va armando.', tablero: true }
   ].filter(Boolean);
   return [
     { ver: '#espacios', titulo: 'Todo empieza en Mi día', texto: 'Entras con una sola clave. Desde esta barra pasas a ' + (clinicos ? 'Posgrados Clínicos' : 'Salud Pública') + ', y vuelves aquí cuando quieras.' },
@@ -988,7 +1062,7 @@ function pasoGuia_(i) {
   g.querySelector('.guia-caja').innerHTML = `<div class="guia-arriba"><span>Paso ${i + 1} de ${GU.pasos.length}</span>${ultimo ? '' : '<button type="button" class="guia-saltar" data-guia="fin">Saltar la guía</button>'}</div>
     <div class="guia-avance" aria-hidden="true">${GU.pasos.map((_, n) => `<i class="${n <= i ? 'hecho' : ''}"></i>`).join('')}</div>
     <div><h2 id="guia-titulo">${p.titulo}</h2><p style="margin-top:6px;">${p.texto}</p></div>${p.extra || ''}${p.tarjetas ? `<div class="guia-tarjetas">${tarjetasGuia_()}</div>` : ''}
-    <div class="guia-abajo">${i ? '<button type="button" class="boton" data-guia="-1">Atrás</button>' : '<span></span>'}<button type="button" class="boton fuerte" data-guia="${p.tablero ? 'tablero' : ultimo ? 'fin' : 1}">${p.tablero ? 'Contar mis ideas' : ultimo ? 'Listo' : 'Siguiente'}</button>${p.tablero ? '<button type="button" class="guia-saltar" data-guia="fin">Más tarde</button>' : ''}</div>`;
+    <div class="guia-abajo">${i ? '<button type="button" class="boton" data-guia="-1">Atrás</button>' : '<span></span>'}<button type="button" class="boton fuerte" data-guia="${p.tablero ? 'tablero' : ultimo ? 'fin' : 1}">${p.tablero ? 'Armar mi tablero' : ultimo ? 'Listo' : 'Siguiente'}</button>${p.tablero ? '<button type="button" class="guia-saltar" data-guia="fin">Más tarde</button>' : ''}</div>`;
   const el = p.ver && document.querySelector(p.ver);
   if (el) window.scrollTo(0, Math.max(0, el.getBoundingClientRect().top + window.scrollY - (el.offsetHeight > innerHeight * .3 ? 24 : innerHeight * .25)));
   colocarGuia_();
@@ -1034,15 +1108,15 @@ window.addEventListener('DOMContentLoaded', () => {
     const b = ev.target.closest('[data-guia]');
     if (b) { if (b.dataset.guia === 'fin') terminarGuia_(); else if (b.dataset.guia === 'tablero') { terminarGuia_(); ir('tablero'); } else pasoGuia_(GU.i + Number(b.dataset.guia)); }
   });
-  $('vista-tablero').addEventListener('input', ev => { const i = ev.target.dataset.respuestaTb; if (i !== undefined) { TB.textos[i] = ev.target.value; $('error-tablero').textContent = ''; } });
-  $('vista-tablero').addEventListener('submit', ev => { ev.preventDefault(); enviarTablero_(); });
-  $('vista-tablero').addEventListener('click', ev => {
-    const idea = ev.target.closest('[data-idea]');
-    if (!idea) return;
-    const caja = $('vista-tablero').querySelector('textarea'), linea = '• ' + idea.dataset.idea;
-    if (!TB.textos[0].split('\n').includes(linea)) TB.textos[0] = (TB.textos[0].trimEnd() + '\n' + linea).trim();
-    caja.value = TB.textos[0]; $('error-tablero').textContent = '';
+  $('vista-tablero').addEventListener('input', ev => {
+    const { respuestaTb, nota } = ev.target.dataset;
+    if (respuestaTb !== undefined) TB.textos[respuestaTb] = ev.target.value;
+    if (nota !== undefined) TB.piezas[nota].nota = ev.target.value.replace(/\s*\n\s*/g, ' ');
+    $('error-tablero').textContent = '';
   });
+  $('vista-tablero').addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target.id === 'tb-otra') { ev.preventDefault(); agregarOtra_(); } });
+  $('vista-tablero').addEventListener('submit', ev => { ev.preventDefault(); enviarTablero_(); });
+  $('vista-tablero').addEventListener('click', clicTablero_);
   ['resize', 'scroll'].forEach(e => window.addEventListener(e, colocarGuia_, { passive: true }));
   // Con el botón Atrás el navegador puede mostrar una copia guardada: se vuelve a validar la sesión.
   window.addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
