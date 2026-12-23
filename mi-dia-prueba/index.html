@@ -105,17 +105,25 @@
   .semana .columna { min-height: 220px; }
   .semana h2 { font-size: 14px; }
   .urgente { background: #7a1230; color: white; } .vencida { background: #e4dcf5; color: #4b2e83; } .rojo { background: #ffc7ce; color: #9c0006; } .amarillo { background: #ffd580; color: #823c00; } .verde { background: #c6efce; color: #006100; } .gris { background: #d5dee9; color: #34445a; }
-  .tarea { background: white; border: 1px solid var(--linea); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 8px; overflow-wrap: anywhere; }
-  .tarea .arriba { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: #56657a; }
-  .tarea .arriba > span:first-child { display: flex; flex-wrap: wrap; gap: 4px; }
-  .tarea h3 { font-family: inherit; font-size: 15px; font-weight: 700; line-height: 1.35; }
-  .tarea p { margin: 0; font-size: 13px; line-height: 1.45; color: var(--suave); white-space: pre-line; }
-  .tarea p.larga { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
-  .tarea .abajo { display: flex; flex-wrap: wrap; gap: 8px; }
-  .tarea .boton { min-height: 40px; padding: 0 15px; font-size: 13px; }
   .chip { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; }
   .dia-tarea { border-radius: 10px; padding: 12px; font-size: 13px; font-weight: 700; line-height: 1.4; text-align: left; width: 100%; overflow-wrap: anywhere; }
   .dia-tarea small { display: block; font-size: 12px; font-weight: 600; }
+  .tarea { background: white; border: 1px solid var(--linea); border-radius: 12px; overflow-wrap: anywhere; min-width: 0; }
+  .tarea .renglon { display: flex; align-items: stretch; }
+  .abre { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; padding: 11px 12px; background: none; color: inherit; text-align: left; border-radius: 12px; }
+  .abre .texto { flex: 1; min-width: 0; } .abre .flecha { flex: none; color: #56657a; transition: transform .2s ease; } .abre[aria-expanded="true"] .flecha { transform: rotate(180deg); }
+  .tarea .abre:hover { background: #f4f7fb; }
+  .tarea strong { font-size: 14px; font-weight: 700; line-height: 1.35; color: var(--azul-ces); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; } .tarea.abierta strong { display: block; }
+  .tarea .datos { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 7px; margin-top: 5px; font-size: 12px; font-weight: 600; color: #56657a; }
+  .tarea .hecha { flex: none; width: 44px; margin-right: -10px; display: grid; place-items: center; background: none; color: transparent; }
+  .hecha svg { box-sizing: content-box; padding: 3px; border: 2px solid #8195ad; border-radius: 50%; } .hecha:hover svg, .hecha:focus-visible svg { color: #006100; border-color: #006100; background: #e6f6e8; }
+  .tarea .detalle { display: flex; flex-direction: column; gap: 9px; padding: 2px 14px 14px; }
+  .tarea p { margin: 0; font-size: 13px; line-height: 1.45; color: var(--suave); white-space: pre-line; }
+  .tarea .abajo { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tarea .boton { min-height: 40px; padding: 0 15px; font-size: 13px; }
+  .ver-mas { min-height: 40px; background: none; color: #004e8c; font-size: 13px; font-weight: 700; text-decoration: underline; }
+  #asignadas { padding: 6px; } #asignadas h2 .abre { width: 100%; padding: 14px; font-weight: inherit; } #asignadas h2 small { display: block; margin-top: 3px; font-size: 13px; font-weight: 600; font-family: -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; color: var(--suave); }
+  .asignadas { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(330px, 100%), 1fr)); align-items: start; gap: 10px; padding: 4px 14px 14px; } .asignadas .ver-mas { grid-column: 1 / -1; justify-self: start; }
   .vacio { margin: 0; padding: 12px; font-size: 13px; color: var(--suave); }
   .tabla-caja { overflow-x: auto; margin-top: 10px; }
   table { width: 100%; min-width: 640px; border-collapse: collapse; font-size: 14px; }
@@ -209,7 +217,6 @@
   .tb-leyenda { display: flex; gap: 14px; } .tb-leyenda i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; }
   .tb-idea { margin: 0; text-align: center; font-size: 14px; line-height: 1.5; }
   .quienes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; } .quienes li { display: flex; justify-content: space-between; gap: 14px; max-width: 260px; } .quienes span { font-size: 12px; font-weight: 700; color: #823c00; } .quienes .lista span { color: #006100; }
-  .van { margin-top: 5px; font-size: 13px; color: var(--suave); }
   .guia-colores { display: flex; flex-wrap: wrap; gap: 6px; }
   @media (prefers-reduced-motion: reduce) { .guia-foco, #guia .guia-caja { transition: none !important; } }
 
@@ -217,9 +224,7 @@
   #mensaje.error { background: #9C0006; }
   #mensaje button { background: white; color: #15284b; border-radius: 999px; padding: 8px 14px; font-size: 13px; font-weight: 700; }
   @media (max-width: 640px) { #pestanas { padding: 0 14px; } .tema { padding: 14px; gap: 12px; } main { padding: 18px 14px 30px; } .barra { padding: 12px 14px; } .quien-soy { margin-left: 0; }
-    .asignadas { min-width: 0; } .asignadas, .asignadas tbody { display: block; } .asignadas thead { display: none; }
-    .asignadas tr { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 14px 0; border-bottom: 1px solid #e6ebf1; } .asignadas tr:last-child { border-bottom: 0; }
-    .asignadas th, .asignadas td { padding: 0; border: 0; } .asignadas tbody th, .asignadas td:last-child { flex-basis: 100%; } .asignadas td:nth-child(3) { display: none; } }
+  }
 
   /* Personas y accesos · Mi clave */
   .pa-cab { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; margin-bottom: 16px; }
@@ -525,7 +530,8 @@ function cerrarSesion(mensaje) {
   quitarGuia_(); GU.vista = '';
   usuarioActual = null;
   sessionStorage.removeItem(CLAVE_SESION);
-  Object.assign(MD, { datos: null, error: '', resumen: null, form: null, ocupada: '' });
+  Object.assign(MD, { datos: null, error: '', resumen: null, form: null, ocupada: '', verAsignadas: false });
+  MD.abiertas.clear(); MD.verTodas.clear();
   limpiarConsejo_();
   Object.assign(TB, { datos: null, textos: null, piezas: [], error: '', ocupado: false });
   $('vista-tablero').innerHTML = '';
@@ -589,7 +595,7 @@ function mostrarVista() {
 // ============================================================
 // MI DÍA
 // ============================================================
-const MD = { datos: null, error: '', resumen: null, filtro: 'todas', modo: 'tablero', form: null, ocupada: '', pedido: 0 };
+const MD = { datos: null, error: '', resumen: null, filtro: 'todas', modo: 'tablero', form: null, ocupada: '', pedido: 0, abiertas: new Set(), verTodas: new Set(), verAsignadas: false };
 const MESES_MD = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 const DIAS_MD = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
 const REPITE_MD = { no: 'No se repite', semana: 'Cada semana', mes: 'Cada mes', semestre: 'Cada semestre' };
@@ -699,18 +705,31 @@ function tablero_(mias) {
     `<button type="button" class="pastilla" data-extra="${clase}" aria-pressed="${extras.includes(clase)}">${nombre} · ${lista.length}</button>`).join('')}</div><div class="tablero">` +
   // Vencidas solo aparece cuando hay alguna: así no ocupa espacio y nunca se esconde una tarea atrasada.
   columnas.filter(c => (c[0] === 'vencida' ? c[3].length : !EXTRAS_MD.includes(c[0]) || extras.includes(c[0]))).map(([clase, nombre, regla, lista]) => `<section class="columna" data-columna="${clase}"><header class="${clase}"><h2>${nombre}<small>${regla}</small></h2><strong>${lista.length}</strong></header>
-    ${lista.map(tarjetaTarea_).join('') || '<p class="vacio">Nada por aquí.</p>'}</section>`).join('') + '</div>';
+    ${listaTareas_(lista, clase) || '<p class="vacio">Nada por aquí.</p>'}</section>`).join('') + '</div>';
 }
 
-function tarjetaTarea_(t) {
-  const ocupada = MD.ocupada === t.id;
+// Cada tarea ocupa un renglón y se despliega al tocarla. «asignada»: va en la lista de lo que asigné.
+const TOPE_COLUMNA = 5;
+const claveTarea_ = (t, asignada) => (asignada ? 'a ' : '') + t.id;
+function tarjetaTarea_(t, asignada) {
+  const abierta = MD.abiertas.has(claveTarea_(t, asignada)), ocupada = MD.ocupada === t.id, mia = t.asignadaPor === usuarioActual.usuarioCorto;
+  const quien = asignada ? (t.copias ? t.copias.length + ' personas · ' + (t.copias.length - t.faltan.length) + ' de ' + t.copias.length + ' listas' : t.nombreResponsable) : mia ? '' : 'De ' + primerNombre(t.nombreAsignadaPor);
   const extra = [t.relacionada ? 'Relacionada con: ' + t.relacionada : '', t.repite !== 'no' ? REPITE_MD[t.repite] : ''].filter(Boolean).join(' · ');
-  return `<article class="tarea" data-tarea="${esc(t.id)}">
-    <div class="arriba"><span>${chipsTarea_(t)}</span><span>${t.asignadaPor === usuarioActual.usuarioCorto ? 'La agendé yo' : esc(primerNombre(t.nombreAsignadaPor))}</span></div>
-    <h3>${esc(t.titulo)}</h3>
-    ${t.descripcion ? `<p class="${t.descripcion.length > 170 ? 'larga' : ''}">${esc(t.descripcion)}</p>${t.descripcion.length > 170 ? '<button type="button" class="ver-mas" data-accion="mas" style="align-self:flex-start; background:none; padding:6px 0; color:#004e8c; font-size:13px; font-weight:700;">Ver todo</button>' : ''}` : ''}
-    ${extra ? `<p>${esc(extra)}</p>` : ''}${(t.conQuienes || []).length ? `<p>También para ${esc(listaNombres_(t.conQuienes.map(primerNombre)))}. Tú completas la tuya.</p>` : ''}
-    <div class="abajo">${botonesTarea_(t, ocupada)}</div></article>`;
+  const detalle = !abierta ? '' : `<div class="detalle">
+    ${t.descripcion ? `<p>${esc(t.descripcion)}</p>` : ''}${extra ? `<p>${esc(extra)}</p>` : ''}
+    ${asignada && t.copias ? `<ul class="quienes">${t.copias.map(x => `<li class="${x.completada ? 'lista' : ''}">${x.responsable === usuarioActual.usuarioCorto ? 'Yo' : esc(x.nombreResponsable)}<span>${x.completada ? 'Lista' : 'Falta'}</span></li>`).join('')}</ul>` : ''}
+    ${!asignada && (t.conQuienes || []).length ? `<p>También para ${esc(listaNombres_(t.conQuienes.map(primerNombre)))}. Tú completas la tuya.</p>` : ''}
+    ${!asignada ? `<p>${mia ? 'La agendé yo.' : 'La asignó ' + esc(t.nombreAsignadaPor) + '.'}</p>` : ''}
+    <div class="abajo">${botonesTarea_(t, ocupada, asignada && t.copias)}</div></div>`;
+  return `<article class="tarea ${abierta ? 'abierta' : ''}" data-tarea="${esc(t.id)}" ${asignada ? 'data-asignada' : ''}><div class="renglon">
+    ${asignada || t.completada ? '' : `<button type="button" class="hecha" data-accion="completar" aria-label="Completar: ${esc(t.titulo)}" title="Completar" ${MD.ocupada ? 'disabled' : ''}><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 5"/></svg></button>`}
+    <button type="button" class="abre" data-accion="abrir" aria-expanded="${abierta}"><span class="texto"><strong>${esc(t.titulo)}</strong><span class="datos">${chipsTarea_(t)}${quien ? `<span>${esc(quien)}</span>` : ''}</span></span><svg class="flecha" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></button></div>${detalle}</article>`;
+}
+// Las primeras de la lista y un botón para ver el resto.
+function listaTareas_(lista, clave, asignada) {
+  const todas = MD.verTodas.has(clave) || lista.length <= TOPE_COLUMNA + 1;
+  return (todas ? lista : lista.slice(0, TOPE_COLUMNA)).map(t => tarjetaTarea_(t, asignada)).join('') +
+    (lista.length <= TOPE_COLUMNA + 1 ? '' : `<button type="button" class="ver-mas" data-vertodas="${clave}" aria-expanded="${todas}">${todas ? 'Ver menos' : 'Ver ' + (lista.length - TOPE_COLUMNA) + ' más'}</button>`);
 }
 
 function botonesTarea_(t, ocupada, varias) {
@@ -745,11 +764,8 @@ function pintarAsignadas_(lista) {
     return copias.length < 2 ? t : Object.assign({}, faltan[0] || t, { copias, faltan });
   });
   lista.sort((a, b) => (a.completada - b.completada) || (b.urgente - a.urgente) || porVence(a, b));
-  $('asignadas').innerHTML = `<h2>Lo que asigné al equipo</h2><div class="tabla-caja"><table class="asignadas"><thead><tr><th>Tarea</th><th>Responsable</th><th>Vence</th><th>Estado</th><th></th></tr></thead><tbody>${lista.map(t => {
-    return `<tr data-tarea="${esc(t.id)}"><th scope="row">${esc(t.titulo)}</th><td>${t.copias ? `<ul class="quienes">${t.copias.map(x => `<li class="${x.completada ? 'lista' : ''}">${x.responsable === usuarioActual.usuarioCorto ? 'Yo' : esc(x.nombreResponsable)}<span>${x.completada ? 'Lista' : 'Falta'}</span></li>`).join('')}</ul>` : esc(t.nombreResponsable)}</td><td style="white-space:nowrap;">${fechaCorta(t.vence)}</td>
-      <td>${chipsTarea_(t)}${t.copias && t.faltan.length ? `<div class="van">${t.copias.length - t.faltan.length} de ${t.copias.length} listas</div>` : ''}</td>
-      <td><div class="pastillas" style="flex-wrap:nowrap;">${botonesTarea_(t, MD.ocupada === t.id, t.copias)}</div></td></tr>`;
-  }).join('')}</tbody></table></div>`;
+  const pendientes = lista.filter(t => !t.completada).length;
+  $('asignadas').innerHTML = `<h2><button type="button" class="abre" data-asignadas aria-expanded="${MD.verAsignadas}"><span class="texto">Lo que asigné al equipo<small>${pendientes ? pendientes + (pendientes === 1 ? ' pendiente' : ' pendientes') : 'Todo completado'}</small></span><svg class="flecha" width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></button></h2>${MD.verAsignadas ? `<div class="asignadas">${listaTareas_(lista, 'asignadas', true)}</div>` : ''}`;
 }
 
 async function accionTarea_(accion, id, ids) {
@@ -770,19 +786,35 @@ async function completar_(id, ids) {
 async function reabrir_(id, ids) { if (await accionTarea_('reabrirTarea', id, ids)) mostrarMensaje('La tarea volvió a pendientes.', 'ok'); }
 
 document.addEventListener('click', ev => {
-  const b = ev.target.closest('#vista-tareas [data-accion], [data-ver], [data-extra], #filtros [data-v], #modos [data-v]');
+  const b = ev.target.closest('#vista-tareas [data-accion], [data-asignadas], [data-vertodas], [data-ver], [data-extra], #filtros [data-v], #modos [data-v]');
   if (!b || !usuarioActual) return;
   if (b.dataset.v) { MD[b.parentElement.id === 'filtros' ? 'filtro' : 'modo'] = b.dataset.v; pintarMiDia_(); return; }
   if (b.dataset.extra) { alternarExtra_(b.dataset.extra); return; }
+  if (b.dataset.asignadas !== undefined) { MD.verAsignadas = !MD.verAsignadas; pintarMiDia_(); document.querySelector('[data-asignadas]').focus({ preventScroll: true }); return; }
+  if (b.dataset.vertodas) {
+    const c = b.dataset.vertodas;
+    if (!MD.verTodas.delete(c)) MD.verTodas.add(c);
+    pintarMiDia_(); document.querySelector(`[data-vertodas="${c}"]`).focus({ preventScroll: true });
+    return;
+  }
   if (b.dataset.ver) {   // de la semana a la tarjeta del tablero
-    MD.modo = 'tablero'; pintarMiDia_();
+    const color = colorTarea_(MD.datos.tareas.find(x => x.id === b.dataset.ver));
+    MD.modo = 'tablero'; MD.abiertas.add(b.dataset.ver); MD.verTodas.add(color); pintarMiDia_();
+    if (EXTRAS_MD.includes(color) && !columnasExtra_().includes(color)) alternarExtra_(color);
     const t = Array.from(document.querySelectorAll('article[data-tarea]')).find(x => x.dataset.tarea === b.dataset.ver);
-    if (t) { t.scrollIntoView({ block: 'center' }); t.querySelector('button').focus(); }
+    if (t) { t.scrollIntoView({ block: 'center' }); t.querySelector('.abre').focus({ preventScroll: true }); }
     return;
   }
   const caja = b.closest('[data-tarea]'), id = caja.dataset.tarea;
-  if (b.dataset.accion === 'mas') { caja.querySelector('p.larga').classList.remove('larga'); b.remove(); }
-  const copias = caja.tagName === 'TR' ? copiasTarea_(MD.datos.tareas.find(x => x.id === id)) : [];   // en «Lo que asigné» el renglón es de todas
+  if (b.dataset.accion === 'abrir') {
+    const asignada = caja.dataset.asignada !== undefined, clave = claveTarea_({ id }, asignada);
+    if (!MD.abiertas.delete(clave)) MD.abiertas.add(clave);
+    pintarMiDia_();
+    const otra = Array.from(document.querySelectorAll('article[data-tarea]')).find(x => x.dataset.tarea === id && (x.dataset.asignada !== undefined) === asignada);
+    if (otra) otra.querySelector('.abre').focus({ preventScroll: true });
+    return;
+  }
+  const copias = caja.dataset.asignada !== undefined ? copiasTarea_(MD.datos.tareas.find(x => x.id === id)) : [];   // en «Lo que asigné» el renglón es de todas
   const ids = completada => (copias.length > 1 ? copias.filter(x => x.completada === completada).map(x => x.id) : undefined);
   if (b.dataset.accion === 'completar') completar_(id, ids(false));
   if (b.dataset.accion === 'reabrir') reabrir_(id, ids(true));
@@ -1025,8 +1057,8 @@ function pasosGuia_() {
     { ver: '#espacios', titulo: 'Todo empieza en Mi día', texto: 'Entras con una sola clave. Desde esta barra pasas a Posgrados Clínicos y a Salud Pública, y vuelves aquí cuando quieras.' },
     { ver: '#areas .area:first-child', titulo: 'Posgrados Clínicos', texto: 'Ves de una vez los campos pendientes y negados. El botón te lleva a Gestión Operativa.' },
     { ver: '#areas .area:last-child', titulo: 'Salud Pública está en construcción', texto: 'Lo armaremos con sus coordinadoras, que nos dirán cómo lo necesitan. Tú verás los dos espacios.' },
-    { ver: '#btn-nueva-tarea', titulo: 'Crea y asigna tareas', texto: 'Para ti, para otra persona o para varias.', extra: lista('Si es para varias, cada una completa la suya y tú ves <strong>quién va y quién falta</strong>.', 'Márcala como <strong>urgente</strong> si va primero.', 'Puede repetirse cada semana, mes o semestre.', 'A la persona le llega un correo, y a ti te avisa cuando la complete.', 'Lo que asignaste queda al final de esta página, para hacerle seguimiento.') },
-    { ver: '#tareas', titulo: 'Los colores te dicen qué va primero', texto: 'Cambian solos cada día. A las 7 a. m. te llega un correo con lo urgente, lo vencido, lo rojo y lo amarillo. Verde y Completadas las muestras solo si quieres.', extra: '<div class="guia-colores">' + chip('urgente', 'Urgente') + chip('vencida', 'Vencida') + chip('rojo', 'Hoy o en 1 a 3 días') + chip('amarillo', '4 a 7 días') + chip('verde', 'Más de 7 días') + chip('gris', 'Completada') + '</div>' },
+    { ver: '#btn-nueva-tarea', titulo: 'Crea y asigna tareas', texto: 'Para ti, para otra persona o para varias.', extra: lista('Si es para varias, cada una completa la suya y tú ves <strong>quién va y quién falta</strong>.', 'Márcala como <strong>urgente</strong> si va primero.', 'Puede repetirse cada semana, mes o semestre.', 'A la persona le llega un correo, y a ti te avisa cuando la complete.', 'Al final de esta página está <strong>Lo que asigné al equipo</strong>. Ábrelo cuando quieras hacer seguimiento.') },
+    { ver: '#tareas', titulo: 'Los colores te dicen qué va primero', texto: 'Cambian solos cada día. Toca una tarea para ver el detalle, o el círculo para completarla. A las 7 a. m. te llega un correo con lo urgente, lo vencido, lo rojo y lo amarillo. Verde y Completadas las muestras solo si quieres.', extra: '<div class="guia-colores">' + chip('urgente', 'Urgente') + chip('vencida', 'Vencida') + chip('rojo', 'Hoy o en 1 a 3 días') + chip('amarillo', '4 a 7 días') + chip('verde', 'Más de 7 días') + chip('gris', 'Completada') + '</div>' },
     { ver: '#modos', titulo: 'Tablero o semana', texto: 'Mira tus tareas por color o día por día, como prefieras.' },
     { ver: '#pestanas a[href="#consejo"]', titulo: 'Consejo de Facultad: antes de la reunión', texto: 'Este espacio lo manejas tú.', extra: lista('Pones las <strong>fechas</strong>, y a las coordinadoras les llega un correo.', 'Ellas proponen <strong>temas</strong> con sus evidencias. Tú agregas los tuyos, que solo ves tú.', 'Los <strong>ordenas</strong> o los pasas a otro Consejo.', 'Dos días antes te llega el <strong>orden del día</strong> al correo.') },
     { ver: '#pestanas a[href="#consejo"]', titulo: 'Consejo de Facultad: respuestas y acta', texto: 'Desde el día de la reunión:', extra: lista('Marcas <strong>en qué quedó</strong> cada tema: avalado, avalado con ajustes, negado, informado o en estudio.', 'Escribes la respuesta, y le llega a quien lo propuso.', 'Creas una <strong>tarea de seguimiento</strong> si hace falta.', 'Anotas asistentes y otros temas, y descargas el <strong>acta en Word</strong>, en la hoja membrete de la CES.') },
@@ -1041,7 +1073,7 @@ function pasosGuia_() {
     salud && { ver: '#areas .area:last-child', titulo: 'Salud Pública está en construcción', texto: TEXTO_SALUD_EN_CONSTRUCCION },
     tieneConsejo_() && { ver: '#pestanas a[href="#consejo"]', titulo: 'Consejo de Facultad', texto: 'Propón aquí los temas que necesitas llevar al Consejo, con sus evidencias. La jefe de posgrados los presenta, y la respuesta te llega aquí y al correo.' },
     { ver: '#btn-nueva-tarea', titulo: 'Crea tareas para ti o para otras', texto: 'Cualquiera puede asignarle una tarea a una o a varias personas del equipo. Les llega un correo, cada una completa la suya, y a ti te avisa.' },
-    { ver: '#tareas', titulo: 'Los colores te dicen qué va primero', texto: 'Cambian solos cada día. A las 7 a. m. te llega un correo con lo urgente, lo vencido, lo rojo y lo amarillo. Verde y Completadas las muestras solo si quieres.', extra: '<div class="guia-colores">' + chip('urgente', 'Urgente') + chip('vencida', 'Vencida') + chip('rojo', 'Hoy o en 1 a 3 días') + chip('amarillo', '4 a 7 días') + chip('verde', 'Más de 7 días') + chip('gris', 'Completada') + '</div>' },
+    { ver: '#tareas', titulo: 'Los colores te dicen qué va primero', texto: 'Cambian solos cada día. Toca una tarea para ver el detalle, o el círculo para completarla. A las 7 a. m. te llega un correo con lo urgente, lo vencido, lo rojo y lo amarillo. Verde y Completadas las muestras solo si quieres.', extra: '<div class="guia-colores">' + chip('urgente', 'Urgente') + chip('vencida', 'Vencida') + chip('rojo', 'Hoy o en 1 a 3 días') + chip('amarillo', '4 a 7 días') + chip('verde', 'Más de 7 días') + chip('gris', 'Completada') + '</div>' },
     { ver: '#modos', titulo: 'Tablero o semana', texto: 'Mira tus tareas por color o día por día, como prefieras.' },
     tieneConsejo_() && (clinicos
       ? { tarjetas: true, titulo: 'Tarjetas de cumpleaños para los residentes', texto: 'Cada residente recibe en su correo la tarjeta del mes el día de su cumpleaños. Salen solas, a las 7 a. m. Toca una para verla completa.' }
