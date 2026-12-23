@@ -160,12 +160,17 @@
 
   /* Guía de bienvenida */
   #guia { position: fixed; inset: 0; z-index: 150; }
-  #guia.bienvenida { background: rgba(15,29,56,.8); display: flex; align-items: center; justify-content: center; padding: 16px; }
+  #guia.bienvenida, #guia.amplia { background: rgba(15,29,56,.8); display: flex; align-items: center; justify-content: center; padding: 16px; }
   .guia-foco { position: absolute; border-radius: 16px; outline: 3px solid var(--lima); box-shadow: 0 0 0 9999px rgba(15,29,56,.72); transition: all .3s ease; pointer-events: none; }
   .guia-caja { background: white; border-radius: 16px; padding: 20px; width: min(400px, calc(100vw - 28px)); max-height: calc(100vh - 28px); overflow-y: auto; box-shadow: 0 14px 40px rgba(0,0,0,.35); display: flex; flex-direction: column; gap: 14px; }
   .guia-caja:focus { outline: none; }
-  #guia:not(.bienvenida) .guia-caja { position: absolute; transition: top .3s ease, left .3s ease; }
+  #guia:not(.bienvenida):not(.amplia) .guia-caja { position: absolute; transition: top .3s ease, left .3s ease; }
   .bienvenida .guia-caja { width: min(480px, 100%); padding: 30px; }
+  .amplia .guia-caja { width: min(720px, 100%); }
+  .guia-doce { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
+  .guia-doce button { border-radius: 12px; padding: 12px 6px; color: white; font-size: 13px; font-weight: 700; } .guia-doce button:hover { filter: brightness(1.15); }
+  .guia-doce span { display: block; font-size: 28px; line-height: 38px; }
+  .guia-tarjetas iframe { width: 100%; height: min(430px, 48vh); margin-top: 10px; border: 1px solid var(--linea); border-radius: 12px; }
   .guia-caja h2 { font-size: 19px; line-height: 1.3; }
   .bienvenida .guia-caja h2 { font-size: 24px; }
   .guia-caja p { margin: 0; font-size: 15px; line-height: 1.55; color: var(--suave); }
@@ -835,7 +840,7 @@ async function eliminarTarea_() {
 // ============================================================
 // GUÍA DE BIENVENIDA — sale una sola vez por persona, según sus áreas. El servidor recuerda quién la vio.
 // ============================================================
-const GU = { pasos: null, i: -1, vista: '' };
+const GU = { pasos: null, i: -1, vista: '', tarjetas: null };
 const TEXTO_SALUD_EN_CONSTRUCCION = 'Dependemos de ustedes, como coordinadoras, para armarlo: qué programas manejan, a qué le hacen seguimiento y cómo quieren verlo. ¡Esperamos contar con su apoyo para crear este espacio!';
 
 function pasosGuia_() {
@@ -849,6 +854,9 @@ function pasosGuia_() {
     { ver: '#btn-nueva-tarea', titulo: 'Crea tareas para ti o para otra', texto: 'Cualquiera puede asignarle una tarea a otra persona del equipo. A ella le llega un correo, y a ti te avisa cuando la complete.' },
     { ver: '#tareas', titulo: 'Los colores te dicen qué va primero', texto: 'Cambian solos cada día. A las 7 a. m. te llega un correo con lo urgente, lo vencido, lo rojo y lo amarillo. Verde y Completadas las muestras solo si quieres.', extra: '<div class="guia-colores">' + chip('urgente', 'Urgente') + chip('vencida', 'Vencida') + chip('rojo', 'Hoy o en 1 a 3 días') + chip('amarillo', '4 a 7 días') + chip('verde', 'Más de 7 días') + chip('gris', 'Completada') + '</div>' },
     { ver: '#modos', titulo: 'Tablero o semana', texto: 'Mira tus tareas por color o día por día, como prefieras.' },
+    tieneConsejo_() && (clinicos
+      ? { tarjetas: true, titulo: 'Tarjetas de cumpleaños para los residentes', texto: 'Cada residente recibe en su correo la tarjeta del mes el día de su cumpleaños. Salen solas, a las 7 a. m. Toca una para verla completa.' }
+      : { tarjetas: true, titulo: 'Una idea para Salud Pública', texto: 'Así saludamos a los residentes en su cumpleaños: una tarjeta distinta cada mes, que sale sola al correo. ¿Les gustaría algo así para sus estudiantes? Cuéntennos y lo armamos juntas, con sus propios mensajes.' }),
     usuarioActual.administra && { ver: '#btn-personas', titulo: 'Personas y accesos', texto: 'Aquí agregas a quien llega, cambias correos y roles, y generas claves nuevas.' },
     { ver: '#btn-mi-clave', titulo: 'Tu clave es solo tuya', texto: 'Cámbiala aquí cuando quieras. ¡Eso es todo! Empieza creando tu primera tarea.' }
   ].filter(Boolean);
@@ -856,7 +864,16 @@ function pasosGuia_() {
 
 function abrirGuia_() {
   if (!usuarioActual || GU.pasos || GU.vista === usuarioActual.usuarioCorto || $('vista-tareas').hidden) return;
-  GU.pasos = pasosGuia_(); GU.i = -1;
+  GU.pasos = pasosGuia_(); GU.i = -1; GU.tarjetas = null;
+  if (GU.pasos.some(p => p.tarjetas)) {   // se piden desde el inicio, para que estén listas al llegar a ese paso
+    llamarBackend('tarjetasCumpleanos', {}).then(r => {
+      if (!GU.pasos) return;
+      if (r.ok) { GU.tarjetas = r.tarjetas; const c = $('guia').querySelector('.guia-tarjetas'); if (c) c.innerHTML = tarjetasGuia_(); return; }
+      const actual = GU.pasos[GU.i];   // sin tarjetas, ese paso no se muestra
+      GU.pasos = GU.pasos.filter(p => !p.tarjetas);
+      if (GU.i >= 0) pasoGuia_(actual.tarjetas ? Math.min(GU.i, GU.pasos.length - 1) : GU.pasos.indexOf(actual));
+    });
+  }
   const g = $('guia');
   g.className = 'bienvenida';
   g.innerHTML = `<div class="guia-caja" role="dialog" aria-modal="true" aria-labelledby="guia-titulo" tabindex="-1">
@@ -868,22 +885,33 @@ function abrirGuia_() {
   g.hidden = false;
   g.querySelector('.guia-caja').focus();
 }
+function tarjetasGuia_() {
+  if (!GU.tarjetas) return '<p>Cargando las tarjetas…</p>';
+  return `<div class="guia-doce">${GU.tarjetas.map((t, i) => `<button type="button" data-tarjeta="${i}" style="background:${esc(t.fondo)};" aria-label="Ver la tarjeta de ${esc(t.mes)}"><span aria-hidden="true">${esc(t.icono)}</span>${esc(t.mes)}</button>`).join('')}</div>`;
+}
+// La tarjeta se muestra en un marco aislado, tal como llega al correo.
+function verTarjetaGuia_(i) {
+  const c = $('guia').querySelector('.guia-tarjetas'), t = GU.tarjetas[i];
+  c.innerHTML = t ? `<div class="guia-abajo" style="align-items:center;"><strong>${esc(t.mes)}</strong><button type="button" class="boton" data-tarjeta="todas">Ver las doce</button></div><iframe title="Tarjeta de ${esc(t.mes)}" sandbox srcdoc="${esc('<style>body{margin:0}</style>' + t.html)}"></iframe>` : tarjetasGuia_();
+  c.querySelector('button').focus({ preventScroll: true });
+}
 function pasoGuia_(i) {
   GU.i = i;
   const p = GU.pasos[i], ultimo = i === GU.pasos.length - 1, g = $('guia');
-  if (g.className) { g.className = ''; g.innerHTML = '<div class="guia-foco"></div><div class="guia-caja" role="dialog" aria-modal="true" aria-labelledby="guia-titulo" tabindex="-1"></div>'; }
+  const clase = p.tarjetas ? 'amplia' : '';
+  if (g.className !== clase) { g.className = clase; g.innerHTML = (p.tarjetas ? '' : '<div class="guia-foco"></div>') + '<div class="guia-caja" role="dialog" aria-modal="true" aria-labelledby="guia-titulo" tabindex="-1"></div>'; }
   g.querySelector('.guia-caja').innerHTML = `<div class="guia-arriba"><span>Paso ${i + 1} de ${GU.pasos.length}</span>${ultimo ? '' : '<button type="button" class="guia-saltar" data-guia="fin">Saltar la guía</button>'}</div>
     <div class="guia-avance" aria-hidden="true">${GU.pasos.map((_, n) => `<i class="${n <= i ? 'hecho' : ''}"></i>`).join('')}</div>
-    <div><h2 id="guia-titulo">${p.titulo}</h2><p style="margin-top:6px;">${p.texto}</p></div>${p.extra || ''}
+    <div><h2 id="guia-titulo">${p.titulo}</h2><p style="margin-top:6px;">${p.texto}</p></div>${p.extra || ''}${p.tarjetas ? `<div class="guia-tarjetas">${tarjetasGuia_()}</div>` : ''}
     <div class="guia-abajo">${i ? '<button type="button" class="boton" data-guia="-1">Atrás</button>' : '<span></span>'}<button type="button" class="boton fuerte" data-guia="${ultimo ? 'fin' : 1}">${ultimo ? 'Listo' : 'Siguiente'}</button></div>`;
-  const el = document.querySelector(p.ver);
+  const el = p.ver && document.querySelector(p.ver);
   if (el) window.scrollTo(0, Math.max(0, el.getBoundingClientRect().top + window.scrollY - (el.offsetHeight > innerHeight * .3 ? 24 : innerHeight * .25)));
   colocarGuia_();
   g.querySelector('.guia-caja').focus({ preventScroll: true });
 }
 // Resalta la zona del paso y pone el cuadro debajo; si no cabe, arriba.
 function colocarGuia_() {
-  if (!GU.pasos || GU.i < 0) return;
+  if (!GU.pasos || GU.i < 0 || !GU.pasos[GU.i].ver) return;
   const el = document.querySelector(GU.pasos[GU.i].ver), foco = $('guia').querySelector('.guia-foco'), caja = $('guia').querySelector('.guia-caja');
   if (!el) return;
   const r = el.getBoundingClientRect(), borde = 6, aire = 14;
@@ -916,6 +944,8 @@ window.addEventListener('DOMContentLoaded', () => {
   $('form-ingreso').addEventListener('submit', intentarIngreso_);
   window.addEventListener('popstate', () => { if (GU.pasos) quitarGuia_(); mostrarVista(); });
   $('guia').addEventListener('click', ev => {
+    const tarjeta = ev.target.closest('[data-tarjeta]');
+    if (tarjeta) { verTarjetaGuia_(tarjeta.dataset.tarjeta); return; }
     const b = ev.target.closest('[data-guia]');
     if (b) { if (b.dataset.guia === 'fin') terminarGuia_(); else pasoGuia_(GU.i + Number(b.dataset.guia)); }
   });
@@ -939,8 +969,10 @@ window.addEventListener('DOMContentLoaded', () => {
 // CONSEJO DE FACULTAD (Consejo.gs) — la jefe pone fechas, ordena y responde; las coordinadoras proponen temas.
 // Lo que cada una puede ver y hacer lo decide el servidor.
 // ============================================================
-const CF = { datos: null, error: '', sel: null, form: null, respuestas: {}, fecha: '', editaFecha: '', ocupado: '', pedido: 0, todo: false, relojOrden: null };
+const CF = { datos: null, error: '', sel: null, form: null, respuestas: {}, resultados: {}, actas: {}, fecha: '', editaFecha: '', ocupado: '', pedido: 0, todo: false, relojOrden: null };
 const AREAS_CF = { clinicos: 'Clínicos', salud: 'Salud Pública' };
+// Los mismos resultados de Consejo.gs, con el color de su etiqueta.
+const RESULTADOS_CF = { 'Avalado': 'verde', 'Avalado con ajustes': 'verde', 'Negado': 'rojo', 'Informado': 'informar', 'Queda en estudio': 'amarillo' };
 const FILAS_HISTORIAL_CF = 10;
 const tieneConsejo_ = () => usuarioActual.areas.length > 0 && usuarioActual.rol !== 'auxiliar';
 const temaVacio_ = () => ({ id: '', titulo: '', detalle: '', pide: 'Informar', evidencia: '' });
@@ -948,7 +980,7 @@ const cuantosTemas_ = n => n + (n === 1 ? ' tema' : ' temas');
 
 function limpiarConsejo_() {
   clearTimeout(CF.relojOrden);
-  Object.assign(CF, { datos: null, error: '', sel: null, form: null, respuestas: {}, fecha: '', editaFecha: '', ocupado: '', todo: false, relojOrden: null });
+  Object.assign(CF, { datos: null, error: '', sel: null, form: null, respuestas: {}, resultados: {}, actas: {}, fecha: '', editaFecha: '', ocupado: '', todo: false, relojOrden: null });
   $('vista-consejo').innerHTML = '';
 }
 
@@ -972,12 +1004,17 @@ function aplicarConsejo_(r) {
 const fechaCF_ = id => CF.datos.fechas.find(f => f.id === id);
 const nombreFechaCF_ = id => (fechaCF_(id) ? fechaCorta(fechaCF_(id).fecha).toLowerCase() : 'sin fecha');
 const pendientesDe_ = id => CF.datos.temas.filter(t => t.idFecha === id && !t.tratado).length;
+const pasaronDe_ = id => CF.datos.temas.filter(t => t.vieneDe.includes(id) && t.idFecha !== id);
+const chipResultado_ = t => (t.resultado ? `<span class="chip ${RESULTADOS_CF[t.resultado] || 'gris'}">${esc(t.resultado)}</span>` : '<span class="chip verde">Tratado</span>');
+const respuestaCF_ = t => (CF.respuestas[t.id] === undefined ? t.respuesta : CF.respuestas[t.id]);
+const resultadoCF_ = t => (CF.resultados[t.id] === undefined ? t.resultado : CF.resultados[t.id]);
+const actaCF_ = f => Object.assign({ asistentes: f.asistentes || '', notas: f.notas || '' }, CF.actas[f.id]);
 const jefeCF_ = () => primerNombre(CF.datos.nombreJefe) || 'la jefe de posgrados';
 
 // Los próximos Consejos y los que ya pasaron pero tienen algo por cerrar. A la jefe le quedan 15 días para completar respuestas.
 function pestanasFecha_() {
   const d = CF.datos, corte = sumarDias(d.hoy, -15);
-  const l = d.fechas.filter(f => f.fecha >= d.hoy || pendientesDe_(f.id) || (d.esJefe && f.fecha >= corte && d.temas.some(t => t.idFecha === f.id)));
+  const l = d.fechas.filter(f => f.fecha >= d.hoy || pendientesDe_(f.id) || (d.esJefe && f.fecha >= corte && d.temas.some(t => t.idFecha === f.id || t.vieneDe.includes(f.id))));
   if (!d.fechas.some(f => f.fecha >= d.hoy) || pendientesDe_('')) l.push({ id: '', fecha: '' });
   return l;
 }
@@ -1009,6 +1046,7 @@ function pintarConsejo_() {
       <div class="pastillas" role="group" aria-label="Qué Consejo ver">${pestanasFecha_().map(f =>
         `<button type="button" class="pastilla" data-cf="ver" data-id="${esc(f.id)}" aria-pressed="${f.id === CF.sel}">${f.id ? fechaCorta(f.fecha) : 'Sin fecha'} · ${f.id && f.fecha < d.hoy && pendientesDe_(f.id) ? pendientesDe_(f.id) + ' sin cerrar' : cuantosTemas_(d.temas.filter(t => t.idFecha === f.id).length)}</button>`).join('')}</div>
       ${temas.map(tarjetaTema_).join('') || `<p class="cf-vacio">${CF.sel ? 'Todavía no hay temas para esta fecha.' : d.esJefe ? 'Agrega la primera fecha para que el equipo sepa cuándo es.' : 'Aún no hay fecha, pero ya puedes proponer temas. Entran al primer Consejo que se programe.'}</p>`}
+      ${d.esJefe ? seccionActa_() : ''}
     </section><aside class="cf-lado">${d.esJefe ? fechasCF_() : ''}${formularioTema_()}
       ${d.esJefe ? '<section class="tarjeta"><h2>Antes de la reunión</h2><p class="nota">Dos días antes te llega un correo con el orden del día y las evidencias. Si después llega un tema, te avisa y aquí queda marcado como nuevo.</p></section>' : ''}</aside></div>` +
     historialCF_();
@@ -1021,12 +1059,12 @@ function tarjetaTema_(t, i, lista) {
   const flecha = (paso, texto, camino, quieto) => `<button type="button" data-cf="mover" data-paso="${paso}" aria-label="${texto}" ${quieto || CF.ocupado ? 'disabled' : ''}><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="${camino}"></path></svg></button>`;
   return `<article class="tema" data-tema="${esc(t.id)}">
     <div class="orden"><strong>${i + 1}</strong>${d.esJefe && lista.length > 1 ? flecha(-1, 'Subir tema', 'M3 10l5-5 5 5', i === 0) + flecha(1, 'Bajar tema', 'M3 6l5 5 5-5', i === lista.length - 1) : ''}</div>
-    <div class="cuerpo"><div class="arriba"><span class="chip ${t.pide === 'Informar' ? 'informar' : 'decision'}">${esc(t.pide)}</span>${t.tratado ? '<span class="chip verde">Tratado</span>' : ''}${d.esJefe && t.llegoDespues && !t.tratado ? '<span class="chip amarillo">Nuevo</span>' : ''}<span>${mio ? 'Lo propuse yo' : esc(primerNombre(t.nombrePropuso)) + area}</span></div>
+    <div class="cuerpo"><div class="arriba"><span class="chip ${t.pide === 'Informar' ? 'informar' : 'decision'}">${esc(t.pide)}</span>${t.tratado ? chipResultado_(t) : ''}${d.esJefe && t.llegoDespues && !t.tratado ? '<span class="chip amarillo">Nuevo</span>' : ''}<span>${mio ? 'Lo propuse yo' : esc(primerNombre(t.nombrePropuso)) + area}</span></div>
       <h3>${esc(t.titulo)}</h3>
       ${t.detalle ? `<p>${conEnlaces_(t.detalle)}</p>` : ''}
       <p style="font-size:13px;"><strong>Evidencia:</strong> ${t.evidencia ? conEnlaces_(t.evidencia) : 'sin agregar'}</p>
       ${viene ? `<p style="font-size:13px;">Viene del Consejo del ${fechaLarga(viene.fecha)}.</p>` : ''}
-      ${d.esJefe && t.tratado ? `<label class="campo">Qué respondió el Consejo<textarea rows="2" maxlength="2000" data-respuesta="${esc(t.id)}" placeholder="${mio ? '' : 'Le llega al correo a ' + esc(primerNombre(t.nombrePropuso))}">${esc(CF.respuestas[t.id] === undefined ? t.respuesta : CF.respuestas[t.id])}</textarea></label>`
+      ${d.esJefe && t.tratado ? `<fieldset><legend>En qué quedó</legend><div class="pastillas" role="radiogroup" aria-label="En qué quedó">${Object.keys(RESULTADOS_CF).map(x => `<button type="button" class="pastilla" role="radio" data-cf="resultado" data-id="${x}" aria-checked="${resultadoCF_(t) === x}">${x}</button>`).join('')}</div></fieldset><label class="campo">Qué respondió el Consejo<textarea rows="2" maxlength="2000" data-respuesta="${esc(t.id)}" placeholder="${mio ? '' : 'Le llega al correo a ' + esc(primerNombre(t.nombrePropuso))}">${esc(respuestaCF_(t))}</textarea></label>`
         : t.respuesta ? `<p class="cf-respuesta"><strong>Respuesta del Consejo:</strong> ${conEnlaces_(t.respuesta)}</p>` : ''}
       <div class="abajo">${d.esJefe ? botonesJefe_(t, dis, espera) : ''}${t.puedeEditar ? `<button type="button" class="boton" data-cf="editar" ${dis}>Editar</button><button type="button" class="boton" data-cf="quitar" ${dis}>${espera && !d.esJefe ? 'Guardando…' : 'Quitar'}</button>` : ''}</div>
     </div></article>`;
@@ -1067,16 +1105,29 @@ function formularioTema_() {
     <div class="pastillas"><button class="boton fuerte" ${dis || (pasado && !f.id ? 'disabled' : '')}>${CF.ocupado === 'tema' ? 'Guardando…' : f.id ? 'Guardar cambios' : 'Agregar tema'}</button>${f.id ? '<button type="button" class="boton" data-cf="cancelar-tema">Cancelar</button>' : ''}</div></form>`;
 }
 
+// Aparece desde el día de la reunión.
+function seccionActa_() {
+  const d = CF.datos, f = fechaCF_(CF.sel), dis = CF.ocupado ? 'disabled' : '';
+  if (!f) return '';
+  if (f.fecha > d.hoy) return '<p class="nota">El día de la reunión podrás anotar aquí los asistentes y descargar el acta en Word.</p>';
+  const a = actaCF_(f), abiertos = pendientesDe_(f.id);
+  return `<form class="tarjeta" id="cf-form-acta" novalidate style="display:flex; flex-direction:column; gap:14px;"><div><h2>Acta de la reunión</h2><p class="nota">Sale en Word con los temas, en qué quedó cada uno y lo que escribas aquí. Después la puedes editar.${abiertos ? ' <strong>' + (abiertos === 1 ? 'Hay un tema sin cerrar: saldrá' : 'Hay ' + abiertos + ' temas sin cerrar: saldrán') + ' como «No se trató».</strong>' : ''}</p></div>
+    <label class="campo">Asistentes<textarea name="asistentes" rows="3" maxlength="3000" placeholder="Uno por renglón">${esc(a.asistentes)}</textarea></label>
+    <label class="campo">Notas y otros temas que se hablaron<textarea name="notas" rows="4" maxlength="8000">${esc(a.notas)}</textarea></label>
+    <div class="pastillas"><button type="button" class="boton fuerte" data-cf="acta" data-id="${esc(f.id)}" ${dis}>Descargar acta en Word</button><button class="boton" ${dis}>${CF.ocupado === 'acta' ? 'Guardando…' : 'Guardar notas'}</button></div></form>`;
+}
+
 // Un renglón por tema y por Consejo que ya pasó: tratado, pasado a otro o sin cerrar.
 function historialCF_() {
   const d = CF.datos, filas = [];
   d.fechas.filter(f => f.fecha < d.hoy).reverse().forEach(f => d.temas.forEach(t => {
-    if (t.idFecha === f.id) filas.push([f, t, t.tratado ? '<span class="chip verde">Tratado</span>' : '<span class="chip gris">Sin cerrar</span>', t.tratado ? t.respuesta : '']);
+    if (t.idFecha === f.id) filas.push([f, t, t.tratado ? chipResultado_(t) : '<span class="chip gris">Sin cerrar</span>', t.tratado ? t.respuesta : '']);
     else if (t.vieneDe.includes(f.id)) filas.push([f, t, `<span class="chip amarillo">${t.idFecha ? 'Pasó al ' + nombreFechaCF_(t.idFecha) : 'Pasó al próximo'}</span>`, '']);
   }));
   if (!filas.length) return '';
   const visibles = CF.todo ? filas : filas.slice(0, FILAS_HISTORIAL_CF);
-  return `<section class="tarjeta"><h2>Qué pasó con lo que llevamos</h2><div class="tabla-caja"><table class="asignadas"><thead><tr><th>Consejo</th><th>Tema</th><th>Propuso</th><th>Resultado</th><th>Respuesta del Consejo</th></tr></thead><tbody>${visibles.map(([f, t, chip, resp]) =>
+  const conActa = d.esJefe ? d.fechas.filter(f => filas.some(x => x[0] === f)).reverse() : [];
+  return `<section class="tarjeta"><h2>Qué pasó con lo que llevamos</h2>${conActa.length ? `<div class="pastillas" style="align-items:center; margin-top:12px;"><span class="nota" style="margin:0;">Descargar acta:</span>${conActa.map(f => `<button type="button" class="pastilla" data-cf="acta" data-id="${esc(f.id)}">${fechaCorta(f.fecha)}</button>`).join('')}</div>` : ''}<div class="tabla-caja"><table class="asignadas"><thead><tr><th>Consejo</th><th>Tema</th><th>Propuso</th><th>Resultado</th><th>Respuesta del Consejo</th></tr></thead><tbody>${visibles.map(([f, t, chip, resp]) =>
     `<tr><td style="white-space:nowrap;">${fechaCorta(f.fecha)}</td><th scope="row">${esc(t.titulo)}</th><td>${esc(t.nombrePropuso)}</td><td>${chip}</td><td style="overflow-wrap:anywhere;">${conEnlaces_(resp)}</td></tr>`).join('')}</tbody></table></div>
     ${filas.length > visibles.length ? `<button type="button" class="boton" style="margin-top:12px;" data-cf="todo">Ver los ${filas.length}</button>` : ''}</section>`;
 }
@@ -1147,13 +1198,35 @@ async function pasarTemaCF_(id, destino) {
   });
 }
 async function tratarTemaCF_(id, tratado) {
+  delete CF.resultados[id];
   const r = await accionConsejo_('tratarTema', { id, tratado }, id);
   if (!r) return;
   aplicarConsejo_(r);
   if (tratado) { const c = Array.from(document.querySelectorAll('[data-respuesta]')).find(x => x.dataset.respuesta === id); if (c) c.focus(); }
 }
 
+async function guardarActaCF_(id) {
+  const a = actaCF_(fechaCF_(id)), r = await accionConsejo_('guardarActa', { idFecha: id, asistentes: a.asistentes, notas: a.notas }, 'acta');
+  if (!r) return false;
+  delete CF.actas[id];
+  aplicarConsejo_(r);
+  return true;
+}
+async function descargarActa_(id) {
+  const sinGuardar = CF.datos.temas.find(t => t.idFecha === id && t.tratado && (respuestaCF_(t) !== t.respuesta || resultadoCF_(t) !== t.resultado));
+  if (sinGuardar) { mostrarMensaje('Primero guarda la respuesta de «' + sinGuardar.titulo + '».', 'error'); return; }
+  if (CF.actas[id] && !await guardarActaCF_(id)) return;
+  const f = fechaCF_(id), enlace = document.createElement('a');
+  enlace.href = URL.createObjectURL(actaWord_(f));
+  enlace.download = 'Acta Consejo de Facultad ' + f.fecha + '.docx';
+  document.body.appendChild(enlace); enlace.click(); enlace.remove();
+  setTimeout(() => URL.revokeObjectURL(enlace.href), 60000);
+  mostrarMensaje('Acta descargada.', 'ok');
+}
+
 const accionesCF_ = {
+  acta: b => descargarActa_(b.dataset.id),
+  resultado: (b, t) => { CF.resultados[t.id] = b.dataset.id; b.parentElement.querySelectorAll('button').forEach(x => x.setAttribute('aria-checked', x === b)); },
   reintentar: () => { CF.error = ''; pintarConsejo_(); cargarConsejo_(); },
   ver: b => { CF.sel = b.dataset.id; pintarConsejo_(); },
   todo: () => { CF.todo = true; pintarConsejo_(); },
@@ -1178,16 +1251,15 @@ const accionesCF_ = {
   tratar: (b, t) => tratarTemaCF_(t.id, true),
   destratar: (b, t) => tratarTemaCF_(t.id, false),
   responder: async (b, t) => {
-    const respuesta = CF.respuestas[t.id] === undefined ? t.respuesta : CF.respuestas[t.id];
-    if (!respuesta.trim() && !t.respuesta) { mostrarMensaje('Escribe qué respondió el Consejo.', 'error'); return; }
-    const r = await accionConsejo_('responderTema', { id: t.id, respuesta }, t.id);
-    if (r) { delete CF.respuestas[t.id]; aplicarConsejo_(r); mostrarMensaje('Respuesta guardada.' + correoCF_(r), 'ok'); }
+    const respuesta = respuestaCF_(t), resultado = resultadoCF_(t);
+    if (!respuesta.trim() && !resultado) { mostrarMensaje('Elige en qué quedó o escribe qué respondió el Consejo.', 'error'); return; }
+    const r = await accionConsejo_('responderTema', { id: t.id, resultado, respuesta }, t.id);
+    if (r) { delete CF.respuestas[t.id]; delete CF.resultados[t.id]; aplicarConsejo_(r); mostrarMensaje('Respuesta guardada.' + correoCF_(r), 'ok'); }
   },
   seguimiento: (b, t) => {
     if (!MD.datos) { mostrarMensaje('Espera a que carguen las tareas.', 'error'); return; }
     nuevaTarea();
-    const respuesta = CF.respuestas[t.id] === undefined ? t.respuesta : CF.respuestas[t.id];
-    Object.assign(MD.form, { titulo: ('Seguimiento: ' + t.titulo).slice(0, 140), descripcion: respuesta, relacionada: 'Consejo de Facultad', volver: 'consejo' });
+    Object.assign(MD.form, { titulo: ('Seguimiento: ' + t.titulo).slice(0, 140), descripcion: respuestaCF_(t), relacionada: 'Consejo de Facultad', volver: 'consejo' });
     if (MD.datos.equipo.some(p => p.id === t.propuestoPor)) MD.form.responsable = t.propuestoPor;
     pintarFormulario_();
   }
@@ -1206,10 +1278,81 @@ window.addEventListener('DOMContentLoaded', () => {
     const e = ev.target;
     if (e.dataset.respuesta) CF.respuestas[e.dataset.respuesta] = e.value;
     else if (e.name === 'fecha') CF.fecha = e.value;
+    else if (e.closest('#cf-form-acta')) CF.actas[CF.sel] = Object.assign(actaCF_(fechaCF_(CF.sel)), { [e.name]: e.value });
     else if (e.closest('#cf-form-tema') && e.name) { CF.form[e.name] = e.value; $('cf-error').textContent = ''; }
   });
-  v.addEventListener('submit', ev => { ev.preventDefault(); if (ev.target.id === 'cf-form-tema') guardarTemaCF_(); else guardarFechaCF_('', CF.fecha); });
+  v.addEventListener('submit', ev => { ev.preventDefault(); if (ev.target.id === 'cf-form-tema') guardarTemaCF_(); else if (ev.target.id === 'cf-form-acta') guardarActaCF_(CF.sel).then(ok => { if (ok) mostrarMensaje('Notas guardadas.', 'ok'); }); else guardarFechaCF_('', CF.fecha); });
 });
+
+// ---------- Acta en Word ----------
+// Un .docx es un .zip con unos XML adentro. Se arma aquí mismo, sin depender de otra página ni enviar nada afuera.
+function crc32_(bytes) {
+  let c = -1;
+  for (const b of bytes) { c ^= b; for (let k = 0; k < 8; k++) c = (c >>> 1) ^ (0xEDB88320 & -(c & 1)); }
+  return (c ^ -1) >>> 0;
+}
+function zip_(archivos, tipo) {
+  const enc = new TextEncoder(), partes = [], indice = [];
+  const num = (...pares) => { const v = new DataView(new ArrayBuffer(pares.reduce((n, p) => n + p[1], 0))); let i = 0; pares.forEach(([x, n]) => { if (n === 2) v.setUint16(i, x, true); else v.setUint32(i, x, true); i += n; }); return new Uint8Array(v.buffer); };
+  let pos = 0, tamIndice = 0;
+  Object.keys(archivos).forEach(nombre => {
+    const n = enc.encode(nombre), d = enc.encode(archivos[nombre]), crc = crc32_(d);
+    const comun = [[20, 2], [0x0800, 2], [0, 2], [0, 2], [0x21, 2], [crc, 4], [d.length, 4], [d.length, 4], [n.length, 2], [0, 2]];
+    const local = num([0x04034b50, 4], ...comun);
+    partes.push(local, n, d);
+    const central = num([0x02014b50, 4], [20, 2], ...comun, [0, 2], [0, 2], [0, 2], [0, 4], [pos, 4]);
+    indice.push(central, n);
+    tamIndice += central.length + n.length;
+    pos += local.length + n.length + d.length;
+  });
+  const cuantos = Object.keys(archivos).length;
+  return new Blob([...partes, ...indice, num([0x06054b50, 4], [0, 2], [0, 2], [cuantos, 2], [cuantos, 2], [tamIndice, 4], [pos, 4], [0, 2])], { type: tipo });
+}
+
+function actaWord_(f) {
+  const d = CF.datos, a = actaCF_(f);
+  const x = t => String(t || '').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  // Un trozo de texto; los saltos de línea se conservan.
+  const r = (t, o = {}) => `<w:r><w:rPr>${o.b ? '<w:b/>' : ''}${o.color ? `<w:color w:val="${o.color}"/>` : ''}${o.tam ? `<w:sz w:val="${o.tam * 2}"/>` : ''}</w:rPr>${String(t || '').split('\n').map(l => `<w:t xml:space="preserve">${x(l)}</w:t>`).join('<w:br/>')}</w:r>`;
+  const p = (trozos, o = {}) => `<w:p><w:pPr>${o.estilo ? `<w:pStyle w:val="${o.estilo}"/>` : ''}${o.junto ? '<w:keepNext/>' : ''}<w:spacing w:before="${o.antes || 0}" w:after="${o.despues === undefined ? 100 : o.despues}"/></w:pPr>${trozos}</w:p>`;
+  const dato = (nombre, valor, ultimo) => (valor ? p(r(nombre + ': ', { b: true }) + r(valor), { junto: !ultimo }) : '');   // cada tema queda en una sola página
+  const celda = (contenido, ancho, fondo) => `<w:tc><w:tcPr><w:tcW w:w="${ancho}" w:type="dxa"/>${fondo ? `<w:shd w:val="clear" w:color="auto" w:fill="${fondo}"/>` : ''}</w:tcPr>${p(contenido, { antes: 50, despues: 50 })}</w:tc>`;
+  const tabla = (anchos, filas, encabezado) => `<w:tbl><w:tblPr><w:tblW w:w="${anchos.reduce((s, n) => s + n, 0)}" w:type="dxa"/><w:tblBorders>${['top', 'left', 'bottom', 'right', 'insideH', 'insideV'].map(b => `<w:${b} w:val="single" w:sz="4" w:space="0" w:color="C5D2E0"/>`).join('')}</w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="110" w:type="dxa"/><w:right w:w="110" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${anchos.map(n => `<w:gridCol w:w="${n}"/>`).join('')}</w:tblGrid>${filas.map((fila, i) => `<w:tr><w:trPr><w:cantSplit/>${encabezado && !i ? '<w:tblHeader/>' : ''}</w:trPr>${fila.map((c, j) => celda(encabezado && !i ? r(c, { b: true, color: 'FFFFFF' }) : r(c, { b: !encabezado && !j }), anchos[j], encabezado && !i ? '15284B' : !encabezado && !j ? 'EEF3F9' : '')).join('')}</w:tr>`).join('')}</w:tbl>`;
+
+  const temas = d.temas.filter(t => t.idFecha === f.id || t.vieneDe.includes(f.id)).map(t => {
+    const aqui = t.idFecha === f.id;
+    const quedo = !aqui ? (t.idFecha ? 'Pasó al Consejo del ' + fechaLarga(fechaCF_(t.idFecha).fecha) : 'Pasó al próximo Consejo') : t.tratado ? t.resultado || 'Tratado' : 'No se trató';
+    return { t, quedo, orden: !aqui ? 1 : 0, respuesta: aqui && t.tratado ? t.respuesta : '' };
+  }).sort((m, n) => m.orden - n.orden);
+  const elaboro = usuarioActual.nombre, asistentes = a.asistentes.split('\n').map(s => s.trim()).filter(Boolean);
+
+  const cuerpo = p(r('Acta del Consejo de Facultad'), { estilo: 'Title', despues: 40 }) +
+    p(r('Posgrados · Universidad CES', { color: '46566B' }), { despues: 220 }) +
+    tabla([2300, 7060], [['Fecha', mayuscula(fechaLarga(f.fecha)) + ' de ' + f.fecha.slice(0, 4)], ['Elaboró', elaboro + ', ' + usuarioActual.perfilTexto], ['Asistentes', asistentes.join('\n') || 'Por completar']]) +
+    p(r('Resumen'), { estilo: 'Heading1' }) +
+    (temas.length ? tabla([560, 4300, 2100, 2400], [['N.º', 'Tema', 'Propuso', 'En qué quedó']].concat(temas.map((m, i) => [String(i + 1), m.t.titulo, m.t.nombrePropuso, m.quedo])), true) : p(r('No se registraron temas.'))) +
+    (temas.length ? p(r('Desarrollo'), { estilo: 'Heading1' }) : '') +
+    temas.map((m, i) => p(r((i + 1) + '. ' + m.t.titulo), { estilo: 'Heading2' }) +
+      dato('Propuso', m.t.nombrePropuso + (AREAS_CF[m.t.area] ? ' (' + AREAS_CF[m.t.area] + ')' : '')) + dato('Para qué se llevó', m.t.pide) + dato('Lo que se presentó', m.t.detalle) +
+      dato('Evidencia', m.t.evidencia) + dato('En qué quedó', m.quedo, !m.respuesta) + dato('Respuesta del Consejo', m.respuesta, true)).join('') +
+    (a.notas.trim() ? p(r('Notas y otros temas'), { estilo: 'Heading1' }) + a.notas.trim().split(/\n+/).map(l => p(r(l))).join('') : '') +
+    p(r('Firmas'), { estilo: 'Heading1' }) +
+    p(r('______________________________'), { antes: 700, despues: 20, junto: true }) + p(r(elaboro, { b: true }), { despues: 0, junto: true }) + p(r(usuarioActual.perfilTexto), { junto: true }) +
+    p(r('______________________________'), { antes: 700, despues: 20, junto: true }) + p(r('Nombre y cargo de quien aprueba'));
+
+  const cab = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n', w = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"', of = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships', pk = 'http://schemas.openxmlformats.org/package/2006/';
+  const estilo = (id, nombre, tam, antes, nivel) => `<w:style w:type="paragraph" w:styleId="${id}"><w:name w:val="${nombre}"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:pPr><w:keepNext/><w:spacing w:before="${antes}" w:after="120"/>${nivel === undefined ? '' : `<w:outlineLvl w:val="${nivel}"/>`}</w:pPr><w:rPr><w:b/><w:color w:val="15284B"/><w:sz w:val="${tam * 2}"/></w:rPr></w:style>`;
+  // El espacio de los títulos lo pone su estilo, no el párrafo.
+  const limpio = cuerpo.replace(/(<w:pStyle w:val="Heading\d"\/>)<w:spacing [^>]*\/>/g, '$1');
+  return zip_({
+    '[Content_Types].xml': cab + `<Types xmlns="${pk}content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/></Types>`,
+    '_rels/.rels': cab + `<Relationships xmlns="${pk}relationships"><Relationship Id="rId1" Type="${of}/officeDocument" Target="word/document.xml"/></Relationships>`,
+    'word/_rels/document.xml.rels': cab + `<Relationships xmlns="${pk}relationships"><Relationship Id="rId1" Type="${of}/styles" Target="styles.xml"/><Relationship Id="rId2" Type="${of}/footer" Target="footer1.xml"/></Relationships>`,
+    'word/styles.xml': cab + `<w:styles ${w}><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:eastAsia="Calibri" w:cs="Calibri"/><w:sz w:val="22"/><w:lang w:val="es-CO"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="100" w:line="264" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style>${estilo('Title', 'Title', 20, 0)}${estilo('Heading1', 'heading 1', 14, 320, 0)}${estilo('Heading2', 'heading 2', 12, 220, 1)}</w:styles>`,
+    'word/footer1.xml': cab + `<w:ftr ${w}><w:p><w:pPr><w:jc w:val="center"/></w:pPr>${r('Consejo de Facultad, ' + fechaLarga(f.fecha) + ' de ' + f.fecha.slice(0, 4) + ' · Página ', { color: '46566B', tam: 9 })}<w:fldSimple w:instr=" PAGE "><w:r><w:rPr><w:color w:val="46566B"/><w:sz w:val="18"/></w:rPr><w:t>1</w:t></w:r></w:fldSimple></w:p></w:ftr>`,
+    'word/document.xml': cab + `<w:document ${w} xmlns:r="${of}"><w:body>${limpio}<w:sectPr><w:footerReference w:type="default" r:id="rId2"/><w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1300" w:left="1440" w:header="708" w:footer="600" w:gutter="0"/></w:sectPr></w:body></w:document>`
+  }, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+}
 
 // ============================================================
 // PERSONAS Y ACCESOS · MI CLAVE
