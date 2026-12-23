@@ -76,7 +76,7 @@
   .pastilla { min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid #9fb3ca; background: white; color: var(--azul-ces); font-size: 14px; font-weight: 600; }
   .pastilla.cuadrada { border-radius: 10px; }
   .pastilla[aria-pressed="true"], .pastilla[aria-checked="true"] { background: var(--azul-ces); border-color: var(--azul-ces); color: white; }
-  .tablero { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(270px, 100%), 1fr)); gap: 14px; align-items: start; }
+  .tablero { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(225px, 100%), 1fr)); gap: 14px; align-items: start; }
   .semana { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr)); gap: 12px; align-items: start; }
   .columna { background: #e9eff6; border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
   .columna > header { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border-radius: 10px; }
@@ -85,7 +85,7 @@
   .columna > header strong { font-size: 24px; }
   .semana .columna { min-height: 220px; }
   .semana h2 { font-size: 14px; }
-  .rojo { background: #ffc7ce; color: #9c0006; } .amarillo { background: #ffd580; color: #823c00; } .verde { background: #c6efce; color: #006100; } .gris { background: #d5dee9; color: #34445a; }
+  .vencida { background: #7a1230; color: white; } .rojo { background: #ffc7ce; color: #9c0006; } .amarillo { background: #ffd580; color: #823c00; } .verde { background: #c6efce; color: #006100; } .gris { background: #d5dee9; color: #34445a; }
   .tarea { background: white; border: 1px solid var(--linea); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 8px; overflow-wrap: anywhere; }
   .tarea .arriba { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: #56657a; }
   .tarea h3 { font-family: inherit; font-size: 15px; font-weight: 700; line-height: 1.35; }
@@ -486,7 +486,7 @@ const MD = { datos: null, error: '', resumen: null, filtro: 'todas', modo: 'tabl
 const MESES_MD = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 const DIAS_MD = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
 const REPITE_MD = { no: 'No se repite', semana: 'Cada semana', mes: 'Cada mes', semestre: 'Cada semestre' };
-const DIAS_AMARILLO = 5;
+const DIAS_ROJO = 3, DIAS_AMARILLO = 7;
 
 const fechaMD = iso => new Date(iso + 'T00:00:00Z');
 const sumarDias = (iso, n) => new Date(fechaMD(iso).getTime() + n * 86400000).toISOString().slice(0, 10);
@@ -500,7 +500,7 @@ const diasPara = iso => Math.round((fechaMD(iso) - fechaMD(hoyMD())) / 86400000)
 
 function semaforo(iso) {
   const d = diasPara(iso);
-  return { dias: d, color: d <= 0 ? 'rojo' : d <= DIAS_AMARILLO ? 'amarillo' : 'verde',
+  return { dias: d, color: d < 0 ? 'vencida' : d <= DIAS_ROJO ? 'rojo' : d <= DIAS_AMARILLO ? 'amarillo' : 'verde',
     texto: d < -1 ? 'Venció hace ' + -d + ' días' : d === -1 ? 'Venció ayer' : d === 0 ? 'Vence hoy' : d === 1 ? 'Vence mañana' : 'Vence ' + fechaCorta(iso).toLowerCase() };
 }
 
@@ -562,8 +562,8 @@ function tablero_(mias) {
   const abiertas = mias.filter(t => !t.completada).sort(porVence);
   const de = c => abiertas.filter(t => semaforo(t.vence).color === c);
   return '<div class="tablero">' + [
-    ['rojo', 'Rojo', 'Vencida o vence hoy', de('rojo')], ['amarillo', 'Amarillo', 'Vence en 1 a 5 días', de('amarillo')],
-    ['verde', 'Verde', 'Faltan más de 5 días', de('verde')],
+    ['vencida', 'Vencidas', 'Sin gestionar', de('vencida')], ['rojo', 'Rojo', 'Vence hoy o en 1 a 3 días', de('rojo')],
+    ['amarillo', 'Amarillo', 'Vence en 4 a 7 días', de('amarillo')], ['verde', 'Verde', 'Faltan más de 7 días', de('verde')],
     ['gris', 'Completadas', 'Últimos 7 días', mias.filter(t => t.completada).sort((a, b) => b.completadaEn.localeCompare(a.completadaEn))]
   ].map(([clase, nombre, regla, lista]) => `<section class="columna" data-columna="${clase}"><header class="${clase}"><h2>${nombre}<small>${regla}</small></h2><strong>${lista.length}</strong></header>
     ${lista.map(tarjetaTarea_).join('') || '<p class="vacio">Nada por aquí.</p>'}</section>`).join('') + '</div>';
@@ -677,7 +677,7 @@ function pintarFormulario_() {
       </div>
       <fieldset><legend style="padding-bottom:2px;">Avisos al correo</legend>
         <label class="casilla" data-solo-otra><input type="checkbox" name="avisoAsignar" ${f.avisoAsignar ? 'checked' : ''}>Avisarle al asignarla</label>
-        <label class="casilla"><input type="checkbox" name="avisoDiario" ${f.avisoDiario ? 'checked' : ''}>Incluirla en el resumen de las 7 a. m. cuando esté en amarillo o en rojo</label>
+        <label class="casilla"><input type="checkbox" name="avisoDiario" ${f.avisoDiario ? 'checked' : ''}>Incluirla en el resumen de las 7 a. m. cuando esté en amarillo, en rojo o vencida</label>
         <label class="casilla" data-solo-otra><input type="checkbox" name="avisoCompletar" ${f.avisoCompletar ? 'checked' : ''}>Avisarme cuando la completen</label>
         <p class="nota" id="nota-correo"></p></fieldset>
       <p class="error" id="error-tarea" role="alert"></p>
@@ -713,7 +713,7 @@ function pintarVistaCorreo_() {
   $('vista-correo').innerHTML = (muestra ? `<h2 style="font-size:17px;">Así le llega el aviso</h2>
     <div class="correo"><div class="sobre">Para: <strong>${esc(para.nombre)}</strong><br>Asunto: <strong>Nueva tarea: ${esc(f.titulo || '…')}</strong></div><div class="cabeza">Posgrados CES</div>
       <div>Hola, ${esc(primerNombre(para.nombre))}. ${esc(usuarioActual.nombre)} te asignó una tarea:<h3>${esc(f.titulo || '…')}</h3>${f.descripcion ? `<p>${esc(f.descripcion)}</p>` : ''}${s ? `<span class="chip ${s.color}">${s.texto}</span>` : ''}</div></div>` : '') +
-    `<div class="tarjeta"><h2>Resumen de las 7 a. m.</h2><p class="nota">Un solo correo con lo rojo y lo amarillo de cada persona, para no llenar la bandeja. Si no hay nada, no llega. Tampoco sale en festivos ni fines de semana.</p></div>`;
+    `<div class="tarjeta"><h2>Resumen de las 7 a. m.</h2><p class="nota">Un solo correo con lo vencido, lo rojo y lo amarillo de cada persona, para no llenar la bandeja. Si no hay nada, no llega. Tampoco sale en festivos ni fines de semana.</p></div>`;
 }
 
 function cerrarFormulario_() { MD.form = null; ir('tareas'); }
