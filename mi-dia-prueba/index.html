@@ -92,7 +92,7 @@
   .columna > header strong { font-size: 24px; }
   .semana .columna { min-height: 220px; }
   .semana h2 { font-size: 14px; }
-  .urgente { background: #7a1230; color: white; } .vencida { background: #6b3fa0; color: white; } .rojo { background: #ffc7ce; color: #9c0006; } .amarillo { background: #ffd580; color: #823c00; } .verde { background: #c6efce; color: #006100; } .gris { background: #d5dee9; color: #34445a; }
+  .urgente { background: #7a1230; color: white; } .vencida { background: #e4dcf5; color: #4b2e83; } .rojo { background: #ffc7ce; color: #9c0006; } .amarillo { background: #ffd580; color: #823c00; } .verde { background: #c6efce; color: #006100; } .gris { background: #d5dee9; color: #34445a; }
   .tarea { background: white; border: 1px solid var(--linea); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 8px; overflow-wrap: anywhere; }
   .tarea .arriba { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: #56657a; }
   .tarea .arriba > span:first-child { display: flex; flex-wrap: wrap; gap: 4px; }
@@ -651,7 +651,8 @@ function tablero_(mias) {
   ];
   return `<div class="extras" role="group" aria-label="Columnas opcionales">Mostrar también:${columnas.filter(c => EXTRAS_MD.includes(c[0])).map(([clase, nombre, , lista]) =>
     `<button type="button" class="pastilla" data-extra="${clase}" aria-pressed="${extras.includes(clase)}">${nombre} · ${lista.length}</button>`).join('')}</div><div class="tablero">` +
-  columnas.filter(c => !EXTRAS_MD.includes(c[0]) || extras.includes(c[0])).map(([clase, nombre, regla, lista]) => `<section class="columna" data-columna="${clase}"><header class="${clase}"><h2>${nombre}<small>${regla}</small></h2><strong>${lista.length}</strong></header>
+  // Vencidas solo aparece cuando hay alguna: así no ocupa espacio y nunca se esconde una tarea atrasada.
+  columnas.filter(c => (c[0] === 'vencida' ? c[3].length : !EXTRAS_MD.includes(c[0]) || extras.includes(c[0]))).map(([clase, nombre, regla, lista]) => `<section class="columna" data-columna="${clase}"><header class="${clase}"><h2>${nombre}<small>${regla}</small></h2><strong>${lista.length}</strong></header>
     ${lista.map(tarjetaTarea_).join('') || '<p class="vacio">Nada por aquí.</p>'}</section>`).join('') + '</div>';
 }
 
