@@ -179,6 +179,12 @@
   .guia-avance { display: flex; gap: 4px; }
   .guia-avance i { flex: 1; height: 5px; border-radius: 3px; background: var(--linea); } .guia-avance i.hecho { background: var(--azul-ces); }
   .guia-abajo { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; }
+  .guia-lista { margin: 0; padding-left: 20px; font-size: 15px; line-height: 1.5; color: var(--texto); display: flex; flex-direction: column; gap: 7px; }
+  .guia-lista strong { color: var(--azul-ces); }
+  .suena { background: var(--azul-ces); color: white; border-radius: 16px; border-bottom: 4px solid var(--lima); padding: 24px; }
+  .suena h2 { color: white; font-size: 22px; } .suena p { margin: 8px 0 0; font-size: 15px; line-height: 1.55; max-width: 680px; }
+  #form-tablero { display: flex; flex-direction: column; gap: 18px; }
+  #form-tablero .campo { font-size: 16px; }
   .guia-colores { display: flex; flex-wrap: wrap; gap: 6px; }
   @media (prefers-reduced-motion: reduce) { .guia-foco, #guia .guia-caja { transition: none !important; } }
 
@@ -278,6 +284,8 @@
     <div class="vista" id="vista-tarea" hidden></div>
 
     <div class="vista" id="vista-consejo" hidden></div>
+
+    <div class="vista" id="vista-tablero" hidden></div>
 
     <div class="vista" id="vista-salud" hidden>
       <div class="titulo"><div><h1>Salud Pública</h1><p>Este espacio está en construcción.</p></div>
@@ -494,6 +502,8 @@ function cerrarSesion(mensaje) {
   sessionStorage.removeItem(CLAVE_SESION);
   Object.assign(MD, { datos: null, error: '', resumen: null, form: null, ocupada: '' });
   limpiarConsejo_();
+  Object.assign(TB, { datos: null, textos: null, error: '', ocupado: false });
+  $('vista-tablero').innerHTML = '';
   limpiarPersonas_();
   history.replaceState(null, '', location.pathname);
   mostrarIngreso_(typeof mensaje === 'string' ? mensaje : '');
@@ -516,6 +526,7 @@ function vistaActual_() {
   if (v === 'salud' && usuarioActual.areas.includes('salud')) return v;
   if (v === 'personas' && usuarioActual.administra) return v;
   if (v === 'consejo' && tieneConsejo_()) return v;
+  if (v === 'tablero' && esJefe_()) return v;
   if (v === 'clave') return v;
   if (v === 'tarea' && MD.form) return v;
   return 'tareas';
@@ -528,7 +539,7 @@ function ir(vista) {
 function mostrarVista() {
   if (!usuarioActual) return;
   const v = vistaActual_(), libre = !usuarioActual.debeCambiarClave;
-  ['tareas', 'tarea', 'consejo', 'salud', 'personas', 'clave'].forEach(x => { $('vista-' + x).hidden = x !== v; });
+  ['tareas', 'tarea', 'consejo', 'tablero', 'salud', 'personas', 'clave'].forEach(x => { $('vista-' + x).hidden = x !== v; });
   $('barra').classList.toggle('salud', v === 'salud');
   $('btn-personas').hidden = !libre || !usuarioActual.administra;
   $('btn-mi-clave').hidden = !libre;
@@ -537,13 +548,15 @@ function mostrarVista() {
   $('espacios').innerHTML = enlace('#', 'Mi día', v !== 'salud') +
     (usuarioActual.areas.includes('clinicos') ? enlace(URL_GESTION_CLINICOS, 'Posgrados Clínicos') : '') +
     (usuarioActual.areas.includes('salud') ? enlace('#salud', 'Salud Pública', v === 'salud') : '');
-  $('pestanas').hidden = !libre || !tieneConsejo_() || !['tareas', 'tarea', 'consejo'].includes(v);
-  $('pestanas').innerHTML = enlace('#', 'Mis tareas', v !== 'consejo') + enlace('#consejo', 'Consejo de Facultad', v === 'consejo');
+  $('pestanas').hidden = !libre || !tieneConsejo_() || !['tareas', 'tarea', 'consejo', 'tablero'].includes(v);
+  $('pestanas').innerHTML = enlace('#', 'Mis tareas', v === 'tareas' || v === 'tarea') + enlace('#consejo', 'Consejo de Facultad', v === 'consejo') +
+    (esJefe_() ? enlace('#tablero', 'Mi tablero', v === 'tablero') : '');
   window.scrollTo(0, 0);
   if (v === 'tareas') { pintarMiDia_(); cargarMiDia_(); }
   else if (v === 'salud') $('texto-salud').textContent = usuarioActual.areas.includes('clinicos') ? 'Lo armaremos con sus coordinadoras, que nos dirán cómo lo necesitan.' : TEXTO_SALUD_EN_CONSTRUCCION;
   else if (v === 'tarea') pintarFormulario_();
   else if (v === 'consejo') { pintarConsejo_(); cargarConsejo_(); if (!MD.datos) cargarMiDia_(); }
+  else if (v === 'tablero') { pintarTablero_(); if (!TB.datos) cargarTablero_(); }
   else if (v === 'personas') abrirPersonas();
   else if (v === 'clave') abrirMiClave();
 }
@@ -838,6 +851,50 @@ async function eliminarTarea_() {
 }
 
 // ============================================================
+// MI TABLERO — solo para la jefe. Todavía no hay tablero: aquí cuenta cómo lo sueña.
+// ============================================================
+const TB = { datos: null, textos: null, error: '', ocupado: false };
+const esJefe_ = () => usuarioActual.areas.includes('clinicos') && usuarioActual.areas.includes('salud');
+const PREGUNTAS_TB = [
+  ['¿Qué quieres ver apenas lo abras?', 'Lo que necesitas saber en el primer minuto del día'],
+  ['¿De qué quieres enterarte a tiempo?', 'Ej.: que faltan seis meses para una visita de acreditación'],
+  ['Si todo fuera posible, ¿qué tendría?', 'Sin límites, tal como lo imaginas']
+];
+const INSPIRACION_TB = ['Calidad', 'Acreditaciones que vienen', 'Presupuestos', 'Convenios', 'Mi agenda', 'Comparar un año con otro', 'Cómo va cada programa', 'Clínicos y Salud Pública juntos'];
+
+async function cargarTablero_() {
+  const r = await llamarBackend('verTablero', {});
+  if (!usuarioActual) return;
+  if (r.ok) { TB.datos = r; TB.textos = TB.textos || r.respuestas.slice(); TB.error = ''; } else TB.error = r.error;
+  pintarTablero_();
+}
+function pintarTablero_() {
+  const v = $('vista-tablero');
+  if (v.hidden) return;
+  const cabeza = `<div class="titulo"><div><h1>Mi tablero</h1><p>Todavía no existe: lo vamos a construir a tu medida.</p></div></div>
+    <section class="suena"><h2>¡Atrévete a soñar!</h2><p>Imagina que abres esta página y en un minuto sabes cómo va todo en Posgrados. ¿Qué estarías viendo? No pienses en si se puede o no: cuéntalo como lo quieres, y desde ahí lo armamos.</p></section>`;
+  if (!TB.textos) { v.innerHTML = cabeza + (TB.error ? `<div class="tarjeta"><p class="error">${esc(TB.error)}</p><button type="button" class="boton" style="margin-top:12px;" onclick="TB.error=''; pintarTablero_(); cargarTablero_();">Volver a intentar</button></div>` : '<p class="vacio">Cargando…</p>'); return; }
+  v.innerHTML = cabeza + `<form class="tarjeta" id="form-tablero" novalidate>
+    <div><h2>Para inspirarte</h2><p class="nota">Toca lo que te interese y se agrega a la primera respuesta.</p>
+      <div class="pastillas" style="margin-top:10px;">${INSPIRACION_TB.map(x => `<button type="button" class="pastilla" data-idea="${x}">${x}</button>`).join('')}</div></div>
+    ${PREGUNTAS_TB.map((p, i) => `<label class="campo">${p[0]}<textarea rows="4" maxlength="4000" data-respuesta-tb="${i}" placeholder="${p[1]}">${esc(TB.textos[i])}</textarea></label>`).join('')}
+    <p class="error" id="error-tablero" role="alert"></p>
+    <div><button class="boton fuerte" ${TB.ocupado ? 'disabled' : ''}>${TB.ocupado ? 'Enviando…' : TB.datos.fecha ? 'Enviar cambios' : 'Enviar mis ideas'}</button>
+      <p class="nota">${TB.datos.fecha ? 'Último envío: ' + fechaLarga(TB.datos.fecha) + '. Puedes volver y agregar más cuando quieras.' : 'No tiene que quedar completo hoy: puedes volver y agregar más cuando quieras.'}</p></div></form>`;
+}
+async function enviarTablero_() {
+  if (TB.ocupado) return;
+  if (!TB.textos.some(t => t.trim())) { $('error-tablero').textContent = 'Escribe al menos una idea.'; return; }
+  TB.ocupado = true; pintarTablero_();
+  const enviados = TB.textos.slice(), r = await llamarBackend('guardarTablero', { respuestas: enviados });
+  TB.ocupado = false;
+  if (!usuarioActual) return;
+  if (r.ok) TB.datos = r;
+  pintarTablero_();
+  mostrarMensaje(!r.ok ? r.error : r.correo === 'enviado' ? '¡Gracias! Tus ideas quedaron guardadas y ya le llegaron al equipo.' : r.correo === 'igual' ? 'Ya estaba guardado así.' : 'Tus ideas quedaron guardadas, pero el correo al equipo no salió. Cuéntales que ya las escribiste.', r.ok ? 'ok' : 'error');
+}
+
+// ============================================================
 // GUÍA DE BIENVENIDA — sale una sola vez por persona, según sus áreas. El servidor recuerda quién la vio.
 // ============================================================
 const GU = { pasos: null, i: -1, vista: '', tarjetas: null };
@@ -846,11 +903,26 @@ const TEXTO_SALUD_EN_CONSTRUCCION = 'Dependemos de ustedes, como coordinadoras, 
 function pasosGuia_() {
   const a = usuarioActual.areas, clinicos = a.includes('clinicos'), salud = a.includes('salud');
   const chip = (c, t) => `<span class="chip ${c}">${t}</span>`;
+  const lista = (...x) => '<ul class="guia-lista">' + x.map(t => '<li>' + t + '</li>').join('') + '</ul>';
+  if (esJefe_()) return [   // la jefe ve todo lo que puede hacer, incluido lo que solo maneja ella
+    { ver: '#espacios', titulo: 'Todo empieza en Mi día', texto: 'Entras con una sola clave. Desde esta barra pasas a Posgrados Clínicos y a Salud Pública, y vuelves aquí cuando quieras.' },
+    { ver: '#areas .area:first-child', titulo: 'Posgrados Clínicos', texto: 'Ves de una vez los campos pendientes y negados. El botón te lleva a Gestión Operativa.' },
+    { ver: '#areas .area:last-child', titulo: 'Salud Pública está en construcción', texto: 'Lo armaremos con sus coordinadoras, que nos dirán cómo lo necesitan. Tú verás los dos espacios.' },
+    { ver: '#btn-nueva-tarea', titulo: 'Crea y asigna tareas', texto: 'Para ti o para cualquiera del equipo.', extra: lista('Márcala como <strong>urgente</strong> si va primero.', 'Puede repetirse cada semana, mes o semestre.', 'A la persona le llega un correo, y a ti te avisa cuando la complete.', 'Lo que asignaste queda al final de esta página, para hacerle seguimiento.') },
+    { ver: '#tareas', titulo: 'Los colores te dicen qué va primero', texto: 'Cambian solos cada día. A las 7 a. m. te llega un correo con lo urgente, lo vencido, lo rojo y lo amarillo. Verde y Completadas las muestras solo si quieres.', extra: '<div class="guia-colores">' + chip('urgente', 'Urgente') + chip('vencida', 'Vencida') + chip('rojo', 'Hoy o en 1 a 3 días') + chip('amarillo', '4 a 7 días') + chip('verde', 'Más de 7 días') + chip('gris', 'Completada') + '</div>' },
+    { ver: '#modos', titulo: 'Tablero o semana', texto: 'Mira tus tareas por color o día por día, como prefieras.' },
+    { ver: '#pestanas a[href="#consejo"]', titulo: 'Consejo de Facultad: antes de la reunión', texto: 'Este espacio lo manejas tú.', extra: lista('Pones las <strong>fechas</strong>, y a las coordinadoras les llega un correo.', 'Ellas proponen <strong>temas</strong> con sus evidencias. Tú agregas los tuyos, que solo ves tú.', 'Los <strong>ordenas</strong> o los pasas a otro Consejo.', 'Dos días antes te llega el <strong>orden del día</strong> al correo.') },
+    { ver: '#pestanas a[href="#consejo"]', titulo: 'Consejo de Facultad: respuestas y acta', texto: 'Desde el día de la reunión:', extra: lista('Marcas <strong>en qué quedó</strong> cada tema: avalado, avalado con ajustes, negado, informado o en estudio.', 'Escribes la respuesta, y le llega a quien lo propuso.', 'Creas una <strong>tarea de seguimiento</strong> si hace falta.', 'Anotas asistentes y otros temas, y descargas el <strong>acta en Word</strong>, en la hoja membrete de la CES.') },
+    { tarjetas: true, titulo: 'Tarjetas de cumpleaños para los residentes', texto: 'Cada residente recibe en su correo la tarjeta del mes el día de su cumpleaños. Salen solas, a las 7 a. m. Toca una para verla completa.' },
+    usuarioActual.administra && { ver: '#btn-personas', titulo: 'Personas y accesos', texto: 'Tú administras quién entra.', extra: lista('Agregas a quien llega y desactivas a quien se va.', 'Cambias correos y roles.', 'Generas claves nuevas.', 'Pasas las tareas de una persona a otra.') },
+    { ver: '#btn-mi-clave', titulo: 'Tu clave es solo tuya', texto: 'Cámbiala aquí cuando quieras.' },
+    { ver: '#pestanas a[href="#tablero"]', titulo: 'Y ahora, ¡atrévete a soñar!', texto: 'Aquí va a estar tu tablero, y queremos hacerlo a tu medida. Cuéntanos qué quieres ver: calidad, acreditaciones, presupuestos o lo que imagines. Sin límites.', tablero: true }
+  ].filter(Boolean);
   return [
-    { ver: '#espacios', titulo: 'Todo empieza en Mi día', texto: 'Entras con una sola clave. Desde esta barra pasas a ' + (clinicos && salud ? 'Posgrados Clínicos y a Salud Pública' : clinicos ? 'Posgrados Clínicos' : 'Salud Pública') + ', y vuelves aquí cuando quieras.' },
+    { ver: '#espacios', titulo: 'Todo empieza en Mi día', texto: 'Entras con una sola clave. Desde esta barra pasas a ' + (clinicos ? 'Posgrados Clínicos' : 'Salud Pública') + ', y vuelves aquí cuando quieras.' },
     clinicos && { ver: '#areas .area:first-child', titulo: 'Tu punto de trabajo', texto: 'Ves de una vez lo que está pendiente en Gestión Operativa. El botón te lleva allá, con todo lo que ya conoces.' },
-    salud && { ver: '#areas .area:last-child', titulo: 'Salud Pública está en construcción', texto: clinicos ? 'Lo armaremos con sus coordinadoras, que nos dirán cómo lo necesitan.' : TEXTO_SALUD_EN_CONSTRUCCION },
-    tieneConsejo_() && { ver: '#pestanas a:last-child', titulo: 'Consejo de Facultad', texto: clinicos && salud ? 'Aquí pones las fechas, ordenas los temas que te propone el equipo y escribes qué respondió el Consejo.' : 'Propón aquí los temas que necesitas llevar al Consejo, con sus evidencias. La jefe de posgrados los presenta, y la respuesta te llega aquí y al correo.' },
+    salud && { ver: '#areas .area:last-child', titulo: 'Salud Pública está en construcción', texto: TEXTO_SALUD_EN_CONSTRUCCION },
+    tieneConsejo_() && { ver: '#pestanas a[href="#consejo"]', titulo: 'Consejo de Facultad', texto: 'Propón aquí los temas que necesitas llevar al Consejo, con sus evidencias. La jefe de posgrados los presenta, y la respuesta te llega aquí y al correo.' },
     { ver: '#btn-nueva-tarea', titulo: 'Crea tareas para ti o para otra', texto: 'Cualquiera puede asignarle una tarea a otra persona del equipo. A ella le llega un correo, y a ti te avisa cuando la complete.' },
     { ver: '#tareas', titulo: 'Los colores te dicen qué va primero', texto: 'Cambian solos cada día. A las 7 a. m. te llega un correo con lo urgente, lo vencido, lo rojo y lo amarillo. Verde y Completadas las muestras solo si quieres.', extra: '<div class="guia-colores">' + chip('urgente', 'Urgente') + chip('vencida', 'Vencida') + chip('rojo', 'Hoy o en 1 a 3 días') + chip('amarillo', '4 a 7 días') + chip('verde', 'Más de 7 días') + chip('gris', 'Completada') + '</div>' },
     { ver: '#modos', titulo: 'Tablero o semana', texto: 'Mira tus tareas por color o día por día, como prefieras.' },
@@ -879,7 +951,7 @@ function abrirGuia_() {
   g.innerHTML = `<div class="guia-caja" role="dialog" aria-modal="true" aria-labelledby="guia-titulo" tabindex="-1">
     <h2 id="guia-titulo">Hola, ${esc(primerNombre(usuarioActual.nombre))}. Te doy la bienvenida a Mi día</h2>
     <p>Es el nuevo espacio donde nos unimos Posgrados Clínicos, Salud Pública, las asistentes administrativas y la jefe de posgrados, para tener nuestros pendientes al día.</p>
-    <p>Te lo muestro en un minuto. Esta guía sale solo esta vez.</p>
+    <p>${esJefe_() ? 'Te muestro todo lo que puedes hacer. Son unos dos minutos, y al final te espera una invitación.' : 'Te lo muestro en un minuto.'} Esta guía sale solo esta vez.</p>
     <div class="guia-abajo"><button type="button" class="boton fuerte" data-guia="1">Empezar</button><button type="button" class="guia-saltar" data-guia="fin">Saltar la guía</button></div></div>`;
   $('app').inert = true;
   g.hidden = false;
@@ -903,7 +975,7 @@ function pasoGuia_(i) {
   g.querySelector('.guia-caja').innerHTML = `<div class="guia-arriba"><span>Paso ${i + 1} de ${GU.pasos.length}</span>${ultimo ? '' : '<button type="button" class="guia-saltar" data-guia="fin">Saltar la guía</button>'}</div>
     <div class="guia-avance" aria-hidden="true">${GU.pasos.map((_, n) => `<i class="${n <= i ? 'hecho' : ''}"></i>`).join('')}</div>
     <div><h2 id="guia-titulo">${p.titulo}</h2><p style="margin-top:6px;">${p.texto}</p></div>${p.extra || ''}${p.tarjetas ? `<div class="guia-tarjetas">${tarjetasGuia_()}</div>` : ''}
-    <div class="guia-abajo">${i ? '<button type="button" class="boton" data-guia="-1">Atrás</button>' : '<span></span>'}<button type="button" class="boton fuerte" data-guia="${ultimo ? 'fin' : 1}">${ultimo ? 'Listo' : 'Siguiente'}</button></div>`;
+    <div class="guia-abajo">${i ? '<button type="button" class="boton" data-guia="-1">Atrás</button>' : '<span></span>'}<button type="button" class="boton fuerte" data-guia="${p.tablero ? 'tablero' : ultimo ? 'fin' : 1}">${p.tablero ? 'Contar mis ideas' : ultimo ? 'Listo' : 'Siguiente'}</button>${p.tablero ? '<button type="button" class="guia-saltar" data-guia="fin">Más tarde</button>' : ''}</div>`;
   const el = p.ver && document.querySelector(p.ver);
   if (el) window.scrollTo(0, Math.max(0, el.getBoundingClientRect().top + window.scrollY - (el.offsetHeight > innerHeight * .3 ? 24 : innerHeight * .25)));
   colocarGuia_();
@@ -947,7 +1019,16 @@ window.addEventListener('DOMContentLoaded', () => {
     const tarjeta = ev.target.closest('[data-tarjeta]');
     if (tarjeta) { verTarjetaGuia_(tarjeta.dataset.tarjeta); return; }
     const b = ev.target.closest('[data-guia]');
-    if (b) { if (b.dataset.guia === 'fin') terminarGuia_(); else pasoGuia_(GU.i + Number(b.dataset.guia)); }
+    if (b) { if (b.dataset.guia === 'fin') terminarGuia_(); else if (b.dataset.guia === 'tablero') { terminarGuia_(); ir('tablero'); } else pasoGuia_(GU.i + Number(b.dataset.guia)); }
+  });
+  $('vista-tablero').addEventListener('input', ev => { const i = ev.target.dataset.respuestaTb; if (i !== undefined) { TB.textos[i] = ev.target.value; $('error-tablero').textContent = ''; } });
+  $('vista-tablero').addEventListener('submit', ev => { ev.preventDefault(); enviarTablero_(); });
+  $('vista-tablero').addEventListener('click', ev => {
+    const idea = ev.target.closest('[data-idea]');
+    if (!idea) return;
+    const caja = $('vista-tablero').querySelector('textarea'), linea = '• ' + idea.dataset.idea;
+    if (!TB.textos[0].split('\n').includes(linea)) TB.textos[0] = (TB.textos[0].trimEnd() + '\n' + linea).trim();
+    caja.value = TB.textos[0]; $('error-tablero').textContent = '';
   });
   ['resize', 'scroll'].forEach(e => window.addEventListener(e, colocarGuia_, { passive: true }));
   // Con el botón Atrás el navegador puede mostrar una copia guardada: se vuelve a validar la sesión.
