@@ -1,0 +1,13 @@
+{
+  "name": "Mi día - Posgrados CES",
+  "short_name": "Mi día",
+  "start_url": "./",
+  "scope": "../",
+  "display": "browser",
+  "background_color": "#15284b",
+  "theme_color": "#15284b",
+  "icons": [
+    { "src": "icon-mi-dia-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-mi-dia-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
