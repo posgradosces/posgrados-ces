@@ -208,6 +208,8 @@
   .tb-fila { display: flex; justify-content: space-between; align-items: center; gap: 8px; } .tb-dos { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; font-weight: 700; } .tb-dos span { font-weight: 400; }
   .tb-leyenda { display: flex; gap: 14px; } .tb-leyenda i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; }
   .tb-idea { margin: 0; text-align: center; font-size: 14px; line-height: 1.5; }
+  .quienes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; } .quienes li { display: flex; justify-content: space-between; gap: 14px; max-width: 260px; } .quienes span { font-size: 12px; font-weight: 700; color: #823c00; } .quienes .lista span { color: #006100; }
+  .van { margin-top: 5px; font-size: 13px; color: var(--suave); }
   .guia-colores { display: flex; flex-wrap: wrap; gap: 6px; }
   @media (prefers-reduced-motion: reduce) { .guia-foco, #guia .guia-caja { transition: none !important; } }
 
@@ -658,9 +660,9 @@ function pintarMiDia_() {
     return;
   }
   const yo = usuarioActual.usuarioCorto;
-  const mias = MD.datos.tareas.filter(t => t.responsable === yo && (MD.filtro === 'todas' || (MD.filtro === 'yo') === (t.asignadaPor === yo)));
+  const mias = MD.datos.tareas.filter(t => t.responsable === yo && !t.antigua && (MD.filtro === 'todas' || (MD.filtro === 'yo') === (t.asignadaPor === yo)));
   $('tareas').innerHTML = (MD.error ? `<p class="error" style="margin-bottom:12px;">No se pudo actualizar: ${esc(MD.error)}</p>` : '') + (MD.modo === 'tablero' ? tablero_(mias) : semana_(mias));
-  pintarAsignadas_(MD.datos.tareas.filter(t => t.asignadaPor === yo && t.responsable !== yo));
+  pintarAsignadas_(MD.datos.tareas.filter(t => t.asignadaPor === yo && t.responsable !== yo && copiasTarea_(t)[0].id === t.id));
 }
 
 const porVence = (a, b) => a.vence.localeCompare(b.vence) || a.titulo.localeCompare(b.titulo, 'es');
@@ -679,6 +681,9 @@ function alternarExtra_(columna) {
   pintarMiDia_();
   document.querySelector(`[data-extra="${columna}"]`).focus({ preventScroll: true });
 }
+// Las copias de una tarea que se puso a varias personas (la mía va de última). Solo las ve completas quien la asignó.
+const copiasTarea_ = t => (t.grupo ? MD.datos.tareas.filter(x => x.grupo === t.grupo).sort((a, b) => (a.responsable === usuarioActual.usuarioCorto) - (b.responsable === usuarioActual.usuarioCorto) || a.nombreResponsable.localeCompare(b.nombreResponsable, 'es')) : [t]);
+const listaNombres_ = n => (n.length < 2 ? n.join('') : n.slice(0, -1).join(', ') + ' y ' + n[n.length - 1]);
 const colorTarea_ = t => (t.urgente ? 'urgente' : semaforo(t.vence).color);
 const chipsTarea_ = t => { const s = semaforo(t.vence); return t.completada ? '<span class="chip gris">Completada</span>' : (t.urgente ? '<span class="chip urgente">Urgente</span> ' : '') + `<span class="chip ${s.color}">${s.texto}</span>`; };
 
@@ -704,14 +709,14 @@ function tarjetaTarea_(t) {
     <div class="arriba"><span>${chipsTarea_(t)}</span><span>${t.asignadaPor === usuarioActual.usuarioCorto ? 'La agendé yo' : esc(primerNombre(t.nombreAsignadaPor))}</span></div>
     <h3>${esc(t.titulo)}</h3>
     ${t.descripcion ? `<p class="${t.descripcion.length > 170 ? 'larga' : ''}">${esc(t.descripcion)}</p>${t.descripcion.length > 170 ? '<button type="button" class="ver-mas" data-accion="mas" style="align-self:flex-start; background:none; padding:6px 0; color:#004e8c; font-size:13px; font-weight:700;">Ver todo</button>' : ''}` : ''}
-    ${extra ? `<p>${esc(extra)}</p>` : ''}
+    ${extra ? `<p>${esc(extra)}</p>` : ''}${(t.conQuienes || []).length ? `<p>También para ${esc(listaNombres_(t.conQuienes.map(primerNombre)))}. Tú completas la tuya.</p>` : ''}
     <div class="abajo">${botonesTarea_(t, ocupada)}</div></article>`;
 }
 
-function botonesTarea_(t, ocupada) {
+function botonesTarea_(t, ocupada, varias) {
   const dis = MD.ocupada ? 'disabled' : '';
   if (t.completada) return `<button type="button" class="boton" data-accion="reabrir" ${dis}>${ocupada ? 'Guardando…' : 'Deshacer'}</button>`;
-  return `<button type="button" class="boton" data-accion="completar" ${dis}>${ocupada ? 'Guardando…' : 'Completar'}</button>` +
+  return `<button type="button" class="boton" data-accion="completar" ${dis}>${ocupada ? 'Guardando…' : varias ? 'Completar todas' : 'Completar'}</button>` +
     (t.puedeEditar ? `<button type="button" class="boton" data-accion="editar" ${dis}>Editar</button>` : '');
 }
 
@@ -734,29 +739,35 @@ function semana_(mias) {
 function pintarAsignadas_(lista) {
   $('asignadas').hidden = !lista.length;
   if (!lista.length) return;
+  // Una tarea para varias personas ocupa un solo renglón, con quién va y quién falta.
+  lista = lista.map(t => {
+    const copias = copiasTarea_(t), faltan = copias.filter(x => !x.completada);
+    return copias.length < 2 ? t : Object.assign({}, faltan[0] || t, { copias, faltan });
+  });
   lista.sort((a, b) => (a.completada - b.completada) || (b.urgente - a.urgente) || porVence(a, b));
   $('asignadas').innerHTML = `<h2>Lo que asigné al equipo</h2><div class="tabla-caja"><table class="asignadas"><thead><tr><th>Tarea</th><th>Responsable</th><th>Vence</th><th>Estado</th><th></th></tr></thead><tbody>${lista.map(t => {
-    return `<tr data-tarea="${esc(t.id)}"><th scope="row">${esc(t.titulo)}</th><td>${esc(t.nombreResponsable)}</td><td style="white-space:nowrap;">${fechaCorta(t.vence)}</td>
-      <td>${chipsTarea_(t)}</td>
-      <td><div class="pastillas" style="flex-wrap:nowrap;">${botonesTarea_(t, MD.ocupada === t.id)}</div></td></tr>`;
+    return `<tr data-tarea="${esc(t.id)}"><th scope="row">${esc(t.titulo)}</th><td>${t.copias ? `<ul class="quienes">${t.copias.map(x => `<li class="${x.completada ? 'lista' : ''}">${x.responsable === usuarioActual.usuarioCorto ? 'Yo' : esc(x.nombreResponsable)}<span>${x.completada ? 'Lista' : 'Falta'}</span></li>`).join('')}</ul>` : esc(t.nombreResponsable)}</td><td style="white-space:nowrap;">${fechaCorta(t.vence)}</td>
+      <td>${chipsTarea_(t)}${t.copias && t.faltan.length ? `<div class="van">${t.copias.length - t.faltan.length} de ${t.copias.length} listas</div>` : ''}</td>
+      <td><div class="pastillas" style="flex-wrap:nowrap;">${botonesTarea_(t, MD.ocupada === t.id, t.copias)}</div></td></tr>`;
   }).join('')}</tbody></table></div>`;
 }
 
-async function accionTarea_(accion, id) {
+async function accionTarea_(accion, id, ids) {
   if (MD.ocupada) return null;
   MD.ocupada = id; MD.pedido++; pintarMiDia_();
-  const r = await llamarBackend(accion, { id });
+  const r = await llamarBackend(accion, ids ? { ids } : { id });
   MD.ocupada = '';
   if (!usuarioActual) return null;
   if (!r.ok) { pintarMiDia_(); mostrarMensaje(r.error, 'error'); return null; }
   aplicarDatos_(r);
   return r;
 }
-async function completar_(id) {
-  const r = await accionTarea_('completarTarea', id);
-  if (r) mostrarMensaje('Tarea completada.' + (r.siguiente ? ' La siguiente quedó para el ' + fechaLarga(r.siguiente) + '.' : ''), 'ok', () => reabrir_(id));
+// ids: solo cuando quien la asignó la completa por todas.
+async function completar_(id, ids) {
+  const r = await accionTarea_('completarTarea', id, ids);
+  if (r) mostrarMensaje((ids ? 'Tarea completada para todas.' : 'Tarea completada.') + (r.siguiente ? ' La siguiente quedó para el ' + fechaLarga(r.siguiente) + '.' : ''), 'ok', () => reabrir_(id, ids));
 }
-async function reabrir_(id) { if (await accionTarea_('reabrirTarea', id)) mostrarMensaje('La tarea volvió a pendientes.', 'ok'); }
+async function reabrir_(id, ids) { if (await accionTarea_('reabrirTarea', id, ids)) mostrarMensaje('La tarea volvió a pendientes.', 'ok'); }
 
 document.addEventListener('click', ev => {
   const b = ev.target.closest('#vista-tareas [data-accion], [data-ver], [data-extra], #filtros [data-v], #modos [data-v]');
@@ -771,20 +782,23 @@ document.addEventListener('click', ev => {
   }
   const caja = b.closest('[data-tarea]'), id = caja.dataset.tarea;
   if (b.dataset.accion === 'mas') { caja.querySelector('p.larga').classList.remove('larga'); b.remove(); }
-  if (b.dataset.accion === 'completar') completar_(id);
-  if (b.dataset.accion === 'reabrir') reabrir_(id);
+  const copias = caja.tagName === 'TR' ? copiasTarea_(MD.datos.tareas.find(x => x.id === id)) : [];   // en «Lo que asigné» el renglón es de todas
+  const ids = completada => (copias.length > 1 ? copias.filter(x => x.completada === completada).map(x => x.id) : undefined);
+  if (b.dataset.accion === 'completar') completar_(id, ids(false));
+  if (b.dataset.accion === 'reabrir') reabrir_(id, ids(true));
   if (b.dataset.accion === 'editar') editarTarea_(id);
 });
 
 // ---------- Crear y editar ----------
 function nuevaTarea() {
   if (!MD.datos) { mostrarMensaje('Espera a que carguen tus tareas.', 'error'); return; }
-  MD.form = { id: '', titulo: '', descripcion: '', responsable: usuarioActual.usuarioCorto, vence: '', relacionada: '', repite: 'no', urgente: false, avisoAsignar: true, avisoDiario: true, avisoCompletar: true };
+  MD.form = { id: '', titulo: '', descripcion: '', responsables: [usuarioActual.usuarioCorto], porDefecto: true, listas: [], vence: '', relacionada: '', repite: 'no', urgente: false, avisoAsignar: true, avisoDiario: true, avisoCompletar: true };
   ir('tarea');
 }
 function editarTarea_(id) {
   const t = MD.datos.tareas.find(x => x.id === id);
-  MD.form = Object.assign({}, t, { original: t.responsable });
+  const copias = t.asignadaPor === usuarioActual.usuarioCorto ? copiasTarea_(t) : [t], de = c => copias.filter(x => x.completada === c).map(x => x.responsable);
+  MD.form = Object.assign({}, t, { responsables: de(false), listas: de(true), original: copias.map(x => x.responsable), copias: copias.filter(x => !x.completada).map(x => x.id) });
   ir('tarea');
 }
 
@@ -792,12 +806,14 @@ function pintarFormulario_() {
   const f = MD.form, yo = usuarioActual.usuarioCorto;
   const equipo = MD.datos.equipo.slice().sort((a, b) => (b.id === yo) - (a.id === yo) || a.nombre.localeCompare(b.nombre, 'es'));
   $('vista-tarea').innerHTML = `
-    <div class="titulo"><div><h1>${f.id ? 'Editar tarea' : 'Nueva tarea'}</h1><p>Para ti o para cualquiera del equipo.</p></div></div>
+    <div class="titulo"><div><h1>${f.id ? 'Editar tarea' : 'Nueva tarea'}</h1><p>Para ti, para otra persona o para varias.</p></div></div>
     <div class="dos"><form class="tarjeta" id="form-tarea" novalidate>
       <label class="campo">Qué hay que hacer<input type="text" name="titulo" maxlength="140" autocomplete="off" value="${esc(f.titulo)}"></label>
       <label class="campo">Descripción (opcional)<textarea name="descripcion" rows="3" maxlength="2000">${esc(f.descripcion)}</textarea></label>
-      <fieldset><legend>Para quién</legend><div class="pastillas" role="radiogroup" aria-label="Para quién">${equipo.map(p =>
-        `<button type="button" class="pastilla" role="radio" data-para="${esc(p.id)}" aria-checked="${p.id === f.responsable}">${p.id === yo ? 'Yo' : esc(p.nombre)}</button>`).join('')}</div></fieldset>
+      <fieldset><legend>Para quién</legend><div class="pastillas" role="group" aria-label="Para quién">${equipo.map(p => f.listas.includes(p.id)
+        ? `<button type="button" class="pastilla" disabled>${p.id === yo ? 'Yo' : esc(p.nombre)}, ya la completó</button>`
+        : `<button type="button" class="pastilla" role="${MD.datos.paraVarias ? 'checkbox' : 'radio'}" data-para="${esc(p.id)}" aria-checked="${f.responsables.includes(p.id)}">${p.id === yo ? 'Yo' : esc(p.nombre)}</button>`).join('')}${MD.datos.paraVarias ? '<button type="button" class="boton" id="para-todas" style="min-height:40px;">Todo el equipo</button>' : ''}</div>
+        ${MD.datos.paraVarias ? '<p class="nota" id="nota-varias"></p>' : ''}</fieldset>
       <label class="casilla"><input type="checkbox" name="urgente" ${f.urgente ? 'checked' : ''}><span><strong>Es urgente.</strong> Sale de primera, en vinotinto, sin importar la fecha.</span></label>
       <div class="tres">
         <label class="campo">Vence<input type="date" name="vence" min="${f.vence && f.vence < hoyMD() ? f.vence : hoyMD()}" value="${esc(f.vence)}"></label>
@@ -812,18 +828,31 @@ function pintarFormulario_() {
       <p class="error" id="error-tarea" role="alert"></p>
       <div class="pastillas"><button class="boton fuerte" id="guardar-tarea">${f.id ? 'Guardar cambios' : 'Guardar tarea'}</button>
         <button type="button" class="boton" onclick="cerrarFormulario_()">Cancelar</button>
-        ${f.id ? '<button type="button" class="boton" id="eliminar-tarea" style="margin-left:auto; color:#9C0006;" onclick="eliminarTarea_()">Eliminar</button>' : ''}</div>
+        ${f.id ? '<button type="button" class="boton" id="eliminar-tarea" style="margin-left:auto; color:#9C0006;" onclick="eliminarTarea_()">' + (f.copias.length > 1 ? 'Eliminar para todas' : 'Eliminar') + '</button>' : ''}</div>
     </form><aside id="vista-correo"></aside></div>`;
   const form = $('form-tarea');
   form.addEventListener('input', () => { $('error-tarea').textContent = ''; leerFormulario_(); pintarVistaCorreo_(); });
   form.addEventListener('submit', ev => { ev.preventDefault(); guardarTarea_(); });
   form.querySelectorAll('[data-para]').forEach(b => b.addEventListener('click', () => {
-    MD.form.responsable = b.dataset.para;
-    form.querySelectorAll('[data-para]').forEach(x => x.setAttribute('aria-checked', x === b));
-    pintarVistaCorreo_();
+    const id = b.dataset.para, f = MD.form;
+    // «Yo» viene marcado al empezar: si lo primero que toca es otra persona, la tarea es para ella.
+    if (!MD.datos.paraVarias || (f.porDefecto && id !== yo)) f.responsables = [id];
+    else f.responsables = f.responsables.includes(id) ? f.responsables.filter(x => x !== id) : f.responsables.concat(id);
+    f.porDefecto = false;
+    marcarPara_();
   }));
+  if ($('para-todas')) $('para-todas').addEventListener('click', () => {
+    const f = MD.form, todas = equipo.map(p => p.id).filter(x => !f.listas.includes(x));
+    f.responsables = f.responsables.length === todas.length ? [] : todas; f.porDefecto = false;
+    marcarPara_();
+  });
   pintarVistaCorreo_();
   form.elements.titulo.focus({ preventScroll: true });
+}
+function marcarPara_() {
+  $('form-tarea').querySelectorAll('[data-para]').forEach(x => x.setAttribute('aria-checked', MD.form.responsables.includes(x.dataset.para)));
+  $('error-tarea').textContent = '';
+  pintarVistaCorreo_();
 }
 function leerFormulario_() {
   const e = $('form-tarea').elements;
@@ -832,15 +861,17 @@ function leerFormulario_() {
 }
 
 function pintarVistaCorreo_() {
-  const f = MD.form, para = MD.datos.equipo.find(p => p.id === f.responsable), esYo = f.responsable === usuarioActual.usuarioCorto;
+  const f = MD.form, otras = MD.datos.equipo.filter(p => f.responsables.includes(p.id) && p.id !== usuarioActual.usuarioCorto), sinCorreo = otras.filter(p => !p.conCorreo), esYo = !otras.length;
+  const yo = MD.datos.equipo.find(p => p.id === usuarioActual.usuarioCorto), cuantas = f.responsables.length + f.listas.length;
+  if ($('nota-varias')) $('nota-varias').textContent = cuantas > 1 ? 'Es para ' + cuantas + ' personas. Cada una completa la suya, y tú ves quién va y quién falta.' : 'Puedes elegir a varias personas.';
   document.querySelectorAll('[data-solo-otra]').forEach(x => { x.hidden = esYo; });
-  $('nota-correo').textContent = para && !para.conCorreo
-    ? (esYo ? 'Todavía no tienes correo registrado, así que no te llegarán avisos.' : primerNombre(para.nombre) + ' no tiene correo registrado: verá la tarea en Mi día, pero no le llegará el aviso.') + (usuarioActual.administra ? ' Se agrega en Personas y accesos.' : ' Lo agrega una administradora en Personas y accesos.')
+  $('nota-correo').textContent = (esYo ? yo && f.responsables.length && !yo.conCorreo : sinCorreo.length)
+    ? (esYo ? 'Todavía no tienes correo registrado, así que no te llegarán avisos.' : sinCorreo.length === 1 ? primerNombre(sinCorreo[0].nombre) + ' no tiene correo registrado: verá la tarea en Mi día, pero no le llegará el aviso.' : listaNombres_(sinCorreo.map(p => primerNombre(p.nombre))) + ' no tienen correo registrado: verán la tarea en Mi día, pero no les llegará el aviso.') + (usuarioActual.administra ? ' Se agrega en Personas y accesos.' : ' Lo agrega una administradora en Personas y accesos.')
     : '';
   const s = f.vence ? semaforo(f.vence) : null;
-  const muestra = !esYo && para && (!f.id || f.responsable !== f.original) && f.avisoAsignar && para.conCorreo;
+  const avisa = f.avisoAsignar ? otras.filter(p => p.conCorreo && (!f.id || !f.original.includes(p.id))) : [], para = avisa[0], muestra = !!para;
   $('vista-correo').innerHTML = (muestra ? `<h2 style="font-size:17px;">Así le llega el aviso</h2>
-    <div class="correo"><div class="sobre">Para: <strong>${esc(para.nombre)}</strong><br>Asunto: <strong>Nueva tarea${f.urgente ? ' urgente' : ''}: ${esc(f.titulo || '…')}</strong></div><div class="cabeza">Posgrados CES</div>
+    <div class="correo"><div class="sobre">Para: <strong>${esc(listaNombres_(avisa.map(p => p.nombre)))}</strong><br>Asunto: <strong>Nueva tarea${f.urgente ? ' urgente' : ''}: ${esc(f.titulo || '…')}</strong></div><div class="cabeza">Posgrados CES</div>
       <div>Hola, ${esc(primerNombre(para.nombre))}. ${esc(usuarioActual.nombre)} te asignó una tarea${f.urgente ? ' urgente' : ''}:<h3>${esc(f.titulo || '…')}</h3>${f.descripcion ? `<p>${esc(f.descripcion)}</p>` : ''}${f.urgente ? '<span class="chip urgente">Urgente</span> ' : ''}${s ? `<span class="chip ${s.color}">${s.texto}</span>` : ''}</div></div>` : '') +
     `<div class="tarjeta"><h2>Resumen de las 7 a. m.</h2><p class="nota">Un solo correo con lo urgente, lo vencido, lo rojo y lo amarillo de cada persona, para no llenar la bandeja. Si no hay nada, no llega. Tampoco sale en festivos ni fines de semana.</p></div>`;
 }
@@ -850,27 +881,27 @@ function cerrarFormulario_() { const v = MD.form && MD.form.volver; MD.form = nu
 async function guardarTarea_() {
   leerFormulario_();
   const f = MD.form, boton = $('guardar-tarea'), error = $('error-tarea');
-  error.textContent = f.titulo.trim().length < 3 ? 'Escribe qué hay que hacer.' : !f.vence ? 'Elige la fecha en que vence.' : '';
+  error.textContent = f.titulo.trim().length < 3 ? 'Escribe qué hay que hacer.' : !f.responsables.length ? 'Elige para quién es la tarea.' : !f.vence ? 'Elige la fecha en que vence.' : '';
   if (error.textContent || boton.disabled) return;
   boton.disabled = true; boton.textContent = 'Guardando…'; MD.pedido++;
-  const r = await llamarBackend('guardarTarea', { id: f.id, titulo: f.titulo, descripcion: f.descripcion, responsable: f.responsable, vence: f.vence, relacionada: f.relacionada, repite: f.repite, urgente: f.urgente, avisoAsignar: f.avisoAsignar, avisoDiario: f.avisoDiario, avisoCompletar: f.avisoCompletar });
+  const r = await llamarBackend('guardarTarea', { id: f.id, titulo: f.titulo, descripcion: f.descripcion, responsable: f.responsables[0], responsables: f.responsables, vence: f.vence, relacionada: f.relacionada, repite: f.repite, urgente: f.urgente, avisoAsignar: f.avisoAsignar, avisoDiario: f.avisoDiario, avisoCompletar: f.avisoCompletar });
   if (!usuarioActual) return;
   if (!r.ok) { boton.disabled = false; boton.textContent = f.id ? 'Guardar cambios' : 'Guardar tarea'; error.textContent = r.error; return; }
   aplicarDatos_(r);
   cerrarFormulario_();
-  const escondida = f.responsable === usuarioActual.usuarioCorto && colorTarea_(f) === 'verde' && !columnasExtra_().includes('verde');
-  mostrarMensaje((f.id ? 'Cambios guardados.' : 'Tarea guardada.') + (r.correo === 'enviado' ? ' El aviso salió al correo.' : r.correo === 'fallo' ? ' El correo de aviso no salió, pero la tarea sí quedó en su Mi día.' : '') + (escondida ? ' Quedó en Verde, que ahora no estás mostrando.' : ''), 'ok');
+  const escondida = f.responsables.includes(usuarioActual.usuarioCorto) && colorTarea_(f) === 'verde' && !columnasExtra_().includes('verde');
+  mostrarMensaje((f.id ? 'Cambios guardados.' : r.personas > 1 ? 'Tarea guardada para ' + r.personas + ' personas.' : 'Tarea guardada.') + (r.correo === 'enviado' ? ' El aviso salió al correo.' : r.correo === 'fallo' ? (r.personas > 1 ? ' Algún correo de aviso no salió, pero la tarea sí quedó en el Mi día de cada una.' : ' El correo de aviso no salió, pero la tarea sí quedó en su Mi día.') : '') + (escondida ? ' Quedó en Verde, que ahora no estás mostrando.' : ''), 'ok');
 }
 
 async function eliminarTarea_() {
-  const id = MD.form.id, boton = $('eliminar-tarea');
+  const { id, copias } = MD.form, ids = copias.length > 1 ? copias : undefined, boton = $('eliminar-tarea');
   boton.disabled = true; boton.textContent = 'Eliminando…'; MD.pedido++;
-  const r = await llamarBackend('eliminarTarea', { id });
+  const r = await llamarBackend('eliminarTarea', ids ? { ids } : { id });
   if (!usuarioActual) return;
-  if (!r.ok) { boton.disabled = false; boton.textContent = 'Eliminar'; $('error-tarea').textContent = r.error; return; }
+  if (!r.ok) { boton.disabled = false; boton.textContent = ids ? 'Eliminar para todas' : 'Eliminar'; $('error-tarea').textContent = r.error; return; }
   aplicarDatos_(r);
   cerrarFormulario_();
-  mostrarMensaje('Tarea eliminada.', 'ok', () => reabrir_(id));
+  mostrarMensaje(ids ? 'Tarea eliminada para todas.' : 'Tarea eliminada.', 'ok', () => reabrir_(id, ids));
 }
 
 // ============================================================
@@ -994,7 +1025,7 @@ function pasosGuia_() {
     { ver: '#espacios', titulo: 'Todo empieza en Mi día', texto: 'Entras con una sola clave. Desde esta barra pasas a Posgrados Clínicos y a Salud Pública, y vuelves aquí cuando quieras.' },
     { ver: '#areas .area:first-child', titulo: 'Posgrados Clínicos', texto: 'Ves de una vez los campos pendientes y negados. El botón te lleva a Gestión Operativa.' },
     { ver: '#areas .area:last-child', titulo: 'Salud Pública está en construcción', texto: 'Lo armaremos con sus coordinadoras, que nos dirán cómo lo necesitan. Tú verás los dos espacios.' },
-    { ver: '#btn-nueva-tarea', titulo: 'Crea y asigna tareas', texto: 'Para ti o para cualquiera del equipo.', extra: lista('Márcala como <strong>urgente</strong> si va primero.', 'Puede repetirse cada semana, mes o semestre.', 'A la persona le llega un correo, y a ti te avisa cuando la complete.', 'Lo que asignaste queda al final de esta página, para hacerle seguimiento.') },
+    { ver: '#btn-nueva-tarea', titulo: 'Crea y asigna tareas', texto: 'Para ti, para otra persona o para varias.', extra: lista('Si es para varias, cada una completa la suya y tú ves <strong>quién va y quién falta</strong>.', 'Márcala como <strong>urgente</strong> si va primero.', 'Puede repetirse cada semana, mes o semestre.', 'A la persona le llega un correo, y a ti te avisa cuando la complete.', 'Lo que asignaste queda al final de esta página, para hacerle seguimiento.') },
     { ver: '#tareas', titulo: 'Los colores te dicen qué va primero', texto: 'Cambian solos cada día. A las 7 a. m. te llega un correo con lo urgente, lo vencido, lo rojo y lo amarillo. Verde y Completadas las muestras solo si quieres.', extra: '<div class="guia-colores">' + chip('urgente', 'Urgente') + chip('vencida', 'Vencida') + chip('rojo', 'Hoy o en 1 a 3 días') + chip('amarillo', '4 a 7 días') + chip('verde', 'Más de 7 días') + chip('gris', 'Completada') + '</div>' },
     { ver: '#modos', titulo: 'Tablero o semana', texto: 'Mira tus tareas por color o día por día, como prefieras.' },
     { ver: '#pestanas a[href="#consejo"]', titulo: 'Consejo de Facultad: antes de la reunión', texto: 'Este espacio lo manejas tú.', extra: lista('Pones las <strong>fechas</strong>, y a las coordinadoras les llega un correo.', 'Ellas proponen <strong>temas</strong> con sus evidencias. Tú agregas los tuyos, que solo ves tú.', 'Los <strong>ordenas</strong> o los pasas a otro Consejo.', 'Dos días antes te llega el <strong>orden del día</strong> al correo.') },
@@ -1009,7 +1040,7 @@ function pasosGuia_() {
     clinicos && { ver: '#areas .area:first-child', titulo: 'Tu punto de trabajo', texto: 'Ves de una vez lo que está pendiente en Gestión Operativa. El botón te lleva allá, con todo lo que ya conoces.' },
     salud && { ver: '#areas .area:last-child', titulo: 'Salud Pública está en construcción', texto: TEXTO_SALUD_EN_CONSTRUCCION },
     tieneConsejo_() && { ver: '#pestanas a[href="#consejo"]', titulo: 'Consejo de Facultad', texto: 'Propón aquí los temas que necesitas llevar al Consejo, con sus evidencias. La jefe de posgrados los presenta, y la respuesta te llega aquí y al correo.' },
-    { ver: '#btn-nueva-tarea', titulo: 'Crea tareas para ti o para otra', texto: 'Cualquiera puede asignarle una tarea a otra persona del equipo. A ella le llega un correo, y a ti te avisa cuando la complete.' },
+    { ver: '#btn-nueva-tarea', titulo: 'Crea tareas para ti o para otras', texto: 'Cualquiera puede asignarle una tarea a una o a varias personas del equipo. Les llega un correo, cada una completa la suya, y a ti te avisa.' },
     { ver: '#tareas', titulo: 'Los colores te dicen qué va primero', texto: 'Cambian solos cada día. A las 7 a. m. te llega un correo con lo urgente, lo vencido, lo rojo y lo amarillo. Verde y Completadas las muestras solo si quieres.', extra: '<div class="guia-colores">' + chip('urgente', 'Urgente') + chip('vencida', 'Vencida') + chip('rojo', 'Hoy o en 1 a 3 días') + chip('amarillo', '4 a 7 días') + chip('verde', 'Más de 7 días') + chip('gris', 'Completada') + '</div>' },
     { ver: '#modos', titulo: 'Tablero o semana', texto: 'Mira tus tareas por color o día por día, como prefieras.' },
     tieneConsejo_() && (clinicos
@@ -1434,7 +1465,7 @@ const accionesCF_ = {
     if (!MD.datos) { mostrarMensaje('Espera a que carguen las tareas.', 'error'); return; }
     nuevaTarea();
     Object.assign(MD.form, { titulo: ('Seguimiento: ' + t.titulo).slice(0, 140), descripcion: respuestaCF_(t), relacionada: 'Consejo de Facultad', volver: 'consejo' });
-    if (MD.datos.equipo.some(p => p.id === t.propuestoPor)) MD.form.responsable = t.propuestoPor;
+    if (MD.datos.equipo.some(p => p.id === t.propuestoPor)) { MD.form.responsables = [t.propuestoPor]; MD.form.porDefecto = false; }
     pintarFormulario_();
   }
 };
