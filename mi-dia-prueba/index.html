@@ -126,9 +126,14 @@
   .asignadas { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(330px, 100%), 1fr)); align-items: start; gap: 10px; padding: 4px 14px 14px; } .asignadas .ver-mas { grid-column: 1 / -1; justify-self: start; }
   .aviso.previa { background: #e1effb; color: #15284b; }
   .linea { display: flex; flex-direction: column; gap: 10px; } .linea > label { font-size: 13px; font-weight: 700; color: var(--azul-ces); }
+  .linea .nota { margin: 0; } .linea .error:empty { display: none; }
+  .notas { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; } .notas .tarea .abre { font-size: 15px; line-height: 1.45; font-weight: 600; color: var(--azul-ces); }
+  .notas .hechas .tarea .abre { font-weight: 500; color: var(--suave); text-decoration: line-through; } .notas .hechas .hecha svg { color: white; background: #006100; border-color: #006100; }
+  .nota-editar { display: flex; flex-direction: column; gap: 10px; padding: 12px 14px 14px; } .nota-editar textarea { width: 100%; }
+  #pestanas .cuantas { margin-left: 7px; padding: 1px 8px; border-radius: 999px; background: var(--azul-suave, #e6edf6); font-size: 12px; font-weight: 700; }
   .linea-fila { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px; }
-  #linea, #buscar, .avance-nuevo input, .espera-form input { min-height: 46px; padding: 10px 14px; border: 1px solid #8296ae; border-radius: 10px; background: white; color: var(--texto); font-size: 16px; line-height: 24px; }
-  #linea { flex: 1 1 260px; min-width: 0; height: 46px; resize: none; } #buscar { width: 100%; }
+  #linea, #nota-nueva, #nota-texto, #buscar, .avance-nuevo input, .espera-form input { min-height: 46px; padding: 10px 14px; border: 1px solid #8296ae; border-radius: 10px; background: white; color: var(--texto); font-size: 16px; line-height: 24px; }
+  #nota-texto { font-family: inherit; resize: vertical; } #linea, #nota-nueva { font-family: inherit; flex: 1 1 260px; min-width: 0; height: 46px; resize: none; } #buscar { width: 100%; }
   .lee { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13px; color: var(--suave); } .lee + .lee { margin-top: 7px; } .lee .chip { background: #e9eff6; color: var(--azul-ces); white-space: normal; overflow-wrap: anywhere; } .lee .chip.urgente { background: #7a1230; color: white; }
   .lee button { min-height: 40px; padding: 0 12px; border-radius: 999px; background: #e9eff6; color: var(--azul-ces); font-size: 13px; font-weight: 700; text-align: left; }
   .avances { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; } .avances li { background: #eef3f9; border-radius: 9px; padding: 8px 11px; font-size: 13px; line-height: 1.45; } .avances small { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; color: #46566b; } .avances button { background: none; color: #004e8c; font-size: 12px; font-weight: 700; text-decoration: underline; min-height: 28px; }
@@ -345,6 +350,18 @@
     </div>
 
     <div class="vista" id="vista-tarea" hidden></div>
+
+    <div class="vista" id="vista-notas" hidden>
+      <div class="titulo"><div><h1>Para no olvidar</h1><p>Lo que no tiene fecha ni prioridad. Solo lo ves tú en Mi día.</p></div></div>
+      <form class="tarjeta linea" id="form-nota" novalidate>
+        <label for="nota-nueva">Anotar</label>
+        <div class="linea-fila"><textarea id="nota-nueva" rows="1" maxlength="6000" placeholder="Lo que no quieres olvidar"></textarea>
+          <button class="boton lima" id="guardar-nota">Anotar</button></div>
+        <p class="nota">Si pegas una lista, queda una nota por renglón.</p>
+        <p class="error" id="error-nota" role="alert"></p>
+      </form>
+      <div id="notas" aria-live="polite"></div>
+    </div>
 
     <div class="vista" id="vista-consejo" hidden></div>
 
@@ -565,6 +582,7 @@ function cerrarSesion(mensaje) {
   sessionStorage.removeItem(CLAVE_SESION);
   Object.assign(MD, { datos: null, error: '', resumen: null, form: null, ocupada: '', verAsignadas: false, verCarga: false, verAsistentes: false, modo: 'tablero', busca: '', mes: '', dia: '', borradores: {}, esperando: '' });
   $('linea').value = ''; $('buscar').value = ''; pintarLinea_();
+  Object.assign(NO, { editando: null, verHechas: false, pestanas: '' }); $('nota-nueva').value = ''; $('error-nota').textContent = ''; altoNota_();
   MD.abiertas.clear(); MD.verTodas.clear();
   limpiarConsejo_();
   Object.assign(TB, { datos: null, textos: null, piezas: [], error: '', ocupado: false });
@@ -591,6 +609,7 @@ function vistaActual_() {
   if (v === 'salud' && usuarioActual.areas.includes('salud')) return v;
   if (v === 'personas' && usuarioActual.administra) return v;
   if (v === 'consejo' && tieneConsejo_()) return v;
+  if (v === 'notas' && (!MD.datos || conNotas_())) return v;
   if (v === 'tablero' && esJefe_()) return v;
   if (v === 'clave') return v;
   if (v === 'tarea' && MD.form) return v;
@@ -604,7 +623,7 @@ function ir(vista) {
 function mostrarVista() {
   if (!usuarioActual) return;
   const v = vistaActual_(), libre = !usuarioActual.debeCambiarClave;
-  ['tareas', 'tarea', 'consejo', 'tablero', 'salud', 'personas', 'clave'].forEach(x => { $('vista-' + x).hidden = x !== v; });
+  ['tareas', 'tarea', 'notas', 'consejo', 'tablero', 'salud', 'personas', 'clave'].forEach(x => { $('vista-' + x).hidden = x !== v; });
   $('barra').classList.toggle('salud', v === 'salud');
   $('btn-personas').hidden = !libre || !usuarioActual.administra;
   $('btn-mi-clave').hidden = !libre;
@@ -613,17 +632,113 @@ function mostrarVista() {
   $('espacios').innerHTML = enlace('#', 'Mi día', v !== 'salud') +
     (usuarioActual.areas.includes('clinicos') ? enlace(URL_GESTION_CLINICOS, 'Posgrados Clínicos') : '') +
     (usuarioActual.areas.includes('salud') ? enlace('#salud', 'Salud Pública', v === 'salud') : '');
-  $('pestanas').hidden = !libre || !tieneConsejo_() || !['tareas', 'tarea', 'consejo', 'tablero'].includes(v);
-  $('pestanas').innerHTML = enlace('#', 'Mis tareas', v === 'tareas' || v === 'tarea') + enlace('#consejo', 'Consejo de Facultad', v === 'consejo') +
-    (esJefe_() ? enlace('#tablero', 'Mi tablero', v === 'tablero') : '');
+  pintarPestanas_();
   window.scrollTo(0, 0);
   if (v === 'tareas') { pintarMiDia_(); cargarMiDia_(); }
   else if (v === 'salud') $('texto-salud').textContent = usuarioActual.areas.includes('clinicos') ? 'Lo armaremos con sus coordinadoras, que nos dirán cómo lo necesitan.' : TEXTO_SALUD_EN_CONSTRUCCION;
   else if (v === 'tarea') pintarFormulario_();
+  else if (v === 'notas') { NO.editando = null; pintarNotas_(); cargarMiDia_(); }
   else if (v === 'consejo') { pintarConsejo_(); cargarConsejo_(); if (!MD.datos) cargarMiDia_(); }
   else if (v === 'tablero') { pintarTablero_(); if (!TB.datos) cargarTablero_(); }
   else if (v === 'personas') abrirPersonas();
   else if (v === 'clave') abrirMiClave();
+}
+
+function pintarPestanas_() {
+  const v = vistaActual_(), enlace = (href, texto, actual) => `<a href="${href}" ${actual ? 'aria-current="page"' : ''}>${texto}</a>`;
+  const abiertas = conNotas_() ? MD.datos.notas.filter(n => !n.hecha).length : 0;
+  $('pestanas').hidden = usuarioActual.debeCambiarClave || !(tieneConsejo_() || conNotas_()) || !['tareas', 'tarea', 'notas', 'consejo', 'tablero'].includes(v);
+  const html = enlace('#', 'Mis tareas', v === 'tareas' || v === 'tarea') +
+    (conNotas_() ? enlace('#notas', 'Para no olvidar' + (abiertas ? `<span class="cuantas">${abiertas}</span>` : ''), v === 'notas') : '') +
+    (tieneConsejo_() ? enlace('#consejo', 'Consejo de Facultad', v === 'consejo') : '') +
+    (esJefe_() ? enlace('#tablero', 'Mi tablero', v === 'tablero') : '');
+  if (NO.pestanas !== html || !$('pestanas').innerHTML) { NO.pestanas = html; $('pestanas').innerHTML = html; }
+}
+
+// ============================================================
+// PARA NO OLVIDAR — notas propias, sin fecha ni prioridad
+// ============================================================
+const NO = { editando: null, verHechas: false, pestanas: '' };
+const conNotas_ = () => !!(MD.datos && MD.datos.notas);
+const CHULO_MD = '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 5"/></svg>';
+function pintarNotas_() {
+  const c = $('notas'), foco = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.nota : '';
+  $('form-nota').hidden = !MD.datos;
+  if (!MD.datos) {
+    c.innerHTML = MD.error ? `<div class="tarjeta"><p class="error">${esc(MD.error)}</p><button type="button" class="boton" style="margin-top:12px;" onclick="MD.error=''; pintarNotas_(); cargarMiDia_();">Volver a intentar</button></div>` : '<p class="vacio">Cargando tus notas…</p>';
+    return;
+  }
+  const abiertas = MD.datos.notas.filter(n => !n.hecha).reverse(), hechas = MD.datos.notas.filter(n => n.hecha).sort((a, b) => b.hechaEn.localeCompare(a.hechaEn));
+  c.innerHTML = '<div class="notas">' + (abiertas.map(notaHtml_).join('') || '<p class="vacio">No tienes nada anotado. Escribe aquí eso que siempre terminas apuntando en un papel.</p>') +
+    (hechas.length ? `<div><button type="button" class="pastilla" data-nota="ver-hechas" aria-expanded="${NO.verHechas}">Ya hechas · ${hechas.length}</button></div>` + (NO.verHechas ? '<div class="notas"><div class="notas hechas">' + hechas.map(notaHtml_).join('') + '</div><p class="nota">Se muestran las de los últimos 30 días.</p></div>' : '') : '') + '</div>';
+  const n = NO.editando && $('nota-texto') ? null : foco && Array.from(c.querySelectorAll('[data-nota]')).find(x => x.dataset.nota === foco);
+  if (n) n.focus({ preventScroll: true });
+}
+function notaHtml_(n) {
+  if (NO.editando && NO.editando.id === n.id) return `<article class="tarea"><form class="nota-editar" id="form-nota-editar" novalidate><textarea id="nota-texto" rows="3" maxlength="500" aria-label="Editar la nota">${esc(NO.editando.texto)}</textarea>
+    <div class="abajo"><button class="boton fuerte">Guardar</button><button type="button" class="boton" data-nota="fecha">Ponerle fecha</button><button type="button" class="boton" data-nota="cancelar">Cancelar</button><button type="button" class="boton" data-nota="quitar" style="margin-left:auto; color:#9C0006;">Quitar</button></div></form></article>`;
+  return `<article class="tarea"><div class="renglon"><button type="button" class="hecha" data-nota="marcar ${esc(n.id)}" aria-pressed="${n.hecha}" aria-label="${n.hecha ? 'Volver a dejarla pendiente' : 'Marcar como hecha'}: ${esc(n.texto)}" title="${n.hecha ? 'Volver a dejarla pendiente' : 'Ya la hice'}">${CHULO_MD}</button>
+    ${n.hecha ? `<span class="abre">${esc(n.texto)}</span>` : `<button type="button" class="abre" data-nota="abrir ${esc(n.id)}">${esc(n.texto)}</button>`}</div></article>`;
+}
+// El cambio se ve de una vez. Si no se pudo guardar, vuelve a como estaba.
+async function cambiarNotas_(ids, cambio, mensaje, alDeshacer) {
+  const antes = MD.datos.notas;
+  MD.datos.notas = cambio.estado === 'Eliminada' ? antes.filter(n => !ids.includes(n.id)) : antes.map(n => (!ids.includes(n.id) ? n : Object.assign({}, n, cambio.texto === undefined ? { hecha: cambio.estado === 'Hecha', hechaEn: '9' } : { texto: cambio.texto })));
+  pintarPestanas_(); pintarNotas_();
+  if (mensaje) mostrarMensaje(mensaje, 'ok', alDeshacer);
+  const pedido = ++MD.pedido;
+  const r = await llamarBackend('cambiarNotas', Object.assign({ ids: ids }, cambio));
+  if (!usuarioActual) return false;
+  if (!r.ok) { MD.pedido = Math.max(MD.pedido, pedido) + 1; mostrarMensaje(r.error, 'error'); if (pedido === MD.pedido - 1) { MD.datos.notas = antes; pintarPestanas_(); pintarNotas_(); } cargarMiDia_(); return false; }
+  if (pedido === MD.pedido) aplicarDatos_(r);
+  return true;
+}
+const lineasDe_ = texto => texto.split('\n').map(x => x.replace(/^\s*(?:[•*·-]|\d{1,2}[.)])\s+/, '').trim()).filter(Boolean);
+function altoNota_() { const c = $('nota-nueva'); c.style.height = c.value.includes('\n') ? Math.min(c.value.split('\n').length * 24 + 22, 230) + 'px' : ''; }
+async function guardarNotas_() {
+  const textos = lineasDe_($('nota-nueva').value), boton = $('guardar-nota');
+  $('error-nota').textContent = '';
+  if (!textos.length) { $('nota-nueva').focus(); return; }
+  const larga = textos.findIndex(t => t.length > 500);
+  if (larga !== -1) { $('error-nota').textContent = 'El renglón ' + (larga + 1) + ' tiene más de 500 letras. Acórtalo o pártelo en dos.'; return; }
+  if (boton.disabled) return;
+  boton.disabled = $('nota-nueva').readOnly = true; boton.textContent = 'Guardando…';
+  const pedido = ++MD.pedido, r = await llamarBackend('guardarNotas', { textos: textos });
+  boton.disabled = $('nota-nueva').readOnly = false; boton.textContent = 'Anotar';
+  if (!usuarioActual) return;
+  if (!r.ok) { $('error-nota').textContent = r.error; return; }
+  $('nota-nueva').value = ''; altoNota_();
+  if (pedido === MD.pedido) aplicarDatos_(r); else cargarMiDia_();
+  mostrarMensaje(textos.length === 1 ? 'Anotado.' : textos.length + ' notas guardadas.', 'ok', () => cambiarNotas_(r.idsNotas, { estado: 'Eliminada' }));
+}
+function guardarEdicionNota_() {
+  const { id, texto } = NO.editando, limpio = texto.replace(/\s+/g, ' ').trim(), n = MD.datos.notas.find(x => x.id === id);
+  if (!limpio) { $('nota-texto').focus(); return; }
+  NO.editando = null;
+  if (!n || n.texto === limpio) pintarNotas_(); else cambiarNotas_([id], { texto: limpio }, 'Nota guardada.');
+}
+// Una nota que ya tiene fecha pasa a ser tarea. La nota sale de aquí solo cuando la tarea quedó guardada.
+function notaATarea_() {
+  const { id, texto } = NO.editando, limpio = texto.replace(/\s+/g, ' ').trim();
+  nuevaTarea();
+  Object.assign(MD.form, limpio.length > 140 ? { titulo: limpio.slice(0, 137) + '…', descripcion: limpio } : { titulo: limpio }, { deNota: id, volver: 'notas' });
+  pintarFormulario_();
+  $('form-tarea').elements.vence.focus({ preventScroll: true });
+}
+function clicNotas_(ev) {
+  const b = ev.target.closest('[data-nota]');
+  if (!b) return;
+  const [que, id] = b.dataset.nota.split(' ');
+  if (que === 'ver-hechas') { NO.verHechas = !NO.verHechas; pintarNotas_(); }
+  else if (que === 'marcar') {
+    const n = MD.datos.notas.find(x => x.id === id), pasa = n.hecha ? 'Activa' : 'Hecha';
+    cambiarNotas_([id], { estado: pasa }, n.hecha ? 'Volvió a tu lista.' : 'Hecha.', n.hecha ? undefined : () => cambiarNotas_([id], { estado: 'Activa' }));
+  } else if (que === 'abrir') {
+    NO.editando = { id: id, texto: MD.datos.notas.find(x => x.id === id).texto }; pintarNotas_();
+    const c = $('nota-texto'); c.focus({ preventScroll: true }); c.setSelectionRange(c.value.length, c.value.length);
+  } else if (que === 'cancelar') { NO.editando = null; pintarNotas_(); }
+  else if (que === 'fecha') notaATarea_();
+  else if (que === 'quitar') { const x = NO.editando.id; NO.editando = null; cambiarNotas_([x], { estado: 'Eliminada' }, 'Nota quitada.', () => cambiarNotas_([x], { estado: 'Activa' })); }
 }
 
 // ============================================================
@@ -656,7 +771,7 @@ async function cargarMiDia_() {
   const conResumen = usuarioActual.areas.includes('clinicos');
   leerBackend('miDia').then(r => {
     if (!usuarioActual || pedido !== MD.pedido) return;
-    if (r.ok) aplicarDatos_(r); else { MD.error = r.error; pintarMiDia_(); }
+    if (r.ok) aplicarDatos_(r); else { MD.error = r.error; pintarMiDia_(); if (!$('vista-notas').hidden && !MD.datos) pintarNotas_(); }
   });
   if (conResumen) {
     const r = await leerBackend('resumenClinicos');
@@ -666,7 +781,9 @@ async function cargarMiDia_() {
 function aplicarDatos_(r) {
   MD.datos = r; MD.error = '';
   if (r.guiaPendiente) setTimeout(abrirGuia_, 0);
+  pintarPestanas_();
   if (!$('vista-tareas').hidden) pintarMiDia_();
+  if (!$('vista-notas').hidden) { if (!conNotas_()) mostrarVista(); else if (!NO.editando) pintarNotas_(); }
 }
 
 function pintarAreas_() {
@@ -820,7 +937,7 @@ function leerLinea_(linea) {
   if (!r.responsables.length) r.responsables = [yo];
   return r;
 }
-const lineas_ = () => $('linea').value.split('\n').map(x => x.replace(/^\s*(?:[•*·-]|\d{1,2}[.)])\s+/, '').trim()).filter(Boolean);
+const lineas_ = () => lineasDe_($('linea').value);
 function ejemploLinea_() { const otra = MD.datos.equipo.find(p => p.id !== usuarioActual.usuarioCorto); return 'Pedir actas para ' + (otra ? primerNombre(otra.nombre) : 'mí') + ' el viernes'; }
 function pintarLinea_() {
   const c = $('linea'), l = MD.datos ? lineas_() : [];
@@ -1221,6 +1338,7 @@ async function guardarTarea_() {
   if (!r.ok) { boton.disabled = false; boton.textContent = f.id ? 'Guardar cambios' : 'Guardar tarea'; error.textContent = r.error; return; }
   aplicarDatos_(r);
   cerrarFormulario_();
+  if (f.deNota && conNotas_()) cambiarNotas_([f.deNota], { estado: 'Eliminada' });
   const escondida = f.responsables.includes(usuarioActual.usuarioCorto) && colorTarea_(f) === 'verde' && !columnasExtra_().includes('verde');
   mostrarMensaje((f.id ? 'Cambios guardados.' : r.personas > 1 ? 'Tarea guardada para ' + r.personas + ' personas.' : 'Tarea guardada.') + (r.correo === 'enviado' ? ' El aviso salió al correo.' : r.correo === 'fallo' ? (r.personas > 1 ? ' Algún correo de aviso no salió, pero la tarea sí quedó en el Mi día de cada una.' : ' El correo de aviso no salió, pero la tarea sí quedó en su Mi día.') : '') + (escondida ? ' Quedó en Verde, que ahora no estás mostrando.' : ''), 'ok');
 }
@@ -1387,6 +1505,8 @@ function pasosGuia_() {
 function pasosNuevos_() {
   const lista = (...x) => '<ul class="guia-lista">' + x.map(t => '<li>' + t + '</li>').join('') + '</ul>';
   const asistente = usuarioActual.areas.includes('clinicos') && !tieneConsejo_(), jefe = esJefe_();
+  const notas = conNotas_() && { ver: '#pestanas a[href="#notas"]', titulo: 'Para no olvidar', texto: 'Anota aquí lo que no tiene fecha ni prioridad, eso que uno termina apuntando en cualquier lado.', extra: lista('En Mi día <strong>solo lo ves tú</strong>, y no llega por correo.', 'Marca el círculo cuando lo hagas.', 'Si después necesita fecha, abre la nota y toca <strong>Ponerle fecha</strong>: pasa a tus tareas.') };
+  if (MD.datos.guiaSoloNotas) return [notas].filter(Boolean);
   return [
     { ver: '#form-linea', titulo: 'Agrega tareas en una línea', texto: 'Escribe como hablas: «' + esc(ejemploLinea_()) + '». La página entiende para quién y para cuándo, y te muestra cómo queda antes de guardar.', extra: lista('Si pegas una lista, se crea <strong>una tarea por renglón</strong>.', 'Entiende «mañana», «el lunes», «15 de febrero», «en 3 días» y «urgente».', 'El botón Nueva tarea sigue ahí para las que llevan más detalles.') },
     usuarioActual.areas.includes('clinicos') && !jefe && { ver: '#tareas', titulo: 'Tareas que salen solas de Gestión Operativa', texto: asistente ? 'Los campos por confirmar y la movilidad de tus programas te llegan aquí, una tarjeta por mes.' : 'Los campos negados por reasignar y las cartas de aval te llegan aquí, sin que nadie tenga que anotarlos.', extra: lista('Ábrela para ver el detalle' + (asistente ? ', centro por centro.' : '.'), 'No se completa a mano: <strong>desaparece sola</strong> cuando lo resuelves en Gestión Operativa.') },
@@ -1394,6 +1514,7 @@ function pasosNuevos_() {
     { ver: '#tareas', titulo: 'En espera y cambio de fecha', texto: 'Si dependes de otra persona, pon la tarea en espera. Sale de los colores y vuelve sola el día que elijas.', extra: lista('Con un toque pasas a mañana, al viernes o al lunes las tareas que tú creaste.') },
     { ver: '#modos', titulo: 'Tablero, semana o mes', texto: 'Mira tus tareas por color, día por día o en el calendario del mes' + (tieneConsejo_() ? ', junto con los Consejos de Facultad.' : '.') },
     { ver: '#buscar', titulo: 'Busca lo que necesites', texto: 'Escribe un programa, un centro o una persona. Busca en las tareas' + (usuarioActual.areas.includes('clinicos') && !jefe ? ', en los avances y en lo que sale de Gestión Operativa.' : ' y en los avances.') },
+    notas,
     MD.datos.carga && { ver: '#carga', titulo: 'Cómo va el equipo', texto: 'Ábrelo para ver cuántas tareas tiene cada persona, cuántas están vencidas y cuántas esperan respuesta. Son solo cantidades: no se ve cuáles son.' + (jefe ? '' : ' Cuando se active para todas, lo verá solo Laura.') }
   ].filter(Boolean);
 }
@@ -1500,6 +1621,17 @@ window.addEventListener('DOMContentLoaded', () => {
     $('error-tablero').textContent = '';
   });
   $('vista-tablero').addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target.id === 'tb-otra') { ev.preventDefault(); agregarOtra_(); } });
+  $('form-nota').addEventListener('submit', ev => { ev.preventDefault(); guardarNotas_(); });
+  $('nota-nueva').addEventListener('input', () => { $('error-nota').textContent = ''; altoNota_(); });
+  $('nota-nueva').addEventListener('keydown', ev => { if (ev.key === 'Enter' && !ev.shiftKey && !ev.isComposing) { ev.preventDefault(); guardarNotas_(); } });
+  $('notas').addEventListener('click', clicNotas_);
+  $('notas').addEventListener('submit', ev => { ev.preventDefault(); guardarEdicionNota_(); });
+  $('notas').addEventListener('input', ev => { if (ev.target.id === 'nota-texto') NO.editando.texto = ev.target.value; });
+  $('notas').addEventListener('keydown', ev => {
+    if (ev.target.id !== 'nota-texto') return;
+    if (ev.key === 'Enter' && !ev.isComposing) { ev.preventDefault(); guardarEdicionNota_(); }
+    if (ev.key === 'Escape') { NO.editando = null; pintarNotas_(); }
+  });
   $('vista-tablero').addEventListener('submit', ev => { ev.preventDefault(); enviarTablero_(); });
   $('vista-tablero').addEventListener('click', clicTablero_);
   ['resize', 'scroll'].forEach(e => window.addEventListener(e, colocarGuia_, { passive: true }));
@@ -1510,7 +1642,7 @@ window.addEventListener('DOMContentLoaded', () => {
     if (usuarioActual && (Date.now() - ultimaActividadMs) / 60000 >= MINUTOS_INACTIVIDAD) cerrarSesion('Se cerró tu sesión por inactividad (60 min). Ingresa de nuevo.');
   }, 30000);
   // Cada 2 minutos, en silencio, para ver lo que asignó el resto del equipo.
-  setInterval(() => { if (usuarioActual && !document.hidden && !MD.ocupada && !$('vista-tareas').hidden) cargarMiDia_(); }, 120000);
+  setInterval(() => { if (usuarioActual && !document.hidden && !MD.ocupada && !($('vista-tareas').hidden && $('vista-notas').hidden)) cargarMiDia_(); }, 120000);
   const motivo = new URLSearchParams(location.search).get('motivo');
   if (location.search) history.replaceState(null, '', location.pathname + location.hash);
   if (restaurarSesion_()) entrar_();
