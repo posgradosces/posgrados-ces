@@ -105,7 +105,7 @@
   .columna > header strong { font-size: 24px; }
   .semana .columna { min-height: 220px; }
   .semana h2 { font-size: 14px; }
-  .urgente { background: #7a1230; color: white; } .vencida { background: #e4dcf5; color: #4b2e83; } .rojo { background: #ffc7ce; color: #9c0006; } .amarillo { background: #ffd580; color: #823c00; } .verde { background: #c6efce; color: #006100; } .gris { background: #d5dee9; color: #34445a; }
+  .urgente { background: #7a1230; color: white; } .vencida { background: #e4dcf5; color: #4b2e83; } .rojo { background: #ffc7ce; color: #9c0006; } .amarillo { background: #ffd580; color: #823c00; } .verde { background: #c6efce; color: #006100; } .gris { background: #d5dee9; color: #34445a; } .espera { background: #d9e8f7; color: #15284b; }
   .chip { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; }
   .dia-tarea { border-radius: 10px; padding: 12px; font-size: 13px; font-weight: 700; line-height: 1.4; text-align: left; width: 100%; overflow-wrap: anywhere; }
   .dia-tarea small { display: block; font-size: 12px; font-weight: 600; }
@@ -123,8 +123,30 @@
   .tarea .abajo { display: flex; flex-wrap: wrap; gap: 8px; }
   .tarea .boton { min-height: 40px; padding: 0 15px; font-size: 13px; }
   .ver-mas { min-height: 40px; background: none; color: #004e8c; font-size: 13px; font-weight: 700; text-decoration: underline; }
-  #asignadas { padding: 6px; } #asignadas h2 .abre { width: 100%; padding: 14px; font-weight: inherit; } #asignadas h2 small { display: block; margin-top: 3px; font-size: 13px; font-weight: 600; font-family: -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; color: var(--suave); }
+  .plegable { padding: 6px; } .plegable h2 .abre { width: 100%; padding: 14px; font-weight: inherit; } .plegable h2 small { display: block; margin-top: 3px; font-size: 13px; font-weight: 600; font-family: -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; color: var(--suave); }
   .asignadas { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(330px, 100%), 1fr)); align-items: start; gap: 10px; padding: 4px 14px 14px; } .asignadas .ver-mas { grid-column: 1 / -1; justify-self: start; }
+  .aviso.previa { background: #e1effb; color: #15284b; }
+  .linea { display: flex; flex-direction: column; gap: 10px; } .linea > label { font-size: 13px; font-weight: 700; color: var(--azul-ces); }
+  .linea-fila { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px; }
+  #linea, #buscar, .avance-nuevo input, .espera-form input { min-height: 46px; padding: 10px 14px; border: 1px solid #8296ae; border-radius: 10px; background: white; color: var(--texto); font-size: 16px; line-height: 24px; }
+  #linea { flex: 1 1 260px; min-width: 0; height: 46px; resize: none; } #buscar { width: 100%; }
+  .lee { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13px; color: var(--suave); } .lee + .lee { margin-top: 7px; } .lee .chip { background: #e9eff6; color: var(--azul-ces); white-space: normal; overflow-wrap: anywhere; } .lee .chip.urgente { background: #7a1230; color: white; }
+  .lee button { min-height: 40px; padding: 0 12px; border-radius: 999px; background: #e9eff6; color: var(--azul-ces); font-size: 13px; font-weight: 700; text-align: left; }
+  .avances { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; } .avances li { background: #eef3f9; border-radius: 9px; padding: 8px 11px; font-size: 13px; line-height: 1.45; } .avances small { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; color: #46566b; } .avances button { background: none; color: #004e8c; font-size: 12px; font-weight: 700; text-decoration: underline; min-height: 28px; }
+  .avance-nuevo, .espera-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; } .avance-nuevo input { flex: 1 1 130px; min-width: 0; } .espera-form { background: #eef3f9; border-radius: 10px; padding: 11px; } .espera-form label { flex: 1 1 140px; min-width: 0; display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 700; color: var(--azul-ces); } .espera-form input { width: 100%; }
+  .mover { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; font-size: 13px; color: var(--suave); }
+  .centros { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 5px; max-height: 330px; overflow-y: auto; } .centros li { display: flex; flex-direction: column; background: #eef3f9; border-radius: 9px; padding: 7px 11px; font-size: 13px; line-height: 1.4; color: var(--suave); } .centros b { color: var(--azul-ces); }
+  .nuevo { background: #cadd30; color: #15284b; border-radius: 999px; padding: 1px 8px; }
+  .consejo-dia { display: block; border-radius: 10px; padding: 12px; background: var(--azul-ces); color: white; font-size: 13px; font-weight: 700; line-height: 1.4; text-decoration: none; }
+  .mes-cab { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; } .mes-cab h2 { font-size: 18px; } .mes-cab div { display: flex; gap: 6px; } .mes-cab .boton { padding: 0 14px; }
+  .mes { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; } .mes .dia-n { text-align: center; font-size: 12px; font-weight: 700; color: var(--suave); }
+  .mes .dia { min-height: 96px; padding: 6px; display: flex; flex-direction: column; gap: 4px; align-items: stretch; background: white; border: 1px solid var(--linea); border-radius: 9px; text-align: left; font-size: 12px; color: var(--texto); min-width: 0; }
+  .mes .dia.festivo { background: #edf1f6; } .mes .dia.hoy > b { background: var(--azul-ces); color: white; border-radius: 999px; padding: 1px 8px; align-self: flex-start; } .mes .dia[aria-pressed="true"] { border: 2px solid var(--cielo); padding: 5px; }
+  .mes .dia span { border-radius: 5px; padding: 2px 6px; font-weight: 700; line-height: 1.3; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; } .mes .dia .cf { background: var(--azul-ces); color: white; } .mes .dia small { font-size: 12px; font-weight: 700; color: var(--suave); }
+  .del-dia { margin-top: 14px; display: flex; flex-direction: column; gap: 10px; } .del-dia h3 { font-size: 15px; } .lista-ancha { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(330px, 100%), 1fr)); gap: 10px; align-items: start; }
+  .carga { display: grid; gap: 14px; padding: 4px 14px 14px; } .carga > div { display: grid; grid-template-columns: minmax(110px, 200px) minmax(0, 1fr); gap: 3px 14px; align-items: center; font-size: 14px; } .carga b { color: var(--azul-ces); } .carga .tira { display: flex; gap: 2px; height: 18px; } .carga .tira i { border-radius: 4px; } .carga small { grid-column: 2; font-size: 13px; color: var(--suave); }
+  .grupo-previa { padding: 4px 14px 14px; } .grupo-previa h3 { font-size: 15px; margin: 6px 0 10px; }
+  @media (max-width: 640px) { .mes { gap: 3px; } .mes .dia { min-height: 56px; padding: 4px; } .mes .dia[aria-pressed="true"] { padding: 3px; } .mes .dia span { height: 7px; padding: 0; font-size: 0; } .mes .dia small { display: none; } .carga > div { grid-template-columns: 84px minmax(0, 1fr); } }
   .vacio { margin: 0; padding: 12px; font-size: 13px; color: var(--suave); }
   .tabla-caja { overflow-x: auto; margin-top: 10px; }
   table { width: 100%; min-width: 640px; border-collapse: collapse; font-size: 14px; }
@@ -303,13 +325,24 @@
       <div class="titulo"><div><h1 id="saludo"></h1><p id="fecha-hoy"></p></div>
         <button type="button" class="boton fuerte" id="btn-nueva-tarea" onclick="nuevaTarea()">Nueva tarea</button></div>
       <p class="aviso" id="aviso-preparar" hidden>Los correos de Mi día todavía no están programados: falta correr <strong>prepararMiDia()</strong> en Apps Script.</p>
+      <p class="aviso previa" id="aviso-previa" hidden><strong>Vista previa.</strong> Por ahora solo tú ves estas mejoras. El resto del equipo sigue con Mi día de siempre.</p>
       <div id="areas"></div>
+      <form class="tarjeta linea" id="form-linea" hidden novalidate>
+        <label for="linea">Agregar rápido</label>
+        <div class="linea-fila"><textarea id="linea" rows="1" maxlength="6000" placeholder="Qué, para quién y cuándo"></textarea>
+          <button class="boton lima" id="guardar-linea">Agregar</button></div>
+        <div id="linea-lee" aria-live="polite"></div>
+        <p class="error" id="error-linea" role="alert"></p>
+      </form>
+      <input type="search" id="buscar" aria-label="Buscar en tareas y avances" placeholder="Buscar un programa, un centro o una persona" autocomplete="off" hidden>
       <div class="controles">
         <div class="pastillas" id="filtros" role="group" aria-label="Qué tareas ver"></div>
         <div class="pastillas" id="modos" role="group" aria-label="Cómo verlas"></div>
       </div>
       <div id="tareas" aria-live="polite"></div>
-      <section class="tarjeta" id="asignadas"></section>
+      <section class="tarjeta plegable" id="asignadas"></section>
+      <section class="tarjeta plegable" id="carga" hidden></section>
+      <section class="tarjeta plegable" id="de-asistentes" hidden></section>
     </div>
 
     <div class="vista" id="vista-tarea" hidden></div>
@@ -531,7 +564,8 @@ function cerrarSesion(mensaje) {
   quitarGuia_(); GU.vista = '';
   usuarioActual = null;
   sessionStorage.removeItem(CLAVE_SESION);
-  Object.assign(MD, { datos: null, error: '', resumen: null, form: null, ocupada: '', verAsignadas: false });
+  Object.assign(MD, { datos: null, error: '', resumen: null, form: null, ocupada: '', verAsignadas: false, verCarga: false, verAsistentes: false, modo: 'tablero', busca: '', mes: '', dia: '', borradores: {}, esperando: '' });
+  $('linea').value = ''; $('buscar').value = ''; pintarLinea_();
   MD.abiertas.clear(); MD.verTodas.clear();
   limpiarConsejo_();
   Object.assign(TB, { datos: null, textos: null, piezas: [], error: '', ocupado: false });
@@ -596,7 +630,7 @@ function mostrarVista() {
 // ============================================================
 // MI DÍA
 // ============================================================
-const MD = { datos: null, error: '', resumen: null, filtro: 'todas', modo: 'tablero', form: null, ocupada: '', pedido: 0, abiertas: new Set(), verTodas: new Set(), verAsignadas: false };
+const MD = { datos: null, error: '', resumen: null, filtro: 'todas', modo: 'tablero', form: null, ocupada: '', pedido: 0, abiertas: new Set(), verTodas: new Set(), verAsignadas: false, verCarga: false, verAsistentes: false, busca: '', mes: '', dia: '', borradores: {}, esperando: '' };
 const MESES_MD = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 const DIAS_MD = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
 const REPITE_MD = { no: 'No se repite', semana: 'Cada semana', mes: 'Cada mes', semestre: 'Cada semestre' };
@@ -627,7 +661,7 @@ async function cargarMiDia_() {
   });
   if (conResumen) {
     const r = await leerBackend('resumenClinicos');
-    if (usuarioActual && r.ok) { MD.resumen = r; pintarAreas_(); }
+    if (usuarioActual && r.ok) { MD.resumen = r; if (MD.datos && !$('vista-tareas').hidden) pintarMiDia_(); else pintarAreas_(); }
   }
 }
 function aplicarDatos_(r) {
@@ -651,14 +685,27 @@ function pastillas_(id, opciones, actual, clase) {
   $(id).innerHTML = Object.keys(opciones).map(k => `<button type="button" class="pastilla ${clase || ''}" data-v="${k}" aria-pressed="${k === actual}">${opciones[k]}</button>`).join('');
 }
 
+// Lo que se está escribiendo dentro de una tarjeta sobrevive cuando la página se vuelve a pintar.
 function pintarMiDia_() {
+  const a = document.activeElement, campo = a && a.dataset && a.dataset.borrador, desde = campo && a.type === 'text' ? a.selectionStart : null;
+  pintarTodo_();
+  if (!campo) return;
+  const n = Array.from(document.querySelectorAll('[data-borrador]')).find(x => x.dataset.borrador === campo);
+  if (n && n !== a) { n.focus({ preventScroll: true }); if (desde !== null) n.setSelectionRange(desde, desde); }
+}
+function pintarTodo_() {
   const h = Number(new Intl.DateTimeFormat('en-US', { timeZone: 'America/Bogota', hour: 'numeric', hourCycle: 'h23' }).format(new Date()));
   $('saludo').textContent = (h < 12 ? 'Buenos días, ' : h < 19 ? 'Buenas tardes, ' : 'Buenas noches, ') + primerNombre(usuarioActual.nombre);
   $('fecha-hoy').textContent = mayuscula(fechaLarga(hoyMD())) + ' de ' + hoyMD().slice(0, 4) + '. Esto es lo que tienes pendiente.';
   $('aviso-preparar').hidden = !(MD.datos && !MD.datos.avisosListos && usuarioActual.administra);
   pintarAreas_();
   pastillas_('filtros', { todas: 'Todas', yo: 'Las que agendé yo', otras: 'Las que me asignaron' }, MD.filtro);
-  pastillas_('modos', { tablero: 'Tablero', semana: 'Semana' }, MD.modo, 'cuadrada');
+  const mejoras = conMejoras_();
+  pastillas_('modos', Object.assign({ tablero: 'Tablero', semana: 'Semana' }, mejoras ? { mes: 'Mes' } : {}), MD.modo, 'cuadrada');
+  $('aviso-previa').hidden = !(mejoras && MD.datos.vistaPrevia);
+  $('form-linea').hidden = $('buscar').hidden = !mejoras;
+  if (mejoras && !$('linea-lee').innerHTML) pintarLinea_();
+  pintarCarga_(); pintarDeAsistentes_();
   if (!MD.datos) {
     $('asignadas').hidden = true;
     $('tareas').innerHTML = MD.error
@@ -667,9 +714,172 @@ function pintarMiDia_() {
     return;
   }
   const yo = usuarioActual.usuarioCorto;
-  const mias = MD.datos.tareas.filter(t => t.responsable === yo && !t.antigua && (MD.filtro === 'todas' || (MD.filtro === 'yo') === (t.asignadaPor === yo)));
-  $('tareas').innerHTML = (MD.error ? `<p class="error" style="margin-bottom:12px;">No se pudo actualizar: ${esc(MD.error)}</p>` : '') + (MD.modo === 'tablero' ? tablero_(mias) : semana_(mias));
+  const mias = MD.datos.tareas.filter(t => t.responsable === yo && !t.antigua && (MD.filtro === 'todas' || (MD.filtro === 'yo') === (t.asignadaPor === yo)))
+    .concat(MD.filtro === 'todas' ? automaticas_() : []);
+  $('tareas').innerHTML = (MD.error ? `<p class="error" style="margin-bottom:12px;">No se pudo actualizar: ${esc(MD.error)}</p>` : '') +
+    (MD.busca.trim() ? resultados_() : MD.modo === 'mes' ? mes_(mias) : MD.modo === 'semana' ? semana_(mias) : tablero_(mias));
   pintarAsignadas_(MD.datos.tareas.filter(t => t.asignadaPor === yo && t.responsable !== yo && copiasTarea_(t)[0].id === t.id));
+}
+const conMejoras_ = () => !!(MD.datos && MD.datos.mejoras);
+
+// ---------- Tareas que salen solas de Gestión Operativa ----------
+// Llegan calculadas: aquí se ven como una tarea más, pero no se completan a mano.
+const comoTarea_ = t => Object.assign({ automatica: true, descripcion: '', relacionada: '', repite: 'no', urgente: false, completada: false, conQuienes: [], asignadaPor: '', responsable: usuarioActual.usuarioCorto }, t);
+const automaticas_ = () => (conMejoras_() && MD.resumen && MD.resumen.autos ? MD.resumen.autos.map(comoTarea_) : []);
+const deAsistentes_ = () => (conMejoras_() && MD.resumen && MD.resumen.deAsistentes ? MD.resumen.deAsistentes : []);
+const tareaVisible_ = id => MD.datos.tareas.find(x => x.id === id) || automaticas_().find(x => x.id === id) || deAsistentes_().reduce((a, p) => a.concat(p.autos.map(comoTarea_)), []).find(x => x.id === id);
+
+const FLECHA_MD = '<svg class="flecha" width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>';
+const plegable_ = (clave, titulo, nota, abierto, contenido) => `<h2><button type="button" class="abre" data-plegar="${clave}" aria-expanded="${abierto}"><span class="texto">${titulo}<small>${nota}</small></span>${FLECHA_MD}</button></h2>${abierto ? contenido() : ''}`;
+function pintarCarga_() {
+  const c = conMejoras_() && MD.datos.carga;
+  $('carga').hidden = !c;
+  if (!c) return;
+  const tope = Math.max(8, ...c.map(p => p.total)), plural = (n, a, b) => n + ' ' + (n === 1 ? a : b);
+  $('carga').innerHTML = plegable_('verCarga', 'Cómo va el equipo', 'Cuántas tareas tiene cada persona, sin mostrar cuáles son', MD.verCarga, () => `<div class="carga">${c.map(p => {
+    const partes = [['vencida', p.vencidas], ['rojo', p.pronto], ['amarillo', p.total - p.vencidas - p.pronto - p.espera], ['espera', p.espera]];
+    const texto = p.total ? [plural(p.total, 'pendiente', 'pendientes'), p.vencidas && plural(p.vencidas, 'vencida', 'vencidas'), p.pronto && p.pronto + ' para estos 3 días', p.espera && p.espera + ' en espera'].filter(Boolean).join(', ') : 'Sin pendientes';
+    return `<div><b>${esc(p.nombre)}</b>${p.total ? `<span class="tira" aria-hidden="true">${partes.filter(x => x[1]).map(([color, n]) => `<i class="${color}" style="width:${n / tope * 100}%"></i>`).join('')}</span>` : ''}<small>${texto}</small></div>`;
+  }).join('')}</div>`);
+}
+function pintarDeAsistentes_() {
+  const d = deAsistentes_();
+  $('de-asistentes').hidden = !d.length;
+  if (d.length) $('de-asistentes').innerHTML = plegable_('verAsistentes', 'Así les llegaría a las asistentes', 'Solo en la vista previa, para que revises lo que sale de Gestión Operativa', MD.verAsistentes, () => d.map(p =>
+    `<div class="grupo-previa"><h3>${esc(p.nombre)}</h3><div class="lista-ancha">${p.autos.map(t => tarjetaTarea_(comoTarea_(t))).join('') || '<p class="vacio">Nada pendiente en estos meses.</p>'}</div></div>`).join(''));
+}
+
+// ---------- Buscador ----------
+const plano_ = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+function resultados_() {
+  const palabras = plano_(MD.busca).split(/\s+/).filter(Boolean), yo = usuarioActual.usuarioCorto;
+  const texto = t => plano_([t.titulo, t.descripcion, t.relacionada, t.nombreResponsable, t.nombreAsignadaPor, t.espera && t.espera.de].concat(t.conQuienes || [], (t.avances || []).map(a => a.nombre + ' ' + a.texto), (t.detalle || []).map(d => [d.nombre, d.texto, d.buscar].join(' '))).join(' '));
+  const coincide = t => { const x = texto(t); return palabras.every(p => x.includes(p)); };
+  const mias = MD.datos.tareas.filter(t => t.responsable === yo && !t.antigua).concat(automaticas_()).filter(coincide);
+  const otras = agruparAsignadas_(MD.datos.tareas.filter(t => t.asignadaPor === yo && t.responsable !== yo && copiasTarea_(t)[0].id === t.id)).filter(t => (t.copias || [t]).some(coincide));
+  const orden = (a, b) => (a.completada - b.completada) || porVence(a, b), n = mias.length + otras.length;
+  return `<p class="nota" style="margin:0 0 10px;">${n ? n + (n === 1 ? ' resultado' : ' resultados') : 'Nada coincide. Busca en tus tareas, en las que asignaste y en las completadas de los últimos 7 días.'}</p>
+    <div class="lista-ancha">${mias.sort(orden).map(t => tarjetaTarea_(t)).join('')}${otras.sort(orden).map(t => tarjetaTarea_(t, true)).join('')}</div>`;
+}
+
+// ---------- Mes ----------
+function mes_(mias) {
+  const hoy = hoyMD(), mes = MD.mes || hoy.slice(0, 7), primero = mes + '-01', f = fechaMD(primero);
+  const huecos = (f.getUTCDay() + 6) % 7, dias = new Date(Date.UTC(f.getUTCFullYear(), f.getUTCMonth() + 1, 0)).getUTCDate();
+  const abiertas = mias.filter(t => !t.completada).sort(porVence), consejos = MD.datos.consejos || [], elegido = MD.dia.slice(0, 7) === mes ? MD.dia : mes === hoy.slice(0, 7) ? hoy : '';
+  const celdas = Array.from({ length: dias }, (_, i) => {
+    const d = sumarDias(primero, i), l = abiertas.filter(t => t.vence === d), cf = consejos.includes(d);
+    const dice = fechaLarga(d) + (cf ? ', Consejo de Facultad' : '') + ', ' + (l.length ? l.length + (l.length === 1 ? ' tarea' : ' tareas') : 'sin tareas');
+    return `<button type="button" class="dia ${d === hoy ? 'hoy' : ''} ${MD.datos.festivos.includes(d) || [0, 6].includes(fechaMD(d).getUTCDay()) ? 'festivo' : ''}" data-dia-mes="${d}" aria-pressed="${d === elegido}" aria-label="${dice}"><b>${i + 1}</b>${cf ? '<span class="cf">Consejo</span>' : ''}${l.slice(0, 2).map(t => `<span class="${colorTarea_(t)}">${esc(t.titulo)}</span>`).join('')}${l.length > 2 ? `<small>${l.length - 2} más</small>` : ''}</button>`;
+  }).join('');
+  const delDia = abiertas.filter(t => t.vence === elegido);
+  return `<div class="mes-cab"><h2>${mayuscula(MESES_MD[f.getUTCMonth()])} de ${f.getUTCFullYear()}</h2><div><button type="button" class="boton" data-mes="-1" aria-label="Mes anterior">Anterior</button><button type="button" class="boton" data-mes="1" aria-label="Mes siguiente">Siguiente</button></div></div>
+    <div class="mes">${['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'].map(x => `<div class="dia-n" aria-hidden="true">${x}</div>`).join('')}${'<div></div>'.repeat(huecos)}${celdas}</div>
+    ${elegido ? `<div class="del-dia"><h3>${mayuscula(fechaLarga(elegido))}</h3>${consejos.includes(elegido) ? '<a class="consejo-dia" href="#consejo">Consejo de Facultad. Ver los temas</a>' : ''}${delDia.length ? `<div class="lista-ancha">${delDia.map(t => tarjetaTarea_(t)).join('')}</div>` : '<p class="vacio" style="padding:0;">No tienes tareas que venzan este día.</p>'}</div>` : ''}`;
+}
+
+// ---------- Agregar escribiendo una línea ----------
+// Quita tildes sin cambiar el largo, para poder cortar el texto original en el mismo punto.
+const sinTildes_ = s => Array.from(s.normalize('NFC')).map(c => (c.length > 1 ? '  ' : c.normalize('NFD')[0].toLowerCase())).join('');
+function nombresLinea_() {
+  const por = {}, agregar = (n, id) => { n = sinTildes_(n).trim(); if (n) (por[n] = por[n] || new Set()).add(id); };
+  MD.datos.equipo.forEach(p => { const x = p.nombre.trim().split(/\s+/); for (let i = 1; i <= x.length; i++) agregar(x.slice(0, i).join(' '), p.id); if (x.length > 1) agregar(x[0] + ' ' + x[x.length - 1], p.id); });
+  // Un nombre que tienen dos personas no se adivina: hay que escribir también el apellido.
+  return Object.keys(por).filter(n => por[n].size === 1).sort((a, b) => b.length - a.length).map(n => [n, Array.from(por[n])[0]]);
+}
+function leerLinea_(linea) {
+  let s = ' ' + linea.normalize('NFC').replace(/\s+/g, ' ').trim() + ' ';
+  const hoy = hoyMD(), yo = usuarioActual.usuarioCorto, r = { responsables: [], vence: '', urgente: false };
+  const FIN = '(?=[\\s.,;:)!]|$)';
+  const quitar = (patron, usar) => {
+    const m = new RegExp(patron + FIN).exec(sinTildes_(s));
+    if (!m || usar(m) === false) return false;
+    s = s.slice(0, m.index) + ' ' + s.slice(m.index + m[0].length); return true;
+  };
+  quitar('\\s(?:es )?urgente', () => { r.urgente = true; });
+  const nombres = nombresLinea_(), escapar = x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), uno = '(?:' + nombres.map(x => escapar(x[0])).concat('mi').join('|') + ')';
+  if (!quitar('\\spara (?:todas|todo el equipo)', () => { r.responsables = MD.datos.equipo.map(p => p.id); }))
+    quitar('\\spara (' + uno + '(?:(?: ?, ?| y | e )' + uno + ')*)', m => {
+      m[1].split(/ ?, ?| y | e /).forEach(x => { const id = x === 'mi' ? yo : (nombres.find(n => n[0] === x) || [])[1]; if (id && !r.responsables.includes(id)) r.responsables.push(id); });
+    });
+  const poner = iso => { if (r.vence || !iso || iso < hoy) return false; r.vence = iso; }, el = '\\s(?:para )?(?:el )?', meses = MESES_MD.join('|');
+  const exacta = (a, m, d) => { const f = new Date(Date.UTC(a, m, d)); return f.getUTCMonth() === m && f.getUTCDate() === d ? f.toISOString().slice(0, 10) : ''; };
+  const anio = Number(hoy.slice(0, 4)), proxima = (m, d) => { const x = exacta(anio, m, d); return x && x >= hoy ? x : exacta(anio + 1, m, d); };
+  quitar(el + '(?:\\w+ )?(\\d{1,2}) de (' + meses + ')(?: (?:de |del )?(\\d{4}))?', m => poner(m[3] ? exacta(Number(m[3]), MESES_MD.indexOf(m[2]), Number(m[1])) : proxima(MESES_MD.indexOf(m[2]), Number(m[1]))));
+  quitar(el + '(\\d{1,2})/(\\d{1,2})(?:/(\\d{4}))?', m => poner(Number(m[2]) > 12 ? '' : m[3] ? exacta(Number(m[3]), m[2] - 1, Number(m[1])) : proxima(m[2] - 1, Number(m[1]))));
+  quitar('\\s(?:para )?pasado manana', () => poner(sumarDias(hoy, 2)));
+  quitar('\\s(?:para )?hoy', () => poner(hoy));
+  if (!/\s(?:la|esta) manana(?=[\s.,;]|$)/.test(sinTildes_(s))) quitar('\\s(?:para )?manana', () => poner(sumarDias(hoy, 1)));
+  quitar('\\s(?:dentro de|en) (\\d{1,3}|una?|dos|tres) (dias?|semanas?)', m => { const n = { un: 1, una: 1, dos: 2, tres: 3 }[m[1]] || Number(m[1]); return poner(sumarDias(hoy, n * (m[2][0] === 's' ? 7 : 1))); });
+  quitar('\\s(?:para )?(?:la )?(?:proxima semana|otra semana|semana que viene)', () => poner(sumarDias(hoy, (8 - fechaMD(hoy).getUTCDay()) % 7 || 7)));
+  quitar('\\s(?:para |a )?fin de mes', () => poner(new Date(Date.UTC(anio, Number(hoy.slice(5, 7)), 0)).toISOString().slice(0, 10)));
+  // «Informe del lunes» es parte del título: el día cuenta con «el», «este», «próximo», o si es lo último.
+  const semana = m => poner(sumarDias(hoy, (DIAS_MD.map(sinTildes_).indexOf(m[1]) - fechaMD(hoy).getUTCDay() + 7) % 7 || 7)), dias = '(' + DIAS_MD.map(sinTildes_).join('|') + ')';
+  if (!quitar('\\s(?:para )?(?:el proximo |el |este |proximo )' + dias, semana)) { const m = new RegExp('(?<!\\sdel)\\s(?:para )?' + dias + '[\\s.]*$').exec(sinTildes_(s)); if (m && semana(m) !== false) s = s.slice(0, m.index); }
+  r.titulo = mayuscula(s.replace(/\s+([.,;:)])/g, '$1').replace(/\s+/g, ' ').trim().replace(/^[,;.:\s]+|[,;:\s]+$/g, '').replace(/ para$/i, ''));
+  r.conFecha = !!r.vence; r.vence = r.vence || sumarDias(hoy, 7);
+  if (!r.responsables.length) r.responsables = [yo];
+  return r;
+}
+const lineas_ = () => $('linea').value.split('\n').map(x => x.replace(/^\s*(?:[•*·-]|\d{1,2}[.)])\s+/, '').trim()).filter(Boolean);
+function ejemploLinea_() { const otra = MD.datos.equipo.find(p => p.id !== usuarioActual.usuarioCorto); return 'Pedir actas para ' + (otra ? primerNombre(otra.nombre) : 'mí') + ' el viernes'; }
+function pintarLinea_() {
+  const c = $('linea'), l = MD.datos ? lineas_() : [];
+  $('error-linea').textContent = '';
+  c.style.height = c.value.includes('\n') ? Math.min(c.value.split('\n').length * 24 + 22, 230) + 'px' : '';
+  $('guardar-linea').textContent = l.length > 1 ? 'Agregar ' + l.length + ' tareas' : 'Agregar';
+  $('linea-lee').innerHTML = !MD.datos ? '' : !l.length ? `<div class="lee">Por ejemplo: <button type="button" data-ejemplo>${esc(ejemploLinea_())}</button></div>`
+    : l.map(leerLinea_).map(r => `<div class="lee">Se guarda: <span class="chip">${esc(r.titulo || 'Falta escribir la tarea')}</span><span class="chip">${r.responsables.length === MD.datos.equipo.length ? 'Para todo el equipo' : 'Para ' + esc(listaNombres_(r.responsables.map(id => (id === usuarioActual.usuarioCorto ? 'mí' : MD.datos.equipo.find(p => p.id === id).nombre))))}</span><span class="chip">${semaforo(r.vence).texto}${r.conFecha ? '' : ', porque no dice fecha'}</span>${r.urgente ? '<span class="chip urgente">Urgente</span>' : ''}</div>`).join('') +
+      (l.length === 1 ? '<div class="lee"><button type="button" data-detalles>Agregar descripción u otros detalles</button></div>' : '');
+}
+async function guardarLinea_() {
+  const lista = lineas_().map(leerLinea_), boton = $('guardar-linea'), falta = lista.findIndex(t => t.titulo.length < 3);
+  if (!lista.length) { $('linea').focus(); return; }
+  if (falta !== -1) { $('error-linea').textContent = (lista.length > 1 ? 'Renglón ' + (falta + 1) + ': escribe' : 'Escribe') + ' qué hay que hacer.'; return; }
+  if (boton.disabled) return;
+  boton.disabled = $('linea').readOnly = true; boton.textContent = 'Guardando…'; MD.pedido++;
+  const r = await llamarBackend('guardarVarias', { lista: lista.map(t => ({ titulo: t.titulo, responsables: t.responsables, vence: t.vence, urgente: t.urgente })) });
+  boton.disabled = $('linea').readOnly = false;
+  if (!usuarioActual) return;
+  if (r.ok) $('linea').value = '';
+  pintarLinea_();
+  if (!r.ok) { $('error-linea').textContent = r.error; return; }
+  aplicarDatos_(r);
+  mostrarMensaje((r.cantidad === 1 ? 'Tarea guardada.' : r.cantidad + ' tareas guardadas.') + ({ enviado: ' El aviso salió.', 'sin-correo': ' No salió aviso: falta el correo.', fallo: ' El correo no salió.' }[r.correo] || ''), 'ok', () => quitarNuevas_(r.ids));
+}
+async function quitarNuevas_(ids) { if (await accionTarea_('eliminarTarea', ids[0], ids)) mostrarMensaje(ids.length === 1 ? 'La tarea se quitó.' : 'Las tareas se quitaron.', 'ok'); }
+
+// ---------- Avances, en espera y cambio de fecha ----------
+const claveVistos_ = () => 'avancesMiDia_' + usuarioActual.usuarioCorto;
+let vistosEnMemoria_ = {};
+function vistos_() { try { return JSON.parse(localStorage.getItem(claveVistos_()) || '{}'); } catch (err) { return vistosEnMemoria_[claveVistos_()] || {}; } }
+const avancesDe_ = t => (t.copias ? t.copias[0].avances : t.avances) || [];
+const hayNuevo_ = t => { const a = avancesDe_(t), u = a[a.length - 1]; return !!u && !u.mio && vistos_()[t.id] !== u.id; };
+function marcarVisto_(t) {
+  const a = avancesDe_(t);
+  if (!a.length) return;
+  const v = Object.assign(vistos_(), { [t.id]: a[a.length - 1].id });
+  vistosEnMemoria_[claveVistos_()] = v;
+  try { localStorage.setItem(claveVistos_(), JSON.stringify(v)); } catch (err) { /* sin almacenamiento: dura hasta cerrar la página */ }
+}
+const cuandoAvance_ = f => { const d = f.slice(0, 10); return d === hoyMD() ? 'Hoy' : d === sumarDias(hoyMD(), -1) ? 'Ayer' : fechaCorta(d); };
+function avancesHtml_(t, asignada) {
+  if (!conMejoras_()) return '';
+  const clave = 'avance ' + claveTarea_(t, asignada);
+  return (avancesDe_(t).length ? `<ul class="avances">${avancesDe_(t).map(a => `<li><small><span>${a.mio ? 'Yo' : esc(primerNombre(a.nombre))} · ${cuandoAvance_(a.fecha)}</span>${a.mio ? `<button type="button" data-quitar-avance="${esc(a.id)}">Quitar</button>` : ''}</small>${esc(a.texto)}</li>`).join('')}</ul>` : '') +
+    (t.completada ? '' : `<form class="avance-nuevo" data-form="avance"><input type="text" maxlength="500" autocomplete="off" aria-label="Contar un avance" placeholder="Contar un avance" data-borrador="${esc(clave)}" value="${esc(MD.borradores[clave] || '')}"><button class="boton" ${MD.ocupada ? 'disabled' : ''}>Enviar</button></form>`);
+}
+function moverHtml_(t) {
+  if (!conMejoras_() || t.completada || t.automatica || !t.puedeEditar) return '';
+  const hoy = hoyMD(), n = fechaMD(hoy).getUTCDay(), op = [[sumarDias(hoy, 1), 'Mañana'], [sumarDias(hoy, (12 - n) % 7 || 7), 'Viernes'], [sumarDias(hoy, (8 - n) % 7 || 7), 'Lunes']];
+  return `<div class="mover">Pasar a ${op.filter((x, i) => x[0] !== t.vence && !op.slice(0, i).some(y => y[0] === x[0])).map(([d, nombre]) => `<button type="button" class="boton" data-pasar="${d}" title="${fechaLarga(d)}" ${MD.ocupada ? 'disabled' : ''}>${nombre}</button>`).join('')}</div>`;
+}
+function esperaHtml_(t) {
+  if (!conMejoras_() || t.completada || t.automatica) return '';
+  if (t.espera) return `<p>En espera${t.espera.de ? ' de ' + esc(t.espera.de) : ''}. Vuelve sola a los colores el ${fechaLarga(t.espera.hasta)}.</p>`;
+  if (MD.esperando !== t.id) return '';
+  const k = 'espera ' + t.id, h = 'hasta ' + t.id, man = sumarDias(hoyMD(), 1), desde = MD.borradores[h] || (t.vence >= man ? t.vence : sumarDias(hoyMD(), 3));
+  return `<form class="espera-form" data-form="espera"><label>¿A quién esperas? (opcional)<input type="text" maxlength="60" autocomplete="off" data-borrador="${esc(k)}" value="${esc(MD.borradores[k] || '')}"></label><label>Volver a verla el<input type="date" min="${man}" data-borrador="${esc(h)}" value="${desde}"></label><button class="boton fuerte" ${MD.ocupada ? 'disabled' : ''}>Poner en espera</button><button type="button" class="boton" data-accion="no-espera">Cancelar</button></form>`;
 }
 
 const porVence = (a, b) => a.vence.localeCompare(b.vence) || a.titulo.localeCompare(b.titulo, 'es');
@@ -691,8 +901,8 @@ function alternarExtra_(columna) {
 // Las copias de una tarea que se puso a varias personas (la mía va de última). Solo las ve completas quien la asignó.
 const copiasTarea_ = t => (t.grupo ? MD.datos.tareas.filter(x => x.grupo === t.grupo).sort((a, b) => (a.responsable === usuarioActual.usuarioCorto) - (b.responsable === usuarioActual.usuarioCorto) || a.nombreResponsable.localeCompare(b.nombreResponsable, 'es')) : [t]);
 const listaNombres_ = n => (n.length < 2 ? n.join('') : n.slice(0, -1).join(', ') + ' y ' + n[n.length - 1]);
-const colorTarea_ = t => (t.urgente ? 'urgente' : semaforo(t.vence).color);
-const chipsTarea_ = t => { const s = semaforo(t.vence); return t.completada ? '<span class="chip gris">Completada</span>' : (t.urgente ? '<span class="chip urgente">Urgente</span> ' : '') + `<span class="chip ${s.color}">${s.texto}</span>`; };
+const colorTarea_ = t => (t.espera ? 'espera' : t.urgente ? 'urgente' : semaforo(t.vence).color);
+const chipsTarea_ = t => { const s = semaforo(t.vence); return t.completada ? '<span class="chip gris">Completada</span>' : t.automatica ? `<span class="chip ${s.color}">${esc(t.etiqueta)}</span>` : t.espera ? `<span class="chip espera">Vuelve ${fechaCorta(t.espera.hasta).toLowerCase()}</span>` : (t.urgente ? '<span class="chip urgente">Urgente</span> ' : '') + `<span class="chip ${s.color}">${s.texto}</span>`; };
 
 function tablero_(mias) {
   const abiertas = mias.filter(t => !t.completada).sort(porVence), extras = columnasExtra_();
@@ -700,12 +910,13 @@ function tablero_(mias) {
   const columnas = [
     ['urgente', 'Urgente', 'Va primero, sin importar la fecha', de('urgente')], ['vencida', 'Vencidas', 'Sin gestionar', de('vencida')], ['rojo', 'Rojo', 'Vence hoy o en 1 a 3 días', de('rojo')],
     ['amarillo', 'Amarillo', 'Vence en 4 a 7 días', de('amarillo')], ['verde', 'Verde', 'Faltan más de 7 días', de('verde')],
+    ['espera', 'En espera', 'Vuelven solas en su fecha', de('espera')],
     ['gris', 'Completadas', 'Últimos 7 días', mias.filter(t => t.completada).sort((a, b) => b.completadaEn.localeCompare(a.completadaEn))]
   ];
   return `<div class="extras" role="group" aria-label="Columnas opcionales">Mostrar también:${columnas.filter(c => EXTRAS_MD.includes(c[0])).map(([clase, nombre, , lista]) =>
     `<button type="button" class="pastilla" data-extra="${clase}" aria-pressed="${extras.includes(clase)}">${nombre} · ${lista.length}</button>`).join('')}</div><div class="tablero">` +
   // Vencidas solo aparece cuando hay alguna: así no ocupa espacio y nunca se esconde una tarea atrasada.
-  columnas.filter(c => (c[0] === 'vencida' ? c[3].length : !EXTRAS_MD.includes(c[0]) || extras.includes(c[0]))).map(([clase, nombre, regla, lista]) => `<section class="columna" data-columna="${clase}"><header class="${clase}"><h2>${nombre}<small>${regla}</small></h2><strong>${lista.length}</strong></header>
+  columnas.filter(c => (['vencida', 'espera'].includes(c[0]) ? c[3].length : !EXTRAS_MD.includes(c[0]) || extras.includes(c[0]))).map(([clase, nombre, regla, lista]) => `<section class="columna" data-columna="${clase}"><header class="${clase}"><h2>${nombre}<small>${regla}</small></h2><strong>${lista.length}</strong></header>
     ${listaTareas_(lista, clase) || '<p class="vacio">Nada por aquí.</p>'}</section>`).join('') + '</div>';
 }
 
@@ -714,17 +925,20 @@ const TOPE_COLUMNA = 5;
 const claveTarea_ = (t, asignada) => (asignada ? 'a ' : '') + t.id;
 function tarjetaTarea_(t, asignada) {
   const abierta = MD.abiertas.has(claveTarea_(t, asignada)), ocupada = MD.ocupada === t.id, mia = t.asignadaPor === usuarioActual.usuarioCorto;
-  const quien = asignada ? (t.copias ? t.copias.length + ' personas · ' + (t.copias.length - t.faltan.length) + ' de ' + t.copias.length + ' listas' : t.nombreResponsable) : mia ? '' : 'De ' + primerNombre(t.nombreAsignadaPor);
+  const quien = asignada ? (t.copias ? t.copias.length + ' personas · ' + (t.copias.length - t.faltan.length) + ' de ' + t.copias.length + ' listas' : t.nombreResponsable) : t.automatica ? 'Sale de Gestión Operativa' : mia ? '' : 'De ' + primerNombre(t.nombreAsignadaPor);
   const extra = [t.relacionada ? 'Relacionada con: ' + t.relacionada : '', t.repite !== 'no' ? REPITE_MD[t.repite] : ''].filter(Boolean).join(' · ');
+  const nAvances = avancesDe_(t).length, avances = nAvances ? `<span class="${!abierta && hayNuevo_(t) ? 'nuevo' : ''}">${nAvances} ${nAvances === 1 ? 'avance' : 'avances'}</span>` : '';
   const detalle = !abierta ? '' : `<div class="detalle">
+    ${t.automatica ? `<ul class="centros">${t.detalle.map(d => `<li><b>${esc(d.nombre)}</b>${esc(d.texto)}</li>`).join('')}</ul><p>Se actualiza sola, y desaparece cuando se resuelve en Gestión Operativa.</p>` : ''}
     ${t.descripcion ? `<p>${esc(t.descripcion)}</p>` : ''}${extra ? `<p>${esc(extra)}</p>` : ''}
     ${asignada && t.copias ? `<ul class="quienes">${t.copias.map(x => `<li class="${x.completada ? 'lista' : ''}">${x.responsable === usuarioActual.usuarioCorto ? 'Yo' : esc(x.nombreResponsable)}<span>${x.completada ? 'Lista' : 'Falta'}</span></li>`).join('')}</ul>` : ''}
     ${!asignada && (t.conQuienes || []).length ? `<p>También para ${esc(listaNombres_(t.conQuienes.map(primerNombre)))}. Tú completas la tuya.</p>` : ''}
-    ${!asignada ? `<p>${mia ? 'La agendé yo.' : 'La asignó ' + esc(t.nombreAsignadaPor) + '.'}</p>` : ''}
-    <div class="abajo">${botonesTarea_(t, ocupada, asignada && t.copias)}</div></div>`;
+    ${!asignada && !t.automatica ? `<p>${mia ? 'La agendé yo.' : 'La asignó ' + esc(t.nombreAsignadaPor) + '.'}</p>` : ''}
+    ${avancesHtml_(t, asignada)}${moverHtml_(t)}${asignada ? '' : esperaHtml_(t)}
+    <div class="abajo">${t.automatica ? `<a class="boton" href="${URL_GESTION_CLINICOS}">Abrir Gestión Operativa</a>` : botonesTarea_(t, ocupada, asignada && t.copias, asignada)}</div></div>`;
   return `<article class="tarea ${abierta ? 'abierta' : ''}" data-tarea="${esc(t.id)}" ${asignada ? 'data-asignada' : ''}><div class="renglon">
-    ${asignada || t.completada ? '' : `<button type="button" class="hecha" data-accion="completar" aria-label="Completar: ${esc(t.titulo)}" title="Completar" ${MD.ocupada ? 'disabled' : ''}><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 5"/></svg></button>`}
-    <button type="button" class="abre" data-accion="abrir" aria-expanded="${abierta}"><span class="texto"><strong>${esc(t.titulo)}</strong><span class="datos">${chipsTarea_(t)}${quien ? `<span>${esc(quien)}</span>` : ''}</span></span><svg class="flecha" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></button></div>${detalle}</article>`;
+    ${asignada || t.completada || t.automatica ? '' : `<button type="button" class="hecha" data-accion="completar" aria-label="Completar: ${esc(t.titulo)}" title="Completar" ${MD.ocupada ? 'disabled' : ''}><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 5"/></svg></button>`}
+    <button type="button" class="abre" data-accion="abrir" aria-expanded="${abierta}"><span class="texto"><strong>${esc(t.titulo)}</strong><span class="datos">${chipsTarea_(t)}${quien ? `<span>${esc(quien)}</span>` : ''}${t.espera && t.espera.de ? `<span>Espera: ${esc(t.espera.de)}</span>` : ''}${avances}</span></span><svg class="flecha" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></button></div>${detalle}</article>`;
 }
 // Las primeras de la lista y un botón para ver el resto.
 function listaTareas_(lista, clave, asignada) {
@@ -733,11 +947,12 @@ function listaTareas_(lista, clave, asignada) {
     (lista.length <= TOPE_COLUMNA + 1 ? '' : `<button type="button" class="ver-mas" data-vertodas="${clave}" aria-expanded="${todas}">${todas ? 'Ver menos' : 'Ver ' + (lista.length - TOPE_COLUMNA) + ' más'}</button>`);
 }
 
-function botonesTarea_(t, ocupada, varias) {
+function botonesTarea_(t, ocupada, varias, asignada) {
   const dis = MD.ocupada ? 'disabled' : '';
   if (t.completada) return `<button type="button" class="boton" data-accion="reabrir" ${dis}>${ocupada ? 'Guardando…' : 'Deshacer'}</button>`;
   return `<button type="button" class="boton" data-accion="completar" ${dis}>${ocupada ? 'Guardando…' : varias ? 'Completar todas' : 'Completar'}</button>` +
-    (t.puedeEditar ? `<button type="button" class="boton" data-accion="editar" ${dis}>Editar</button>` : '');
+    (t.puedeEditar ? `<button type="button" class="boton" data-accion="editar" ${dis}>Editar</button>` : '') +
+    (!conMejoras_() || asignada || MD.esperando === t.id ? '' : t.espera ? `<button type="button" class="boton" data-accion="respondieron" ${dis}>Ya respondieron</button>` : `<button type="button" class="boton" data-accion="esperar" ${dis}>Poner en espera</button>`);
 }
 
 // Hoy y los 6 días siguientes. Sábado y domingo solo aparecen si tienen algo.
@@ -747,32 +962,38 @@ function semana_(mias) {
   const columnas = dias.map((d, i) => {
     const lista = abiertas.filter(t => (i === 0 ? t.vence <= d : t.vence === d));
     const n = fechaMD(d).getUTCDay(), finde = n === 0 || n === 6;
-    if (finde && !lista.length && i !== 0) return '';
+    const consejo = (MD.datos.consejos || []).includes(d);
+    if (finde && !lista.length && !consejo && i !== 0) return '';
     const nota = [i === 0 ? 'Hoy, con lo vencido' : i === 1 ? 'Mañana' : '', MD.datos.festivos.includes(d) ? 'Festivo, no salen avisos' : finde ? 'No salen avisos' : ''].filter(Boolean).join('. ');
     return `<section class="columna" data-dia="${d}"><h2>${mayuscula(DIAS_MD[n])} ${fechaMD(d).getUTCDate()}</h2>${nota ? `<p class="vacio" style="padding:0; font-size:12px;">${nota}</p>` : ''}
-      ${lista.map(t => { const s = semaforo(t.vence); return `<button type="button" class="dia-tarea ${colorTarea_(t)}" data-ver="${esc(t.id)}">${esc(t.titulo)}<small>${t.urgente ? 'Urgente · ' : ''}${s.texto}</small></button>`; }).join('')}</section>`;
+      ${consejo ? '<a class="consejo-dia" href="#consejo">Consejo de Facultad</a>' : ''}
+      ${lista.map(t => { const s = semaforo(t.vence); return `<button type="button" class="dia-tarea ${colorTarea_(t)}" data-ver="${esc(t.id)}">${esc(t.titulo)}<small>${t.automatica ? esc(t.etiqueta) : t.espera ? 'En espera' : (t.urgente ? 'Urgente · ' : '') + s.texto}</small></button>`; }).join('')}</section>`;
   }).join('');
   const despues = abiertas.filter(t => t.vence > dias[6]).length;
   return `<div class="semana">${columnas}</div>${despues ? `<p class="nota">Y ${despues === 1 ? 'una tarea' : despues + ' tareas'} para más adelante. Las ves en el tablero.</p>` : ''}`;
 }
 
+// Una tarea para varias personas ocupa un solo renglón, con quién va y quién falta.
+function agruparAsignadas_(lista) {
+  return lista.map(t => {
+    const copias = copiasTarea_(t), faltan = copias.filter(x => !x.completada);
+    return copias.length < 2 ? t : Object.assign({}, faltan[0] || t, { copias, faltan, espera: null });
+  });
+}
 function pintarAsignadas_(lista) {
   $('asignadas').hidden = !lista.length;
   if (!lista.length) return;
-  // Una tarea para varias personas ocupa un solo renglón, con quién va y quién falta.
-  lista = lista.map(t => {
-    const copias = copiasTarea_(t), faltan = copias.filter(x => !x.completada);
-    return copias.length < 2 ? t : Object.assign({}, faltan[0] || t, { copias, faltan });
-  });
+  lista = agruparAsignadas_(lista);
   lista.sort((a, b) => (a.completada - b.completada) || (b.urgente - a.urgente) || porVence(a, b));
   const pendientes = lista.filter(t => !t.completada).length;
-  $('asignadas').innerHTML = `<h2><button type="button" class="abre" data-asignadas aria-expanded="${MD.verAsignadas}"><span class="texto">Lo que asigné al equipo<small>${pendientes ? pendientes + (pendientes === 1 ? ' pendiente' : ' pendientes') : 'Todo completado'}</small></span><svg class="flecha" width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></button></h2>${MD.verAsignadas ? `<div class="asignadas">${listaTareas_(lista, 'asignadas', true)}</div>` : ''}`;
+  const nuevos = lista.filter(hayNuevo_).length;
+  $('asignadas').innerHTML = `<h2><button type="button" class="abre" data-asignadas aria-expanded="${MD.verAsignadas}"><span class="texto">Lo que asigné al equipo<small>${pendientes ? pendientes + (pendientes === 1 ? ' pendiente' : ' pendientes') : 'Todo completado'}${nuevos ? ` · <span class="nuevo">${nuevos === 1 ? 'Una con avances nuevos' : nuevos + ' con avances nuevos'}</span>` : ''}</small></span>${FLECHA_MD}</button></h2>${MD.verAsignadas ? `<div class="asignadas">${listaTareas_(lista, 'asignadas', true)}</div>` : ''}`;
 }
 
-async function accionTarea_(accion, id, ids) {
+async function accionTarea_(accion, id, ids, otros) {
   if (MD.ocupada) return null;
   MD.ocupada = id; MD.pedido++; pintarMiDia_();
-  const r = await llamarBackend(accion, ids ? { ids } : { id });
+  const r = await llamarBackend(accion, Object.assign(ids ? { ids } : { id }, otros));
   MD.ocupada = '';
   if (!usuarioActual) return null;
   if (!r.ok) { pintarMiDia_(); mostrarMensaje(r.error, 'error'); return null; }
@@ -786,10 +1007,83 @@ async function completar_(id, ids) {
 }
 async function reabrir_(id, ids) { if (await accionTarea_('reabrirTarea', id, ids)) mostrarMensaje('La tarea volvió a pendientes.', 'ok'); }
 
+async function mover_(id, vence, antes) {
+  if (await accionTarea_('moverTarea', id, null, { vence })) mostrarMensaje('La tarea pasó al ' + fechaLarga(vence) + '.', 'ok', antes >= hoyMD() ? () => mover_(id, antes, '') : null);
+}
+async function esperar_(id, hasta, de) {
+  if (!await accionTarea_('esperaTarea', id, null, { hasta, de })) return;
+  MD.esperando = ''; delete MD.borradores['espera ' + id]; delete MD.borradores['hasta ' + id]; pintarMiDia_();
+  mostrarMensaje(hasta ? 'Quedó en espera. Vuelve sola el ' + fechaLarga(hasta) + '.' : 'La tarea volvió a los colores.', 'ok');
+}
+// Los avances de una tarea que sale de Gestión Operativa se agregan aquí mismo, sin volver a calcularlas todas.
+async function avance_(id, texto, clave) {
+  const r = await accionAvance_('agregarAvance', id, { id, texto });
+  if (!r) return;
+  delete MD.borradores[clave];
+  const t = r.tareas && automatica_(id);
+  if (t) t.avances.push(r.avance);
+  pintarMiDia_();
+}
+const automatica_ = id => [MD.resumen && MD.resumen.autos].concat(((MD.resumen && MD.resumen.deAsistentes) || []).map(p => p.autos)).filter(Boolean).reduce((a, x) => a.concat(x), []).find(x => x.id === id);
+async function quitarAvance_(id, idAvance) {
+  if (!await accionAvance_('quitarAvance', id, { idAvance })) return;
+  const t = automatica_(id);
+  if (t) t.avances = t.avances.filter(a => a.id !== idAvance);
+  pintarMiDia_();
+}
+async function accionAvance_(accion, id, datos) {
+  if (MD.ocupada) return null;
+  MD.ocupada = id; MD.pedido++; pintarMiDia_();
+  const r = await llamarBackend(accion, datos);
+  MD.ocupada = '';
+  if (!usuarioActual) return null;
+  if (!r.ok) { pintarMiDia_(); mostrarMensaje(r.error, 'error'); return null; }
+  aplicarDatos_(r);
+  return r;
+}
+document.addEventListener('input', ev => {
+  if (ev.target.id === 'linea') pintarLinea_();
+  else if (ev.target.id === 'buscar') { MD.busca = ev.target.value; pintarMiDia_(); }
+  else if (ev.target.dataset.borrador) MD.borradores[ev.target.dataset.borrador] = ev.target.value;
+});
+document.addEventListener('keydown', ev => {
+  if (ev.target.id === 'linea' && ev.key === 'Enter' && !ev.shiftKey && !ev.isComposing) { ev.preventDefault(); guardarLinea_(); }
+});
+document.addEventListener('submit', ev => {
+  if (ev.target.id === 'form-linea') { ev.preventDefault(); guardarLinea_(); return; }
+  const forma = ev.target.dataset.form;
+  if (!forma) return;
+  ev.preventDefault();
+  const id = ev.target.closest('[data-tarea]').dataset.tarea, campos = ev.target.querySelectorAll('input');
+  if (forma === 'avance') { if (campos[0].value.trim()) avance_(id, campos[0].value, campos[0].dataset.borrador); else campos[0].focus(); }
+  else if (campos[1].value) esperar_(id, campos[1].value, campos[0].value); else campos[1].focus();
+});
+
+document.addEventListener('click', ev => {
+  const m = ev.target.closest('[data-plegar], [data-mes], [data-dia-mes], [data-ejemplo], [data-detalles], [data-pasar], [data-quitar-avance]');
+  if (!m || !usuarioActual || !MD.datos) return;
+  const d = m.dataset, enfocar = s => { const x = document.querySelector(s); if (x) x.focus({ preventScroll: true }); };
+  if (d.plegar) { MD[d.plegar] = !MD[d.plegar]; pintarMiDia_(); enfocar(`[data-plegar="${d.plegar}"]`); }
+  else if (d.mes) {
+    const f = fechaMD((MD.mes || hoyMD().slice(0, 7)) + '-01');
+    f.setUTCMonth(f.getUTCMonth() + Number(d.mes)); MD.mes = f.toISOString().slice(0, 7); MD.dia = '';
+    pintarMiDia_(); enfocar(`[data-mes="${d.mes}"]`);
+  } else if (d.diaMes) { MD.dia = d.diaMes; pintarMiDia_(); enfocar(`[data-dia-mes="${d.diaMes}"]`); }
+  else if (d.ejemplo !== undefined) { $('linea').value = ejemploLinea_(); pintarLinea_(); $('linea').focus(); }
+  else if (d.detalles !== undefined) {
+    const l = leerLinea_(lineas_()[0]);
+    nuevaTarea(); Object.assign(MD.form, { titulo: l.titulo, responsables: l.responsables, vence: l.vence, urgente: l.urgente, porDefecto: false }); pintarFormulario_();
+    $('linea').value = ''; pintarLinea_();
+  } else {
+    const id = m.closest('[data-tarea]').dataset.tarea;
+    if (d.pasar) mover_(id, d.pasar, tareaVisible_(id).vence); else quitarAvance_(id, d.quitarAvance);
+  }
+});
+
 document.addEventListener('click', ev => {
   const b = ev.target.closest('#vista-tareas [data-accion], [data-asignadas], [data-vertodas], [data-ver], [data-extra], #filtros [data-v], #modos [data-v]');
   if (!b || !usuarioActual) return;
-  if (b.dataset.v) { MD[b.parentElement.id === 'filtros' ? 'filtro' : 'modo'] = b.dataset.v; pintarMiDia_(); return; }
+  if (b.dataset.v) { MD[b.parentElement.id === 'filtros' ? 'filtro' : 'modo'] = b.dataset.v; MD.busca = $('buscar').value = ''; pintarMiDia_(); return; }
   if (b.dataset.extra) { alternarExtra_(b.dataset.extra); return; }
   if (b.dataset.asignadas !== undefined) { MD.verAsignadas = !MD.verAsignadas; pintarMiDia_(); document.querySelector('[data-asignadas]').focus({ preventScroll: true }); return; }
   if (b.dataset.vertodas) {
@@ -799,7 +1093,7 @@ document.addEventListener('click', ev => {
     return;
   }
   if (b.dataset.ver) {   // de la semana a la tarjeta del tablero
-    const color = colorTarea_(MD.datos.tareas.find(x => x.id === b.dataset.ver));
+    const color = colorTarea_(tareaVisible_(b.dataset.ver));
     MD.modo = 'tablero'; MD.abiertas.add(b.dataset.ver); MD.verTodas.add(color); pintarMiDia_();
     if (EXTRAS_MD.includes(color) && !columnasExtra_().includes(color)) alternarExtra_(color);
     const t = Array.from(document.querySelectorAll('article[data-tarea]')).find(x => x.dataset.tarea === b.dataset.ver);
@@ -809,12 +1103,18 @@ document.addEventListener('click', ev => {
   const caja = b.closest('[data-tarea]'), id = caja.dataset.tarea;
   if (b.dataset.accion === 'abrir') {
     const asignada = caja.dataset.asignada !== undefined, clave = claveTarea_({ id }, asignada);
-    if (!MD.abiertas.delete(clave)) MD.abiertas.add(clave);
+    if (!MD.abiertas.delete(clave)) { MD.abiertas.add(clave); const t = tareaVisible_(id); if (t) marcarVisto_(asignada ? agruparAsignadas_([t])[0] : t); }
     pintarMiDia_();
     const otra = Array.from(document.querySelectorAll('article[data-tarea]')).find(x => x.dataset.tarea === id && (x.dataset.asignada !== undefined) === asignada);
     if (otra) otra.querySelector('.abre').focus({ preventScroll: true });
     return;
   }
+  if (b.dataset.accion === 'esperar' || b.dataset.accion === 'no-espera') {
+    MD.esperando = b.dataset.accion === 'esperar' ? id : ''; pintarMiDia_();
+    const c = document.querySelector('.espera-form input'); if (c) c.focus({ preventScroll: true });
+    return;
+  }
+  if (b.dataset.accion === 'respondieron') { esperar_(id, '', ''); return; }
   const copias = caja.dataset.asignada !== undefined ? copiasTarea_(MD.datos.tareas.find(x => x.id === id)) : [];   // en «Lo que asigné» el renglón es de todas
   const ids = completada => (copias.length > 1 ? copias.filter(x => x.completada === completada).map(x => x.id) : undefined);
   if (b.dataset.accion === 'completar') completar_(id, ids(false));
@@ -1084,9 +1384,32 @@ function pasosGuia_() {
   ].filter(Boolean);
 }
 
+// Los pasos de las mejoras. A quien ya vio la guía le salen solo estos, una vez.
+function pasosNuevos_() {
+  const lista = (...x) => '<ul class="guia-lista">' + x.map(t => '<li>' + t + '</li>').join('') + '</ul>';
+  const asistente = usuarioActual.areas.includes('clinicos') && !tieneConsejo_(), jefe = esJefe_();
+  return [
+    { ver: '#form-linea', titulo: 'Agrega tareas en una línea', texto: 'Escribe como hablas: «' + esc(ejemploLinea_()) + '». La página entiende para quién y para cuándo, y te muestra cómo queda antes de guardar.', extra: lista('Si pegas una lista, se crea <strong>una tarea por renglón</strong>.', 'Entiende «mañana», «el lunes», «15 de febrero», «en 3 días» y «urgente».', 'El botón Nueva tarea sigue ahí para las que llevan más detalles.') },
+    usuarioActual.areas.includes('clinicos') && !jefe && { ver: '#tareas', titulo: 'Tareas que salen solas de Gestión Operativa', texto: asistente ? 'Los campos por confirmar y la movilidad de tus programas te llegan aquí, una tarjeta por mes.' : 'Los campos negados por reasignar y las cartas de aval te llegan aquí, sin que nadie tenga que anotarlos.', extra: lista('Ábrela para ver el detalle' + (asistente ? ', centro por centro.' : '.'), 'No se completa a mano: <strong>desaparece sola</strong> cuando lo resuelves en Gestión Operativa.') },
+    { ver: '#tareas', titulo: 'Cuenta cómo vas', texto: 'Abre una tarea y escribe un avance, como «ya llamé, responden el miércoles».', extra: lista('Lo leen quien la asignó y quienes la comparten. No llega por correo.', 'La etiqueta de avances sale en <strong>verde limón</strong> cuando hay algo que no has leído.') },
+    { ver: '#tareas', titulo: 'En espera y cambio de fecha', texto: 'Si dependes de otra persona, pon la tarea en espera. Sale de los colores y vuelve sola el día que elijas.', extra: lista('Con un toque pasas a mañana, al viernes o al lunes las tareas que tú creaste.') },
+    { ver: '#modos', titulo: 'Tablero, semana o mes', texto: 'Mira tus tareas por color, día por día o en el calendario del mes' + (tieneConsejo_() ? ', junto con los Consejos de Facultad.' : '.') },
+    { ver: '#buscar', titulo: 'Busca lo que necesites', texto: 'Escribe un programa, un centro o una persona. Busca en las tareas' + (usuarioActual.areas.includes('clinicos') && !jefe ? ', en los avances y en lo que sale de Gestión Operativa.' : ' y en los avances.') },
+    MD.datos.carga && { ver: '#carga', titulo: 'Cómo va el equipo', texto: 'Ábrelo para ver cuántas tareas tiene cada persona, cuántas están vencidas y cuántas esperan respuesta. Son solo cantidades: no se ve cuáles son.' + (jefe ? '' : ' Cuando se active para todas, lo verá solo Laura.') }
+  ].filter(Boolean);
+}
+// La guía completa lleva los pasos nuevos después del de crear tareas, y reemplaza el de tablero o semana.
+function pasosDeHoy_() {
+  if (!conMejoras_()) return pasosGuia_();
+  if (MD.datos.guiaSoloNuevo) return pasosNuevos_();
+  const todos = pasosGuia_().filter(p => p.ver !== '#modos'), i = todos.findIndex(p => p.ver === '#tareas') + 1;
+  return todos.slice(0, i).concat(pasosNuevos_(), todos.slice(i));
+}
+
 function abrirGuia_() {
   if (!usuarioActual || GU.pasos || GU.vista === usuarioActual.usuarioCorto || $('vista-tareas').hidden) return;
-  GU.pasos = pasosGuia_(); GU.i = -1; GU.tarjetas = null;
+  const soloNuevo = conMejoras_() && MD.datos.guiaSoloNuevo;
+  GU.pasos = pasosDeHoy_(); GU.i = -1; GU.tarjetas = null;
   if (GU.pasos.some(p => p.tarjetas)) {   // se piden desde el inicio, para que estén listas al llegar a ese paso
     llamarBackend('tarjetasCumpleanos', {}).then(r => {
       if (!GU.pasos) return;
@@ -1099,9 +1422,9 @@ function abrirGuia_() {
   const g = $('guia');
   g.className = 'bienvenida';
   g.innerHTML = `<div class="guia-caja" role="dialog" aria-modal="true" aria-labelledby="guia-titulo" tabindex="-1">
-    <h2 id="guia-titulo">Hola, ${esc(primerNombre(usuarioActual.nombre))}. Te doy la bienvenida a Mi día</h2>
+    ${soloNuevo ? `<h2 id="guia-titulo">Hola, ${esc(primerNombre(usuarioActual.nombre))}. Mi día tiene mejoras</h2><p>Te muestro solo lo nuevo, en un minuto. Lo demás sigue donde estaba.</p>` : `<h2 id="guia-titulo">Hola, ${esc(primerNombre(usuarioActual.nombre))}. Te doy la bienvenida a Mi día</h2>
     <p>Es el nuevo espacio donde nos unimos Posgrados Clínicos, Salud Pública, las asistentes administrativas y la jefe de posgrados, para tener nuestros pendientes al día.</p>
-    <p>${esJefe_() ? 'Te muestro todo lo que puedes hacer. Son unos dos minutos, y al final te espera una invitación.' : 'Te lo muestro en un minuto.'} Esta guía sale solo esta vez.</p>
+    <p>${esJefe_() ? 'Te muestro todo lo que puedes hacer. Son unos dos minutos, y al final te espera una invitación.' : 'Te lo muestro en un minuto.'} Esta guía sale solo esta vez.</p>`}
     <div class="guia-abajo"><button type="button" class="boton fuerte" data-guia="1">Empezar</button><button type="button" class="guia-saltar" data-guia="fin">Saltar la guía</button></div></div>`;
   $('app').inert = true;
   g.hidden = false;
