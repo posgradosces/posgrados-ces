@@ -5,16 +5,16 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex">
-<title>Mi día — Posgrados CES</title>
-<meta name="description" content="El espacio del equipo de Posgrados CES">
+<title>Mi día — Posgrados FCS-CES</title>
+<meta name="description" content="El espacio del equipo de Posgrados FCS-CES">
 <meta name="theme-color" content="#15284b">
 <link rel="icon" href="../mi-dia/icon-mi-dia.svg" type="image/svg+xml">
 <link rel="icon" href="../mi-dia/icon-mi-dia-48.png" type="image/png" sizes="48x48">
 <link rel="apple-touch-icon" href="../mi-dia/icon-mi-dia-180.png">
 <meta name="apple-mobile-web-app-title" content="Mi día">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Mi día · Posgrados CES">
-<meta property="og:description" content="El espacio del equipo de Posgrados CES">
+<meta property="og:title" content="Mi día · Posgrados FCS-CES">
+<meta property="og:description" content="El espacio del equipo de Posgrados FCS-CES">
 <meta property="og:image" content="https://posgradosces.github.io/posgrados-ces/mi-dia/vista-mi-dia.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -291,7 +291,7 @@
 
 <div id="ingreso" hidden>
   <div class="caja-ingreso">
-    <h1>Posgrados CES</h1>
+    <h1>Posgrados <span style="white-space:nowrap">FCS-CES</span></h1>
     <form id="form-direccion" hidden>
       <p class="nota" style="margin:0;">Página de prueba. Pega aquí la dirección de la aplicación web de la <strong>copia</strong> (termina en /exec). Solo se pide una vez en este navegador.</p>
       <label class="campo">Dirección de la copia<input type="url" id="direccion-prueba" placeholder="https://script.google.com/macros/s/…/exec"></label>
@@ -309,7 +309,7 @@
 <div id="app" hidden>
   <div id="franja-prueba" hidden>COPIA DE PRUEBA · nada de lo que hagas aquí cambia el sistema real</div>
   <header class="barra" id="barra">
-    <div class="marca">Posgrados CES</div>
+    <div class="marca">Posgrados FCS-CES</div>
     <nav class="espacios" id="espacios" aria-label="Espacios"></nav>
     <div class="quien-soy">
       <span id="nombre-usuario"></span>
@@ -1203,7 +1203,7 @@ function pintarVistaCorreo_() {
   const s = f.vence ? semaforo(f.vence) : null;
   const avisa = f.avisoAsignar ? otras.filter(p => p.conCorreo && (!f.id || !f.original.includes(p.id))) : [], para = avisa[0], muestra = !!para;
   $('vista-correo').innerHTML = (muestra ? `<h2 style="font-size:17px;">Así le llega el aviso</h2>
-    <div class="correo"><div class="sobre">Para: <strong>${esc(listaNombres_(avisa.map(p => p.nombre)))}</strong><br>Asunto: <strong>Nueva tarea${f.urgente ? ' urgente' : ''}: ${esc(f.titulo || '…')}</strong></div><div class="cabeza">Posgrados CES</div>
+    <div class="correo"><div class="sobre">Para: <strong>${esc(listaNombres_(avisa.map(p => p.nombre)))}</strong><br>Asunto: <strong>Nueva tarea${f.urgente ? ' urgente' : ''}: ${esc(f.titulo || '…')}</strong></div><div class="cabeza">Posgrados FCS-CES</div>
       <div>Hola, ${esc(primerNombre(para.nombre))}. ${esc(usuarioActual.nombre)} te asignó una tarea${f.urgente ? ' urgente' : ''}:<h3>${esc(f.titulo || '…')}</h3>${f.descripcion ? `<p>${esc(f.descripcion)}</p>` : ''}${f.urgente ? '<span class="chip urgente">Urgente</span> ' : ''}${s ? `<span class="chip ${s.color}">${s.texto}</span>` : ''}</div></div>` : '') +
     `<div class="tarjeta"><h2>Resumen de las 7 a. m.</h2><p class="nota">Un solo correo con lo urgente, lo vencido, lo rojo y lo amarillo de cada persona, para no llenar la bandeja. Si no hay nada, no llega. Tampoco sale en festivos ni fines de semana.</p></div>`;
 }
@@ -1449,7 +1449,7 @@ function pasoGuia_(i) {
     <div><h2 id="guia-titulo">${p.titulo}</h2><p style="margin-top:6px;">${p.texto}</p></div>${p.extra || ''}${p.tarjetas ? `<div class="guia-tarjetas">${tarjetasGuia_()}</div>` : ''}
     <div class="guia-abajo">${i ? '<button type="button" class="boton" data-guia="-1">Atrás</button>' : '<span></span>'}<button type="button" class="boton fuerte" data-guia="${p.tablero ? 'tablero' : ultimo ? 'fin' : 1}">${p.tablero ? 'Armar mi tablero' : ultimo ? 'Listo' : 'Siguiente'}</button>${p.tablero ? '<button type="button" class="guia-saltar" data-guia="fin">Más tarde</button>' : ''}</div>`;
   const el = p.ver && document.querySelector(p.ver);
-  if (el) window.scrollTo(0, Math.max(0, el.getBoundingClientRect().top + window.scrollY - (el.offsetHeight > innerHeight * .3 ? 24 : innerHeight * .25)));
+  if (el) window.scrollTo(0, Math.max(0, el.getBoundingClientRect().top + window.scrollY - (el.offsetHeight > innerHeight * .3 || innerHeight * .75 < el.offsetHeight + g.querySelector('.guia-caja').offsetHeight + 40 ? 24 : innerHeight * .25)));
   colocarGuia_();
   g.querySelector('.guia-caja').focus({ preventScroll: true });
 }
@@ -1461,7 +1461,7 @@ function colocarGuia_() {
   const r = el.getBoundingClientRect(), borde = 6, aire = 14;
   // Una zona más alta que el espacio libre se resalta solo en su parte de arriba.
   const libre = innerHeight - r.top - caja.offsetHeight - borde - aire * 2;
-  const alto = r.height > innerHeight * .3 ? Math.min(r.height, Math.max(60, libre)) : r.height;
+  const alto = r.height > innerHeight * .3 || (r.height > libre && r.top - caja.offsetHeight < borde + aire * 2) ? Math.min(r.height, Math.max(60, libre)) : r.height;
   Object.assign(foco.style, { left: r.left - borde + 'px', top: r.top - borde + 'px', width: r.width + borde * 2 + 'px', height: alto + borde * 2 + 'px' });
   const abajo = r.top + alto + borde + aire, arriba = r.top - borde - aire - caja.offsetHeight;
   const top = abajo + caja.offsetHeight <= innerHeight - aire ? abajo : arriba >= aire ? arriba : innerHeight - caja.offsetHeight - aire;
