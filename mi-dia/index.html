@@ -131,6 +131,8 @@
   .notas { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; } .notas .tarea .abre { font-size: 15px; line-height: 1.45; font-weight: 600; color: var(--azul-ces); }
   .notas .hechas .tarea .abre { font-weight: 500; color: var(--suave); text-decoration: line-through; } .notas .hechas .hecha svg { color: white; background: #006100; border-color: #006100; }
   .nota-editar { display: flex; flex-direction: column; gap: 10px; padding: 12px 14px 14px; } .nota-editar textarea { width: 100%; }
+  .centros li.con-boton b { display: block; } .centros li.con-boton { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 6px 10px; } .centros li.con-boton > span { flex: 1 1 150px; min-width: 0; } .tarea .centros .boton { min-height: 34px; padding: 0 12px; font-size: 12px; }
+  .reparto { list-style: none; margin: 0; padding: 0 14px 14px; } .reparto li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 9px 0; border-top: 1px solid var(--linea); font-size: 14px; font-weight: 600; color: var(--azul-ces); } .reparto li > span { flex: 1 1 200px; min-width: 0; overflow-wrap: anywhere; } .reparto .pastilla { min-height: 38px; }
   #pestanas .cuantas { margin-left: 7px; padding: 1px 8px; border-radius: 999px; background: var(--azul-suave, #e6edf6); font-size: 12px; font-weight: 700; }
   .linea-fila { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px; }
   #linea, #nota-nueva, #nota-texto, #buscar, .avance-nuevo input, .espera-form input { min-height: 46px; padding: 10px 14px; border: 1px solid #8296ae; border-radius: 10px; background: white; color: var(--texto); font-size: 16px; line-height: 24px; }
@@ -347,6 +349,7 @@
       <div id="tareas" aria-live="polite"></div>
       <section class="tarjeta plegable" id="asignadas"></section>
       <section class="tarjeta plegable" id="carga" hidden></section>
+      <section class="tarjeta plegable" id="reparto" hidden></section>
       <section class="tarjeta plegable" id="de-asistentes" hidden></section>
     </div>
 
@@ -581,7 +584,7 @@ function cerrarSesion(mensaje) {
   quitarGuia_(); GU.vista = '';
   usuarioActual = null;
   sessionStorage.removeItem(CLAVE_SESION);
-  Object.assign(MD, { datos: null, error: '', resumen: null, form: null, ocupada: '', verAsignadas: false, verCarga: false, verAsistentes: false, modo: 'tablero', busca: '', mes: '', dia: '', borradores: {}, esperando: '' });
+  Object.assign(MD, { datos: null, error: '', resumen: null, form: null, ocupada: '', verAsignadas: false, verReparto: false, verCarga: false, verAsistentes: false, modo: 'tablero', busca: '', mes: '', dia: '', borradores: {}, esperando: '' });
   $('linea').value = ''; $('buscar').value = ''; pintarLinea_();
   Object.assign(NO, { editando: null, verHechas: false, pestanas: '' }); $('nota-nueva').value = ''; $('error-nota').textContent = ''; altoNota_();
   MD.abiertas.clear(); MD.verTodas.clear();
@@ -745,7 +748,7 @@ function clicNotas_(ev) {
 // ============================================================
 // MI DÍA
 // ============================================================
-const MD = { datos: null, error: '', resumen: null, filtro: 'todas', modo: 'tablero', form: null, ocupada: '', pedido: 0, abiertas: new Set(), verTodas: new Set(), verAsignadas: false, verCarga: false, verAsistentes: false, busca: '', mes: '', dia: '', borradores: {}, esperando: '' };
+const MD = { datos: null, error: '', resumen: null, filtro: 'todas', modo: 'tablero', form: null, ocupada: '', pedido: 0, pedidoResumen: 0, abiertas: new Set(), verTodas: new Set(), verAsignadas: false, verReparto: false, verCarga: false, verAsistentes: false, busca: '', mes: '', dia: '', borradores: {}, esperando: '' };
 const MESES_MD = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 const DIAS_MD = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
 const REPITE_MD = { no: 'No se repite', semana: 'Cada semana', mes: 'Cada mes', semestre: 'Cada semestre' };
@@ -775,8 +778,9 @@ async function cargarMiDia_() {
     if (r.ok) aplicarDatos_(r); else { MD.error = r.error; pintarMiDia_(); if (!$('vista-notas').hidden && !MD.datos) pintarNotas_(); }
   });
   if (conResumen) {
-    const r = await leerBackend('resumenClinicos');
-    if (usuarioActual && r.ok) { MD.resumen = r; if (MD.datos && !$('vista-tareas').hidden) pintarMiDia_(); else pintarAreas_(); }
+    const turno = ++MD.pedidoResumen, r = await leerBackend('resumenClinicos');
+    if (usuarioActual && r.ok && turno === MD.pedidoResumen) { MD.resumen = r; if (MD.datos && !$('vista-tareas').hidden) pintarMiDia_(); else pintarAreas_(); }
+    if (usuarioActual) { GU.sinResumen = !r.ok; if (MD.datos && MD.datos.guiaPendiente) abrirGuia_(); }
   }
 }
 function aplicarDatos_(r) {
@@ -822,7 +826,7 @@ function pintarTodo_() {
   $('aviso-previa').hidden = !(mejoras && MD.datos.vistaPrevia);
   $('form-linea').hidden = $('buscar').hidden = !mejoras;
   if (mejoras && !$('linea-lee').innerHTML) pintarLinea_();
-  pintarCarga_(); pintarDeAsistentes_();
+  pintarCarga_(); pintarReparto_(); pintarDeAsistentes_();
   if (!MD.datos) {
     $('asignadas').hidden = true;
     $('tareas').innerHTML = MD.error
@@ -858,6 +862,37 @@ function pintarCarga_() {
     const texto = p.total ? [plural(p.total, 'pendiente', 'pendientes'), p.vencidas && plural(p.vencidas, 'vencida', 'vencidas'), p.pronto && p.pronto + ' para estos 3 días', p.espera && p.espera + ' en espera'].filter(Boolean).join(', ') : 'Sin pendientes';
     return `<div><b>${esc(p.nombre)}</b>${p.total ? `<span class="tira" aria-hidden="true">${partes.filter(x => x[1]).map(([color, n]) => `<i class="${color}" style="width:${n / tope * 100}%"></i>`).join('')}</span>` : ''}<small>${texto}</small></div>`;
   }).join('')}</div>`);
+}
+// ---------- Programas de cada coordinadora de Clínicos ----------
+const otrasCoordinadoras_ = () => ((MD.resumen && MD.resumen.coordinadoras) || []).filter(p => p.id !== usuarioActual.usuarioCorto);
+const claveCaso_ = d => d.programa + '|' + d.nombre;
+function casoHtml_(d) {
+  const otras = d.programa ? otrasCoordinadoras_() : [];
+  if (!otras.length) return `<li><b>${esc(d.nombre)}</b>${esc(d.texto)}</li>`;
+  return `<li class="con-boton"><span><b>${esc(d.nombre)}</b>${esc(d.texto)}</span>${otras.map(p => `<button type="button" class="boton" data-programa="${esc(d.programa)}" data-de="${esc(p.id)}" title="${esc(d.programa)} pasa a ${esc(p.nombre)}" ${MD.ocupada ? 'disabled' : ''}>Es de ${esc(primerNombre(p.nombre))}</button>`).join('')}</li>`;
+}
+function pintarReparto_() {
+  const r = MD.resumen, hay = conMejoras_() && r && r.programas && r.programas.length && r.coordinadoras.length > 1;
+  $('reparto').hidden = !hay;
+  if (!hay) { $('reparto').innerHTML = ''; return; }
+  const yo = usuarioActual.usuarioCorto, mios = r.programas.filter(p => p.de === yo).length, libres = r.programas.filter(p => !p.de).length;
+  const opciones = r.coordinadoras.slice().sort((a, b) => (b.id === yo) - (a.id === yo)).map(p => [p.id, p.id === yo ? 'Mío' : primerNombre(p.nombre)]).concat([['', r.coordinadoras.length === 2 ? 'De las dos' : 'De todas']]);
+  $('reparto').innerHTML = plegable_('verReparto', 'Programas de cada coordinadora', mios + (mios === 1 ? ' mío' : ' míos') + (libres ? ' · ' + libres + ' sin repartir, que les salen a ' + (r.coordinadoras.length === 2 ? 'las dos' : 'todas') : ''), MD.verReparto, () =>
+    `<ul class="reparto">${r.programas.map(p => `<li><span>${esc(p.programa)}</span><div class="pastillas" role="group" aria-label="De quién es ${esc(p.programa)}">${opciones.map(([id, n]) => `<button type="button" class="pastilla" data-programa="${esc(p.programa)}" data-de="${esc(id)}" aria-pressed="${p.de === id}" ${MD.ocupada ? 'disabled' : ''}>${esc(n)}</button>`).join('')}</div></li>`).join('')}</ul>`);
+}
+async function programaDe_(programa, de, deshaciendo) {
+  if (MD.ocupada) return;
+  const antes = (MD.resumen.programas.find(p => p.programa === programa) || MD.resumen.programas.find(p => plano_(p.programa) === plano_(programa)) || { de: '' }).de;
+  if (antes === de) return;
+  MD.ocupada = 'programa'; pintarMiDia_();
+  const r = await llamarBackend('programaDe', { programa: programa, de: de });
+  if (!usuarioActual) return;
+  MD.ocupada = '';
+  if (r.ok) { MD.pedidoResumen++; MD.resumen = r.resumen; }
+  pintarMiDia_();
+  if (!r.ok) { mostrarMensaje(r.error, 'error'); return; }
+  const quien = MD.resumen.coordinadoras.find(p => p.id === de);
+  mostrarMensaje(programa + (!de ? ' queda para ' + (MD.resumen.coordinadoras.length === 2 ? 'las dos' : 'todas') + '.' : de === usuarioActual.usuarioCorto ? ' es tuyo.' : ' pasó a ' + primerNombre(quien.nombre) + '.'), 'ok', deshaciendo ? undefined : () => programaDe_(programa, antes, true));
 }
 function pintarDeAsistentes_() {
   const d = deAsistentes_();
@@ -1046,7 +1081,7 @@ function tarjetaTarea_(t, asignada) {
   const extra = [t.relacionada ? 'Relacionada con: ' + t.relacionada : '', t.repite !== 'no' ? REPITE_MD[t.repite] : ''].filter(Boolean).join(' · ');
   const nAvances = avancesDe_(t).length, avances = nAvances ? `<span class="${!abierta && hayNuevo_(t) ? 'nuevo' : ''}">${nAvances} ${nAvances === 1 ? 'avance' : 'avances'}</span>` : '';
   const detalle = !abierta ? '' : `<div class="detalle">
-    ${t.automatica ? `<ul class="centros">${t.detalle.map(d => `<li><b>${esc(d.nombre)}</b>${esc(d.texto)}</li>`).join('')}</ul><p>Se actualiza sola, y desaparece cuando se resuelve en Gestión Operativa.</p>` : ''}
+    ${t.automatica ? `<ul class="centros">${t.detalle.map(d => casoHtml_(d)).join('')}</ul><p>Se actualiza sola, y desaparece cuando se resuelve en Gestión Operativa.</p>` : ''}
     ${t.descripcion ? `<p>${esc(t.descripcion)}</p>` : ''}${extra ? `<p>${esc(extra)}</p>` : ''}
     ${asignada && t.copias ? `<ul class="quienes">${t.copias.map(x => `<li class="${x.completada ? 'lista' : ''}">${x.responsable === usuarioActual.usuarioCorto ? 'Yo' : esc(x.nombreResponsable)}<span>${x.completada ? 'Lista' : 'Falta'}</span></li>`).join('')}</ul>` : ''}
     ${!asignada && (t.conQuienes || []).length ? `<p>También para ${esc(listaNombres_(t.conQuienes.map(primerNombre)))}. Tú completas la tuya.</p>` : ''}
@@ -1177,10 +1212,11 @@ document.addEventListener('submit', ev => {
 });
 
 document.addEventListener('click', ev => {
-  const m = ev.target.closest('[data-plegar], [data-mes], [data-dia-mes], [data-ejemplo], [data-detalles], [data-pasar], [data-quitar-avance]');
+  const m = ev.target.closest('[data-plegar], [data-mes], [data-dia-mes], [data-ejemplo], [data-detalles], [data-pasar], [data-quitar-avance], [data-programa]');
   if (!m || !usuarioActual || !MD.datos) return;
   const d = m.dataset, enfocar = s => { const x = document.querySelector(s); if (x) x.focus({ preventScroll: true }); };
-  if (d.plegar) { MD[d.plegar] = !MD[d.plegar]; pintarMiDia_(); enfocar(`[data-plegar="${d.plegar}"]`); }
+  if (d.programa) programaDe_(d.programa, d.de);
+  else if (d.plegar) { MD[d.plegar] = !MD[d.plegar]; pintarMiDia_(); enfocar(`[data-plegar="${d.plegar}"]`); }
   else if (d.mes) {
     const f = fechaMD((MD.mes || hoyMD().slice(0, 7)) + '-01');
     f.setUTCMonth(f.getUTCMonth() + Number(d.mes)); MD.mes = f.toISOString().slice(0, 7); MD.dia = '';
@@ -1507,7 +1543,9 @@ function pasosNuevos_() {
   const lista = (...x) => '<ul class="guia-lista">' + x.map(t => '<li>' + t + '</li>').join('') + '</ul>';
   const asistente = usuarioActual.areas.includes('clinicos') && !tieneConsejo_(), jefe = esJefe_();
   const notas = conNotas_() && { ver: '#pestanas a[href="#notas"]', titulo: 'Para no olvidar', texto: 'Anota aquí lo que no tiene fecha ni prioridad, eso que uno termina apuntando en cualquier lado.', extra: lista('En Mi día <strong>solo lo ves tú</strong>, y no llega por correo.', 'Marca el círculo cuando lo hagas.', 'Si después necesita fecha, abre la nota y toca <strong>Ponerle fecha</strong>: pasa a tus tareas.') };
-  if (MD.datos.guiaSoloNotas) return [notas].filter(Boolean);
+  const reparto = !$('reparto').hidden && { ver: '#reparto', titulo: 'Programas de cada coordinadora', texto: 'Reparte aquí los programas entre ' + esc(listaNombres_(['ti'].concat(otrasCoordinadoras_().map(p => primerNombre(p.nombre))))) + '. A cada una le llegan solo los campos negados y las cartas de los suyos.', extra: lista('También puedes hacerlo desde una tarea: al lado de cada residente está <strong>Es de ' + esc(primerNombre((otrasCoordinadoras_()[0] || {}).nombre)) + '</strong>.', 'Lo que no se ha repartido les sale a las dos.') };
+  const v = versionGuia_();
+  if (v >= 2) return [v < 3 && notas, reparto].filter(Boolean);
   return [
     { ver: '#form-linea', titulo: 'Agrega tareas en una línea', texto: 'Escribe como hablas: «' + esc(ejemploLinea_()) + '». La página entiende para quién y para cuándo, y te muestra cómo queda antes de guardar.', extra: lista('Si pegas una lista, se crea <strong>una tarea por renglón</strong>.', 'Entiende «mañana», «el lunes», «15 de febrero», «en 3 días» y «urgente».', 'El botón Nueva tarea sigue ahí para las que llevan más detalles.') },
     usuarioActual.areas.includes('clinicos') && !jefe && { ver: '#tareas', titulo: 'Tareas que salen solas de Gestión Operativa', texto: asistente ? 'Los campos por confirmar y la movilidad de tus programas te llegan aquí, una tarjeta por mes.' : 'Los campos negados por reasignar y las cartas de aval te llegan aquí, sin que nadie tenga que anotarlos.', extra: lista('Ábrela para ver el detalle' + (asistente ? ', centro por centro.' : '.'), 'No se completa a mano: <strong>desaparece sola</strong> cuando lo resuelves en Gestión Operativa.') },
@@ -1515,22 +1553,26 @@ function pasosNuevos_() {
     { ver: '#tareas', titulo: 'En espera y cambio de fecha', texto: 'Si dependes de otra persona, pon la tarea en espera. Sale de los colores y vuelve sola el día que elijas.', extra: lista('Con un toque pasas a mañana, al viernes o al lunes las tareas que tú creaste.') },
     { ver: '#modos', titulo: 'Tablero, semana o mes', texto: 'Mira tus tareas por color, día por día o en el calendario del mes' + (tieneConsejo_() ? ', junto con los Consejos de Facultad.' : '.') },
     { ver: '#buscar', titulo: 'Busca lo que necesites', texto: 'Escribe un programa, un centro o una persona. Busca en las tareas' + (usuarioActual.areas.includes('clinicos') && !jefe ? ', en los avances y en lo que sale de Gestión Operativa.' : ' y en los avances.') },
-    notas,
+    reparto, notas,
     MD.datos.carga && { ver: '#carga', titulo: 'Cómo va el equipo', texto: 'Ábrelo para ver cuántas tareas tiene cada persona, cuántas están vencidas y cuántas esperan respuesta. Son solo cantidades: no se ve cuáles son.' + (jefe ? '' : ' Cuando se active para todas, lo verá solo Laura.') }
   ].filter(Boolean);
 }
+// Hasta qué versión de la guía vio esta persona: 0 ninguna, 1 la primera, 2 mejoras, 3 Para no olvidar, 4 programas.
+const versionGuia_ = () => (MD.datos.guiaVersion !== undefined ? MD.datos.guiaVersion : MD.datos.guiaSoloNotas ? 2 : MD.datos.guiaSoloNuevo ? 1 : 0);
 // La guía completa lleva los pasos nuevos después del de crear tareas, y reemplaza el de tablero o semana.
 function pasosDeHoy_() {
   if (!conMejoras_()) return pasosGuia_();
-  if (MD.datos.guiaSoloNuevo) return pasosNuevos_();
+  if (versionGuia_()) return pasosNuevos_();
   const todos = pasosGuia_().filter(p => p.ver !== '#modos'), i = todos.findIndex(p => p.ver === '#tareas') + 1;
   return todos.slice(0, i).concat(pasosNuevos_(), todos.slice(i));
 }
 
 function abrirGuia_() {
   if (!usuarioActual || GU.pasos || GU.vista === usuarioActual.usuarioCorto || $('vista-tareas').hidden) return;
-  const soloNuevo = conMejoras_() && MD.datos.guiaSoloNuevo;
-  GU.pasos = pasosDeHoy_(); GU.i = -1; GU.tarjetas = null;
+  if (conMejoras_() && usuarioActual.areas.includes('clinicos') && !MD.resumen && !GU.sinResumen) return;   // espera el resumen, para saber qué pasos le tocan
+  const soloNuevo = conMejoras_() && versionGuia_() > 0, pasos = pasosDeHoy_();
+  if (!pasos.length) { GU.vista = usuarioActual.usuarioCorto; llamarBackend('guiaVista', {}); return; }   // nada nuevo para esta persona
+  GU.pasos = pasos; GU.i = -1; GU.tarjetas = null;
   if (GU.pasos.some(p => p.tarjetas)) {   // se piden desde el inicio, para que estén listas al llegar a ese paso
     llamarBackend('tarjetasCumpleanos', {}).then(r => {
       if (!GU.pasos) return;
