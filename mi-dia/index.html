@@ -131,7 +131,6 @@
   .notas { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; } .notas .tarea .abre { font-size: 15px; line-height: 1.45; font-weight: 600; color: var(--azul-ces); }
   .notas .hechas .tarea .abre { font-weight: 500; color: var(--suave); text-decoration: line-through; } .notas .hechas .hecha svg { color: white; background: #006100; border-color: #006100; }
   .nota-editar { display: flex; flex-direction: column; gap: 10px; padding: 12px 14px 14px; } .nota-editar textarea { width: 100%; }
-  .centros li.con-boton b { display: block; } .centros li.con-boton { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 6px 10px; } .centros li.con-boton > span { flex: 1 1 150px; min-width: 0; } .tarea .centros .boton { min-height: 34px; padding: 0 12px; font-size: 12px; }
   .reparto { list-style: none; margin: 0; padding: 0 14px 14px; } .reparto li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 9px 0; border-top: 1px solid var(--linea); font-size: 14px; font-weight: 600; color: var(--azul-ces); } .reparto li > span { flex: 1 1 200px; min-width: 0; overflow-wrap: anywhere; } .reparto .pastilla { min-height: 38px; }
   #pestanas .cuantas { margin-left: 7px; padding: 1px 8px; border-radius: 999px; background: var(--azul-suave, #e6edf6); font-size: 12px; font-weight: 700; }
   .linea-fila { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px; }
@@ -608,7 +607,7 @@ function entrar_() {
 }
 
 // El navegador puede guardar la página unos minutos después de publicar otra: si hay una más nueva, lo avisa.
-const VERSION_PAGINA = '05a9f729b1';
+const VERSION_PAGINA = '0291fe400c';
 async function buscarVersion_() {
   try {
     const r = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' });
@@ -832,7 +831,7 @@ function pintarTodo_() {
   $('saludo').textContent = (h < 12 ? 'Buenos días, ' : h < 19 ? 'Buenas tardes, ' : 'Buenas noches, ') + primerNombre(usuarioActual.nombre);
   $('fecha-hoy').textContent = mayuscula(fechaLarga(hoyMD())) + ' de ' + hoyMD().slice(0, 4) + '. Esto es lo que tienes pendiente.';
   // El servidor que acompaña a esta página siempre trae la versión de la guía.
-  $('aviso-servidor').hidden = !(MD.datos && MD.datos.guiaVersion === undefined && usuarioActual.administra);
+  $('aviso-servidor').hidden = !(MD.datos && !(MD.datos.version >= SERVIDOR_MI_DIA) && usuarioActual.administra);
   $('aviso-preparar').hidden = !(MD.datos && !MD.datos.avisosListos && usuarioActual.administra);
   pintarAreas_();
   pastillas_('filtros', { todas: 'Todas', yo: 'Las que agendé yo', otras: 'Las que me asignaron' }, MD.filtro);
@@ -880,12 +879,7 @@ function pintarCarga_() {
 }
 // ---------- Programas de cada coordinadora de Clínicos ----------
 const otrasCoordinadoras_ = () => ((MD.resumen && MD.resumen.coordinadoras) || []).filter(p => p.id !== usuarioActual.usuarioCorto);
-const claveCaso_ = d => d.programa + '|' + d.nombre;
-function casoHtml_(d) {
-  const otras = d.programa ? otrasCoordinadoras_() : [];
-  if (!otras.length) return `<li><b>${esc(d.nombre)}</b>${esc(d.texto)}</li>`;
-  return `<li class="con-boton"><span><b>${esc(d.nombre)}</b>${esc(d.texto)}</span>${otras.map(p => `<button type="button" class="boton" data-programa="${esc(d.programa)}" data-de="${esc(p.id)}" title="${esc(d.programa)} pasa a ${esc(p.nombre)}" ${MD.ocupada ? 'disabled' : ''}>Es de ${esc(primerNombre(p.nombre))}</button>`).join('')}</li>`;
-}
+const casoHtml_ = d => `<li><b>${esc(d.nombre)}</b>${esc(d.texto)}</li>`;
 function pintarReparto_() {
   const r = MD.resumen, hay = conMejoras_() && r && r.programas && r.programas.length && r.coordinadoras.length > 1;
   $('reparto').hidden = !hay;
@@ -1574,7 +1568,7 @@ function pasosNuevos_() {
   const lista = (...x) => '<ul class="guia-lista">' + x.map(t => '<li>' + t + '</li>').join('') + '</ul>';
   const asistente = usuarioActual.areas.includes('clinicos') && !tieneConsejo_(), jefe = esJefe_();
   const notas = conNotas_() && { ver: '#pestanas a[href="#notas"]', titulo: 'Para no olvidar', texto: 'Anota aquí lo que no tiene fecha ni prioridad, eso que uno termina apuntando en cualquier lado.', extra: lista('En Mi día <strong>solo lo ves tú</strong>, y no llega por correo.', 'Marca el círculo cuando lo hagas.', 'Si después necesita fecha, abre la nota y toca <strong>Ponerle fecha</strong>: pasa a tus tareas.') };
-  const reparto = !$('reparto').hidden && { ver: '#reparto', titulo: 'Programas de cada coordinadora', texto: 'Reparte aquí los programas entre ' + esc(listaNombres_(['ti'].concat(otrasCoordinadoras_().map(p => primerNombre(p.nombre))))) + '. A cada una le llegan solo los campos negados y las cartas de los suyos.', extra: lista('También puedes hacerlo desde una tarea: al lado de cada residente está <strong>Es de ' + esc(primerNombre((otrasCoordinadoras_()[0] || {}).nombre)) + '</strong>.', 'Lo que no se ha repartido les sale a las dos.') };
+  const reparto = !$('reparto').hidden && MD.datos.version >= SERVIDOR_MI_DIA && { ver: '#reparto', titulo: 'Programas de cada coordinadora', texto: 'Los programas ya están repartidos entre ' + esc(listaNombres_(['ti'].concat(otrasCoordinadoras_().map(p => primerNombre(p.nombre))))) + '. En Mi día te llegan solo los campos negados y las cartas de los tuyos.', extra: lista('En Gestión Operativa <strong>sigues viendo todos</strong>.', 'Si un programa cambia de coordinadora, ábrelo aquí y elige de quién es.') };
   const v = versionGuia_();
   if (v >= 2) return [v < 3 && notas, reparto].filter(Boolean);
   return [
@@ -1588,7 +1582,8 @@ function pasosNuevos_() {
     MD.datos.carga && { ver: '#carga', titulo: 'Cómo va el equipo', texto: 'Ábrelo para ver cuántas tareas tiene cada persona, cuántas están vencidas y cuántas esperan respuesta. Son solo cantidades: no se ve cuáles son.' + (jefe ? '' : ' Cuando se active para todas, lo verá solo Laura.') }
   ].filter(Boolean);
 }
-// Hasta qué versión de la guía vio esta persona: 0 ninguna, 1 la primera, 2 mejoras, 3 Para no olvidar, 4 programas.
+// Hasta qué versión de la guía vio esta persona: 0 ninguna, 1 la primera, 2 mejoras, 3 Para no olvidar, 4 y 5 programas.
+const SERVIDOR_MI_DIA = 6;   // la VERSION_MI_DIA_ de MiDia.gs que esta página necesita
 const versionGuia_ = () => (MD.datos.guiaVersion !== undefined ? MD.datos.guiaVersion : MD.datos.guiaSoloNotas ? 2 : MD.datos.guiaSoloNuevo ? 1 : 0);
 // La guía completa lleva los pasos nuevos después del de crear tareas, y reemplaza el de tablero o semana.
 function pasosDeHoy_() {
