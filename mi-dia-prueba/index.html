@@ -93,11 +93,11 @@
   .pastilla { min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid #9fb3ca; background: white; color: var(--azul-ces); font-size: 14px; font-weight: 600; }
   .pastilla.cuadrada { border-radius: 10px; }
   .pastilla[aria-pressed="true"], .pastilla[aria-checked="true"] { background: var(--azul-ces); border-color: var(--azul-ces); color: white; }
-  .tablero { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(195px, 100%), 1fr)); gap: 14px; align-items: start; }
+  .tablero { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(245px, 100%), 1fr)); gap: 14px; align-items: start; }
   .extras { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 14px; font-size: 13px; font-weight: 600; color: var(--suave); }
   .extras .pastilla { min-height: 40px; }
   .semana { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr)); gap: 12px; align-items: start; }
-  .columna { background: #e9eff6; border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .columna { background: #e9eff6; border-radius: 14px; padding: 10px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
   .columna > header { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border-radius: 10px; }
   .columna > header h2 { font-size: 14px; line-height: 1.3; color: inherit; }
   .columna > header small { display: block; font-size: 12px; font-weight: 600; font-family: -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; }
@@ -120,8 +120,6 @@
   .tarea .detalle { display: flex; flex-direction: column; gap: 9px; padding: 2px 14px 14px; }
   .tarea p { margin: 0; font-size: 13px; line-height: 1.45; color: var(--suave); white-space: pre-line; }
   .tarea .chip { white-space: normal; max-width: 100%; } .tarea .texto { min-width: 0; }
-  .tarea .abajo { display: flex; flex-wrap: wrap; gap: 8px; }
-  .tarea .boton { min-height: 40px; padding: 0 15px; font-size: 13px; }
   .ver-mas { min-height: 40px; background: none; color: #004e8c; font-size: 13px; font-weight: 700; text-decoration: underline; }
   .plegable { padding: 6px; } .plegable h2 .abre { width: 100%; padding: 14px; font-weight: inherit; } .plegable h2 small { display: block; margin-top: 3px; font-size: 13px; font-weight: 600; font-family: -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; color: var(--suave); }
   .asignadas { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(330px, 100%), 1fr)); align-items: start; gap: 10px; padding: 4px 14px 14px; } .asignadas .ver-mas { grid-column: 1 / -1; justify-self: start; }
@@ -136,13 +134,14 @@
   .reparto { list-style: none; margin: 0; padding: 0 14px 14px; } .reparto li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 9px 0; border-top: 1px solid var(--linea); font-size: 14px; font-weight: 600; color: var(--azul-ces); } .reparto li > span { flex: 1 1 200px; min-width: 0; overflow-wrap: anywhere; } .reparto .pastilla { min-height: 38px; }
   #pestanas .cuantas { margin-left: 7px; padding: 1px 8px; border-radius: 999px; background: var(--azul-suave, #e6edf6); font-size: 12px; font-weight: 700; }
   .linea-fila { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px; }
-  #linea, #nota-nueva, #nota-texto, #buscar, .avance-nuevo input, .espera-form input { min-height: 46px; padding: 10px 14px; border: 1px solid #8296ae; border-radius: 10px; background: white; color: var(--texto); font-size: 16px; line-height: 24px; }
+  #linea, #nota-nueva, #nota-texto, #buscar, .avance-nuevo input, .espera-form input, .mover input { min-height: 46px; padding: 10px 14px; border: 1px solid #8296ae; border-radius: 10px; background: white; color: var(--texto); font-size: 16px; line-height: 24px; }
   #nota-texto { font-family: inherit; resize: vertical; } #linea, #nota-nueva { font-family: inherit; flex: 1 1 260px; min-width: 0; height: 46px; resize: none; } #buscar { width: 100%; }
   .lee { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13px; color: var(--suave); } .lee + .lee { margin-top: 7px; } .lee .chip { background: #e9eff6; color: var(--azul-ces); white-space: normal; overflow-wrap: anywhere; } .lee .chip.urgente { background: #7a1230; color: white; }
   .lee button { min-height: 40px; padding: 0 12px; border-radius: 999px; background: #e9eff6; color: var(--azul-ces); font-size: 13px; font-weight: 700; text-align: left; }
   .avances { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; } .avances li { background: #eef3f9; border-radius: 9px; padding: 8px 11px; font-size: 13px; line-height: 1.45; } .avances small { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; color: #46566b; } .avances button { background: none; color: #004e8c; font-size: 12px; font-weight: 700; text-decoration: underline; min-height: 28px; }
-  .avance-nuevo, .espera-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; } .avance-nuevo input { flex: 1 1 130px; min-width: 0; } .espera-form { background: #eef3f9; border-radius: 10px; padding: 11px; } .espera-form label { flex: 1 1 140px; min-width: 0; display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 700; color: var(--azul-ces); } .espera-form input { width: 100%; }
-  .mover { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; font-size: 13px; color: var(--suave); }
+  .avance-nuevo, .espera-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; } .avance-nuevo { flex-wrap: nowrap; align-items: center; } .avance-nuevo input { flex: 1 1 90px; min-width: 0; } .tarea .avance-nuevo .boton { flex: none; border-radius: 10px; } .tarea .espera-form .boton { flex: 1 1 auto; padding: 0 8px; border-radius: 10px; } .espera-form { background: #eef3f9; border-radius: 10px; padding: 11px; } .espera-form label { flex: 1 1 140px; min-width: 0; display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 700; color: var(--azul-ces); } .espera-form input { width: 100%; }
+  .tarea .mover, .tarea .abajo { display: flex; flex-wrap: wrap; gap: 5px; } .mover > span { flex: 0 0 100%; margin-bottom: -2px; font-size: 12px; font-weight: 600; color: var(--suave); } .tarea .mover input { flex: 1 0 100%; min-width: 0; }
+  .tarea .detalle .boton { min-height: 38px; padding: 0 12px; font-size: 13px; } .tarea .mover .boton, .tarea .abajo .boton { flex: 1 1 auto; min-width: 0; padding: 2px 4px; border-radius: 10px; font-size: 12px; line-height: 1.2; text-align: center; justify-content: center; } .avance-nuevo input, .tarea .mover input { min-height: 40px; padding: 7px 12px; }
   .centros { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 5px; max-height: 330px; overflow-y: auto; } .centros li { display: flex; flex-direction: column; background: #eef3f9; border-radius: 9px; padding: 7px 11px; font-size: 13px; line-height: 1.4; color: var(--suave); } .centros b { color: var(--azul-ces); }
   .nuevo { background: #cadd30; color: #15284b; border-radius: 999px; padding: 1px 8px; }
   .consejo-dia { display: block; border-radius: 10px; padding: 12px; background: var(--azul-ces); color: white; font-size: 13px; font-weight: 700; line-height: 1.4; text-decoration: none; }
@@ -587,7 +586,7 @@ function cerrarSesion(mensaje) {
   quitarGuia_(); GU.vista = '';
   usuarioActual = null;
   sessionStorage.removeItem(CLAVE_SESION);
-  Object.assign(MD, { datos: null, error: '', resumen: null, form: null, ocupada: '', verAsignadas: false, verReparto: false, verCarga: false, verAsistentes: false, modo: 'tablero', busca: '', mes: '', dia: '', borradores: {}, esperando: '' });
+  Object.assign(MD, { datos: null, error: '', resumen: null, form: null, ocupada: '', verAsignadas: false, verReparto: false, verCarga: false, verAsistentes: false, modo: 'tablero', busca: '', mes: '', dia: '', borradores: {}, moviendo: '', esperando: '' });
   $('linea').value = ''; $('buscar').value = ''; pintarLinea_();
   Object.assign(NO, { editando: null, verHechas: false, pestanas: '' }); $('nota-nueva').value = ''; $('error-nota').textContent = ''; altoNota_();
   MD.abiertas.clear(); MD.verTodas.clear();
@@ -608,7 +607,7 @@ function entrar_() {
 }
 
 // El navegador puede guardar la página unos minutos después de publicar otra: si hay una más nueva, lo avisa.
-const VERSION_PAGINA = 'c700ba8a33';
+const VERSION_PAGINA = '06c0bc37da';
 async function buscarVersion_() {
   try {
     const r = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' });
@@ -761,7 +760,7 @@ function clicNotas_(ev) {
 // ============================================================
 // MI DÍA
 // ============================================================
-const MD = { datos: null, error: '', resumen: null, filtro: 'todas', modo: 'tablero', form: null, ocupada: '', pedido: 0, pedidoResumen: 0, abiertas: new Set(), verTodas: new Set(), verAsignadas: false, verReparto: false, verCarga: false, verAsistentes: false, busca: '', mes: '', dia: '', borradores: {}, esperando: '' };
+const MD = { datos: null, error: '', resumen: null, filtro: 'todas', modo: 'tablero', form: null, ocupada: '', pedido: 0, pedidoResumen: 0, abiertas: new Set(), verTodas: new Set(), verAsignadas: false, verReparto: false, verCarga: false, verAsistentes: false, busca: '', mes: '', dia: '', borradores: {}, moviendo: '', esperando: '' };
 const MESES_MD = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 const DIAS_MD = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
 const REPITE_MD = { no: 'No se repite', semana: 'Cada semana', mes: 'Cada mes', semestre: 'Cada semestre' };
@@ -1038,8 +1037,11 @@ function avancesHtml_(t, asignada) {
 }
 function moverHtml_(t) {
   if (!conMejoras_() || t.completada || t.automatica || !t.puedeEditar) return '';
-  const hoy = hoyMD(), n = fechaMD(hoy).getUTCDay(), op = [[sumarDias(hoy, 1), 'Mañana'], [sumarDias(hoy, (12 - n) % 7 || 7), 'Viernes'], [sumarDias(hoy, (8 - n) % 7 || 7), 'Lunes']];
-  return `<div class="mover">Pasar a ${op.filter((x, i) => x[0] !== t.vence && !op.slice(0, i).some(y => y[0] === x[0])).map(([d, nombre]) => `<button type="button" class="boton" data-pasar="${d}" title="${fechaLarga(d)}" ${MD.ocupada ? 'disabled' : ''}>${nombre}</button>`).join('')}</div>`;
+  const hoy = hoyMD(), n = fechaMD(hoy).getUTCDay(), man = sumarDias(hoy, 1), op = [[man, 'Mañana'], [sumarDias(hoy, (8 - n) % 7 || 7), 'Lunes']], dis = MD.ocupada ? 'disabled' : '', k = 'mover ' + t.id;
+  const botones = op.filter((x, i) => x[0] !== t.vence && !op.slice(0, i).some(y => y[0] === x[0])).map(([d, nombre]) => `<button type="button" class="boton" data-pasar="${d}" title="${mayuscula(fechaLarga(d))}" ${dis}>${nombre}</button>`).join('');
+  return MD.moviendo === t.id
+    ? `<form class="mover" data-form="mover"><input type="date" aria-label="Pasar a esta fecha" min="${hoy}" data-borrador="${esc(k)}" value="${esc(MD.borradores[k] || (t.vence >= hoy ? t.vence : man))}"><button class="boton fuerte" ${dis}>Pasar</button><button type="button" class="boton" data-accion="no-mover">Cancelar</button></form>`
+    : `<div class="mover"><span>Pasar a</span>${botones}<button type="button" class="boton" data-accion="otra-fecha" ${dis}>Otra fecha</button></div>`;
 }
 function esperaHtml_(t) {
   if (!conMejoras_() || t.completada || t.automatica) return '';
@@ -1097,10 +1099,10 @@ function tarjetaTarea_(t, asignada) {
   const nAvances = avancesDe_(t).length, avances = nAvances ? `<span class="${!abierta && hayNuevo_(t) ? 'nuevo' : ''}">${nAvances} ${nAvances === 1 ? 'avance' : 'avances'}</span>` : '';
   const detalle = !abierta ? '' : `<div class="detalle">
     ${t.automatica ? `<ul class="centros">${t.detalle.map(d => casoHtml_(d)).join('')}</ul><p>Se actualiza sola, y desaparece cuando se resuelve en Gestión Operativa.</p>` : ''}
-    ${t.descripcion ? `<p>${esc(t.descripcion)}</p>` : ''}${extra ? `<p>${esc(extra)}</p>` : ''}
+    ${t.descripcion ? `<p>${esc(t.descripcion)}</p>` : ''}${extra && (asignada || t.automatica) ? `<p>${esc(extra)}</p>` : ''}
     ${asignada && t.copias ? `<ul class="quienes">${t.copias.map(x => `<li class="${x.completada ? 'lista' : ''}">${x.responsable === usuarioActual.usuarioCorto ? 'Yo' : esc(x.nombreResponsable)}<span>${x.completada ? 'Lista' : 'Falta'}</span></li>`).join('')}</ul>` : ''}
     ${!asignada && (t.conQuienes || []).length ? `<p>También para ${esc(listaNombres_(t.conQuienes.map(primerNombre)))}. Tú completas la tuya.</p>` : ''}
-    ${!asignada && !t.automatica ? `<p>${mia ? 'La agendé yo.' : 'La asignó ' + esc(t.nombreAsignadaPor) + '.'}</p>` : ''}
+    ${!asignada && !t.automatica ? `<p>${esc([extra, mia ? 'La agendé yo' : 'La asignó ' + t.nombreAsignadaPor].filter(Boolean).join(' · '))}</p>` : ''}
     ${avancesHtml_(t, asignada)}${moverHtml_(t)}${asignada ? '' : esperaHtml_(t)}
     <div class="abajo">${t.automatica ? `<a class="boton" href="${URL_GESTION_CLINICOS}">Abrir Gestión Operativa</a>` : botonesTarea_(t, ocupada, asignada && t.copias, asignada)}</div></div>`;
   return `<article class="tarea ${abierta ? 'abierta' : ''}" data-tarea="${esc(t.id)}" ${asignada ? 'data-asignada' : ''}><div class="renglon">
@@ -1119,7 +1121,7 @@ function botonesTarea_(t, ocupada, varias, asignada) {
   if (t.completada) return `<button type="button" class="boton" data-accion="reabrir" ${dis}>${ocupada ? 'Guardando…' : 'Deshacer'}</button>`;
   return `<button type="button" class="boton" data-accion="completar" ${dis}>${ocupada ? 'Guardando…' : varias ? 'Completar todas' : 'Completar'}</button>` +
     (t.puedeEditar ? `<button type="button" class="boton" data-accion="editar" ${dis}>Editar</button>` : '') +
-    (!conMejoras_() || asignada || MD.esperando === t.id ? '' : t.espera ? `<button type="button" class="boton" data-accion="respondieron" ${dis}>Ya respondieron</button>` : `<button type="button" class="boton" data-accion="esperar" ${dis}>Poner en espera</button>`);
+    (!conMejoras_() || asignada || MD.esperando === t.id ? '' : t.espera ? `<button type="button" class="boton" data-accion="respondieron" ${dis}>Ya respondieron</button>` : `<button type="button" class="boton" data-accion="esperar" aria-label="Poner en espera" title="Si dependes de otra persona: sale de los colores y vuelve el día que elijas" ${dis}>En espera</button>`);
 }
 
 // Hoy y los 6 días siguientes. Sábado y domingo solo aparecen si tienen algo.
@@ -1223,6 +1225,12 @@ document.addEventListener('submit', ev => {
   ev.preventDefault();
   const id = ev.target.closest('[data-tarea]').dataset.tarea, campos = ev.target.querySelectorAll('input');
   if (forma === 'avance') { if (campos[0].value.trim()) avance_(id, campos[0].value, campos[0].dataset.borrador); else campos[0].focus(); }
+  else if (forma === 'mover') {
+    const t = MD.datos.tareas.find(x => x.id === id), nueva = campos[0].value;
+    if (!nueva) { campos[0].focus(); return; }
+    MD.moviendo = ''; delete MD.borradores['mover ' + id];
+    if (nueva === t.vence) pintarMiDia_(); else mover_(id, nueva, t.vence);
+  }
   else if (campos[1].value) esperar_(id, campos[1].value, campos[0].value); else campos[1].focus();
 });
 
@@ -1280,6 +1288,13 @@ document.addEventListener('click', ev => {
   if (b.dataset.accion === 'esperar' || b.dataset.accion === 'no-espera') {
     MD.esperando = b.dataset.accion === 'esperar' ? id : ''; pintarMiDia_();
     const c = document.querySelector('.espera-form input'); if (c) c.focus({ preventScroll: true });
+    return;
+  }
+  if (b.dataset.accion === 'otra-fecha' || b.dataset.accion === 'no-mover') {
+    const abre = b.dataset.accion === 'otra-fecha', asignada = caja.dataset.asignada !== undefined;
+    MD.moviendo = abre ? id : ''; delete MD.borradores['mover ' + id]; pintarMiDia_();
+    const otra = Array.from(document.querySelectorAll('article[data-tarea]')).find(x => x.dataset.tarea === id && (x.dataset.asignada !== undefined) === asignada), c = otra && otra.querySelector(abre ? '.mover input' : '[data-accion="otra-fecha"]');
+    if (c) { c.focus({ preventScroll: true }); if (abre) try { c.showPicker(); } catch (err) { /* el navegador no lo abre solo: se toca el calendario */ } }
     return;
   }
   if (b.dataset.accion === 'respondieron') { esperar_(id, '', ''); return; }
@@ -1565,7 +1580,7 @@ function pasosNuevos_() {
     { ver: '#form-linea', titulo: 'Agrega tareas en una línea', texto: 'Escribe como hablas: «' + esc(ejemploLinea_()) + '». La página entiende para quién y para cuándo, y te muestra cómo queda antes de guardar.', extra: lista('Si pegas una lista, se crea <strong>una tarea por renglón</strong>.', 'Entiende «mañana», «el lunes», «15 de febrero», «en 3 días» y «urgente».', 'El botón Nueva tarea sigue ahí para las que llevan más detalles.') },
     usuarioActual.areas.includes('clinicos') && !jefe && { ver: '#tareas', titulo: 'Tareas que salen solas de Gestión Operativa', texto: asistente ? 'Los campos por confirmar y la movilidad de tus programas te llegan aquí, una tarjeta por mes.' : 'Los campos negados por reasignar y las cartas de aval te llegan aquí, sin que nadie tenga que anotarlos.', extra: lista('Ábrela para ver el detalle' + (asistente ? ', centro por centro.' : '.'), 'No se completa a mano: <strong>desaparece sola</strong> cuando lo resuelves en Gestión Operativa.') },
     { ver: '#tareas', titulo: 'Cuenta cómo vas', texto: 'Abre una tarea y escribe un avance, como «ya llamé, responden el miércoles».', extra: lista('Lo leen quien la asignó y quienes la comparten. No llega por correo.', 'La etiqueta de avances sale en <strong>verde limón</strong> cuando hay algo que no has leído.') },
-    { ver: '#tareas', titulo: 'En espera y cambio de fecha', texto: 'Si dependes de otra persona, pon la tarea en espera. Sale de los colores y vuelve sola el día que elijas.', extra: lista('Con un toque pasas a mañana, al viernes o al lunes las tareas que tú creaste.') },
+    { ver: '#tareas', titulo: 'En espera y cambio de fecha', texto: 'Si dependes de otra persona, pon la tarea en espera. Sale de los colores y vuelve sola el día que elijas.', extra: lista('Con un toque pasas a mañana, al lunes o a la fecha que elijas las tareas que tú creaste.') },
     { ver: '#modos', titulo: 'Tablero, semana o mes', texto: 'Mira tus tareas por color, día por día o en el calendario del mes' + (tieneConsejo_() ? ', junto con los Consejos de Facultad.' : '.') },
     { ver: '#buscar', titulo: 'Busca lo que necesites', texto: 'Escribe un programa, un centro o una persona. Busca en las tareas' + (usuarioActual.areas.includes('clinicos') && !jefe ? ', en los avances y en lo que sale de Gestión Operativa.' : ' y en los avances.') },
     reparto, notas,
