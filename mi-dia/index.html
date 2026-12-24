@@ -120,11 +120,13 @@
   .hecha svg { box-sizing: content-box; padding: 3px; border: 2px solid #8195ad; border-radius: 50%; } .hecha:hover svg, .hecha:focus-visible svg { color: #006100; border-color: #006100; background: #e6f6e8; }
   .tarea .detalle { display: flex; flex-direction: column; gap: 9px; padding: 2px 14px 14px; }
   .tarea p { margin: 0; font-size: 13px; line-height: 1.45; color: var(--suave); white-space: pre-line; }
+  .tarea .chip { white-space: normal; max-width: 100%; } .tarea .texto { min-width: 0; }
   .tarea .abajo { display: flex; flex-wrap: wrap; gap: 8px; }
   .tarea .boton { min-height: 40px; padding: 0 15px; font-size: 13px; }
   .ver-mas { min-height: 40px; background: none; color: #004e8c; font-size: 13px; font-weight: 700; text-decoration: underline; }
   .plegable { padding: 6px; } .plegable h2 .abre { width: 100%; padding: 14px; font-weight: inherit; } .plegable h2 small { display: block; margin-top: 3px; font-size: 13px; font-weight: 600; font-family: -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; color: var(--suave); }
   .asignadas { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(330px, 100%), 1fr)); align-items: start; gap: 10px; padding: 4px 14px 14px; } .asignadas .ver-mas { grid-column: 1 / -1; justify-self: start; }
+  .aviso.version { border-radius: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 14px; font-weight: 600; } .aviso.version[hidden] { display: none; } .aviso.version .boton { min-height: 38px; }
   .aviso.previa { background: #e1effb; color: #15284b; }
   .linea { display: flex; flex-direction: column; gap: 10px; } .linea > label { font-size: 13px; font-weight: 700; color: var(--azul-ces); }
   .linea .nota { margin: 0; } .linea .error:empty { display: none; }
@@ -326,12 +328,14 @@
       <button type="button" class="btn-barra" onclick="cerrarSesion()">Salir</button>
     </div>
   </header>
+  <div class="aviso version" id="aviso-version" role="status" hidden>Hay una versión nueva de Mi día. <button type="button" class="boton" onclick="location.reload()">Actualizar</button></div>
   <nav id="pestanas" aria-label="Pestañas de Mi día" hidden></nav>
   <main>
     <div class="vista" id="vista-tareas" hidden>
       <div class="titulo"><div><h1 id="saludo"></h1><p id="fecha-hoy"></p></div>
         <button type="button" class="boton fuerte" id="btn-nueva-tarea" onclick="nuevaTarea()">Nueva tarea</button></div>
       <p class="aviso" id="aviso-preparar" hidden>Los correos de Mi día todavía no están programados: falta correr <strong>prepararMiDia()</strong> en Apps Script.</p>
+      <p class="aviso" id="aviso-servidor" hidden><strong>Falta publicar el archivo nuevo en el sistema.</strong> Pega el último MiDia.gs en Apps Script, guarda y ve a Implementar, Administrar implementaciones, lápiz, <strong>Nueva versión</strong>, Implementar. Este aviso solo lo ven quienes administran, y se quita solo.</p>
       <p class="aviso previa" id="aviso-previa" hidden><strong>Vista previa.</strong> Por ahora solo tú ves estas mejoras. El resto del equipo sigue con Mi día de siempre.</p>
       <div id="areas"></div>
       <form class="tarjeta linea" id="form-linea" hidden novalidate>
@@ -604,6 +608,16 @@ function entrar_() {
   mostrarVista();
 }
 
+// El navegador puede guardar la página unos minutos después de publicar otra: si hay una más nueva, lo avisa.
+const VERSION_PAGINA = 'ab76b0e64a';
+async function buscarVersion_() {
+  try {
+    const r = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' });
+    const m = r.ok && (await r.text()).match(/const VERSION_PAGINA = '(\w+)'/);
+    if (m && m[1] !== VERSION_PAGINA) $('aviso-version').hidden = false;
+  } catch (err) { /* sin conexión: se intenta después */ }
+}
+
 // ============================================================
 // NAVEGACIÓN — la vista va en la dirección (#clave), para que sirva el botón Atrás.
 // ============================================================
@@ -818,6 +832,8 @@ function pintarTodo_() {
   const h = Number(new Intl.DateTimeFormat('en-US', { timeZone: 'America/Bogota', hour: 'numeric', hourCycle: 'h23' }).format(new Date()));
   $('saludo').textContent = (h < 12 ? 'Buenos días, ' : h < 19 ? 'Buenas tardes, ' : 'Buenas noches, ') + primerNombre(usuarioActual.nombre);
   $('fecha-hoy').textContent = mayuscula(fechaLarga(hoyMD())) + ' de ' + hoyMD().slice(0, 4) + '. Esto es lo que tienes pendiente.';
+  // El servidor que acompaña a esta página siempre trae la versión de la guía.
+  $('aviso-servidor').hidden = !(MD.datos && MD.datos.guiaVersion === undefined && usuarioActual.administra);
   $('aviso-preparar').hidden = !(MD.datos && !MD.datos.avisosListos && usuarioActual.administra);
   pintarAreas_();
   pastillas_('filtros', { todas: 'Todas', yo: 'Las que agendé yo', otras: 'Las que me asignaron' }, MD.filtro);
@@ -1684,6 +1700,7 @@ window.addEventListener('DOMContentLoaded', () => {
   setInterval(() => {
     if (usuarioActual && (Date.now() - ultimaActividadMs) / 60000 >= MINUTOS_INACTIVIDAD) cerrarSesion('Se cerró tu sesión por inactividad (60 min). Ingresa de nuevo.');
   }, 30000);
+  buscarVersion_(); setInterval(() => { if (!document.hidden) buscarVersion_(); }, 600000);
   // Cada 2 minutos, en silencio, para ver lo que asignó el resto del equipo.
   setInterval(() => { if (usuarioActual && !document.hidden && !MD.ocupada && !($('vista-tareas').hidden && $('vista-notas').hidden)) cargarMiDia_(); }, 120000);
   const motivo = new URLSearchParams(location.search).get('motivo');
