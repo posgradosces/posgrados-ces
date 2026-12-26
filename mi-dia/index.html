@@ -133,6 +133,12 @@
   .nota-editar { display: flex; flex-direction: column; gap: 10px; padding: 12px 14px 14px; } .nota-editar textarea { width: 100%; }
   .reparto { list-style: none; margin: 0; padding: 0 14px 14px; } .reparto li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 9px 0; border-top: 1px solid var(--linea); font-size: 14px; font-weight: 600; color: var(--azul-ces); } .reparto li > span { flex: 1 1 200px; min-width: 0; overflow-wrap: anywhere; } .reparto .pastilla { min-height: 38px; }
   #pestanas .cuantas { margin-left: 7px; padding: 1px 8px; border-radius: 999px; background: var(--azul-suave, #e6edf6); font-size: 12px; font-weight: 700; }
+  #aviso-cambios { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; border-left: 5px solid var(--cielo); } #aviso-cambios h2 { font-size: 17px; } #aviso-cambios p { margin: 4px 0 0; font-size: 14px; line-height: 1.45; color: var(--suave); }
+  #cambios { display: grid; gap: 18px; } .cambios-programa h2 { font-size: 16px; margin-bottom: 8px; } .cambios-programa h2 small { margin-left: 8px; font-size: 13px; font-weight: 600; font-family: -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; color: var(--suave); }
+  .cambios-lista { display: grid; gap: 8px; } .cambio { display: grid; grid-template-columns: 150px minmax(0, 1fr) auto; align-items: center; gap: 10px 18px; padding: 14px 16px; background: white; border: 1px solid var(--linea); border-radius: 12px; overflow-wrap: anywhere; }
+  .cambio .cuando { align-self: start; font-size: 13px; line-height: 1.4; color: var(--suave); } .cambio .cuando b { display: block; font-size: 15px; color: var(--azul-ces); } .cambio h3 { font-size: 15px; line-height: 1.35; }
+  .cambio p { margin: 5px 0 0; font-size: 14px; line-height: 1.45; color: var(--texto); } .cambio .hacer { font-weight: 700; color: var(--azul-ces); } .cambio .pie { font-size: 13px; color: var(--suave); } .cambio .boton { min-height: 44px; } .cambio .chip { background: #e3edf7; color: var(--azul-ces); margin-left: 6px; }
+  @media (max-width: 700px) { .cambio { grid-template-columns: minmax(0, 1fr); } .cambio .boton { justify-self: start; } }
   .linea-fila { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px; }
   #linea, #nota-nueva, #nota-texto, #buscar, .avance-nuevo input, .espera-form input, .mover input { min-height: 46px; padding: 10px 14px; border: 1px solid #8296ae; border-radius: 10px; background: white; color: var(--texto); font-size: 16px; line-height: 24px; }
   #nota-texto { font-family: inherit; resize: vertical; } #linea, #nota-nueva { font-family: inherit; flex: 1 1 260px; min-width: 0; height: 46px; resize: none; } #buscar { width: 100%; }
@@ -343,6 +349,7 @@
       <p class="aviso" id="aviso-servidor" hidden><strong>Falta publicar el archivo nuevo en el sistema.</strong> Pega el último MiDia.gs en Apps Script, guarda y ve a Implementar, Administrar implementaciones, lápiz, <strong>Nueva versión</strong>, Implementar. Este aviso solo lo ven quienes administran, y se quita solo.</p>
       <p class="aviso previa" id="aviso-previa" hidden><strong>Vista previa.</strong> Por ahora solo tú ves estas mejoras. El resto del equipo sigue con Mi día de siempre.</p>
       <div id="areas"></div>
+      <section class="tarjeta" id="aviso-cambios" hidden></section>
       <form class="tarjeta linea" id="form-linea" hidden novalidate>
         <label for="linea">Agregar rápido</label>
         <div class="linea-fila"><textarea id="linea" rows="1" maxlength="6000" placeholder="Qué, para quién y cuándo"></textarea>
@@ -374,6 +381,13 @@
         <p class="error" id="error-nota" role="alert"></p>
       </form>
       <div id="notas" aria-live="polite"></div>
+    </div>
+
+    <div class="vista" id="vista-cambios" hidden>
+      <div class="titulo"><div><h1>Cambios de rotaciones</h1><p>Lo que cambió en el cuadro y hay que pedir o avisar a los centros, desde el mes más cercano.</p></div>
+        <a class="boton" id="cambios-gestion">Abrir Gestión Operativa</a></div>
+      <div class="pastillas" id="cambios-filtro" role="group" aria-label="Qué programas ver"></div>
+      <div id="cambios" aria-live="polite"></div>
     </div>
 
     <div class="vista" id="vista-consejo" hidden></div>
@@ -598,6 +612,7 @@ function cerrarSesion(mensaje) {
   Object.assign(NO, { editando: null, verHechas: false, pestanas: '' }); $('nota-nueva').value = ''; $('error-nota').textContent = ''; altoNota_();
   MD.abiertas.clear(); MD.verTodas.clear();
   limpiarConsejo_();
+  Object.assign(CR, { todos: false, verAvisados: false, ocupada: '' });
   Object.assign(TB, { datos: null, textos: null, piezas: [], error: '', ocupado: false });
   $('vista-tablero').innerHTML = '';
   limpiarPersonas_();
@@ -614,7 +629,7 @@ function entrar_() {
 }
 
 // El navegador puede guardar la página unos minutos después de publicar otra: si hay una más nueva, lo avisa.
-const VERSION_PAGINA = 'b10268894b';
+const VERSION_PAGINA = '6d2393d246';
 async function buscarVersion_() {
   try {
     const r = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' });
@@ -633,6 +648,7 @@ function vistaActual_() {
   if (v === 'personas' && usuarioActual.administra) return v;
   if (v === 'consejo' && tieneConsejo_()) return v;
   if (v === 'notas' && (!MD.datos || conNotas_())) return v;
+  if (v === 'cambios' && (conCambios_() || (!MD.resumen && esAsistente_()))) return v;
   if (v === 'tablero' && esJefe_()) return v;
   if (v === 'clave') return v;
   if (v === 'tarea' && MD.form) return v;
@@ -646,7 +662,7 @@ function ir(vista) {
 function mostrarVista() {
   if (!usuarioActual) return;
   const v = vistaActual_(), libre = !usuarioActual.debeCambiarClave;
-  ['tareas', 'tarea', 'notas', 'consejo', 'tablero', 'salud', 'personas', 'clave'].forEach(x => { $('vista-' + x).hidden = x !== v; });
+  ['tareas', 'tarea', 'notas', 'cambios', 'consejo', 'tablero', 'salud', 'personas', 'clave'].forEach(x => { $('vista-' + x).hidden = x !== v; });
   $('barra').classList.toggle('salud', v === 'salud');
   $('btn-personas').hidden = !libre || !usuarioActual.administra;
   $('btn-mi-clave').hidden = !libre;
@@ -661,6 +677,7 @@ function mostrarVista() {
   else if (v === 'salud') $('texto-salud').textContent = usuarioActual.areas.includes('clinicos') ? 'Lo armaremos con sus coordinadoras, que nos dirán cómo lo necesitan.' : TEXTO_SALUD_EN_CONSTRUCCION;
   else if (v === 'tarea') pintarFormulario_();
   else if (v === 'notas') { NO.editando = null; pintarNotas_(); cargarMiDia_(); }
+  else if (v === 'cambios') { pintarCambios_(); cargarMiDia_(); }
   else if (v === 'consejo') { pintarConsejo_(); cargarConsejo_(); if (!MD.datos) cargarMiDia_(); }
   else if (v === 'tablero') { pintarTablero_(); if (!TB.datos) cargarTablero_(); }
   else if (v === 'personas') abrirPersonas();
@@ -670,12 +687,81 @@ function mostrarVista() {
 function pintarPestanas_() {
   const v = vistaActual_(), enlace = (href, texto, actual) => `<a href="${href}" ${actual ? 'aria-current="page"' : ''}>${texto}</a>`;
   const abiertas = conNotas_() ? MD.datos.notas.filter(n => !n.hecha).length : 0;
-  $('pestanas').hidden = usuarioActual.debeCambiarClave || !(tieneConsejo_() || conNotas_()) || !['tareas', 'tarea', 'notas', 'consejo', 'tablero'].includes(v);
+  $('pestanas').hidden = usuarioActual.debeCambiarClave || !(tieneConsejo_() || conNotas_() || conCambios_()) || !['tareas', 'tarea', 'notas', 'cambios', 'consejo', 'tablero'].includes(v);
+  const porPedir = conCambios_() ? cambiosPorPedir_(false).length : 0;
   const html = enlace('#', 'Mis tareas', v === 'tareas' || v === 'tarea') +
+    (conCambios_() ? enlace('#cambios', 'Cambios de rotaciones' + (porPedir ? `<span class="cuantas">${porPedir}</span>` : ''), v === 'cambios') : '') +
     (conNotas_() ? enlace('#notas', 'Para no olvidar' + (abiertas ? `<span class="cuantas">${abiertas}</span>` : ''), v === 'notas') : '') +
     (tieneConsejo_() ? enlace('#consejo', 'Consejo de Facultad', v === 'consejo') : '') +
     (esJefe_() ? enlace('#tablero', 'Mi tablero', v === 'tablero') : '');
   if (NO.pestanas !== html || !$('pestanas').innerHTML) { NO.pestanas = html; $('pestanas').innerHTML = html; }
+}
+
+// ============================================================
+// CAMBIOS DE ROTACIONES — solo asistentes. Sin semáforo de días: se ordenan por el mes de la rotación.
+// ============================================================
+const CR = { todos: false, verAvisados: false, ocupada: '' };
+const esAsistente_ = () => usuarioActual.areas.includes('clinicos') && !tieneConsejo_();
+const conCambios_ = () => !!(esAsistente_() && MD.resumen && MD.resumen.cambios);
+const cambiosPorPedir_ = todos => MD.resumen.cambios.filter(c => !c.avisado && (todos || c.mio));
+const enCuanto_ = n => (n === null ? '' : n === 0 ? 'Es este mes' : n === 1 ? 'Es el próximo mes' : 'Faltan ' + n + ' meses');
+function pintarAvisoCambios_() {
+  const l = conCambios_() ? cambiosPorPedir_(false) : [];
+  $('aviso-cambios').hidden = !l.length;
+  $('aviso-cambios').innerHTML = !l.length ? '' : `<div><h2>${l.length === 1 ? 'Tienes un cambio de rotación' : 'Tienes ' + l.length + ' cambios de rotaciones'} por pedir</h2><p>${l[0].faltan === null ? 'Pídelos con tiempo a los centros.' : (l.length === 1 ? 'Es de ' : 'El más cercano es de ') + esc(l[0].mes) + '. Pídel' + (l.length === 1 ? 'o' : 'os') + ' con tiempo a los centros.'}</p></div><a class="boton fuerte" href="#cambios">Ver la lista</a>`;
+}
+function cambioHtml_(c) {
+  const lugar = x => [x.campo || 'Sin centro asignado', x.rotacion].filter(Boolean).map(esc).join(' · '), y = l => esc(listaNombres_(l));
+  const hacer = c.quitar.length || c.pedir.length
+    ? [c.quitar.length && c.clase === 'confirmada' ? 'Cancelar en ' + y(c.quitar) : '', c.pedir.length ? 'Pedir en ' + y(c.pedir) : '', c.quitar.length && c.clase === 'pendiente' ? 'Si ya la habías pedido en ' + y(c.quitar) + ', avisar que no va' : ''].filter(Boolean).join('. ') + '.'
+    : !c.ahora.campo ? 'Falta asignarle un centro.' : !c.antes.campo ? 'Pedir en ' + esc(c.ahora.campo) + '.' : plano_(c.antes.rotacion) === plano_(c.ahora.rotacion) ? 'Quedó como estaba. Falta confirmarla en Gestión Operativa.' : 'Avisar a ' + esc(c.ahora.campo) + ' que cambia la rotación.';
+  const origen = { confirmada: 'Ya estaba confirmada.', pendiente: 'Cambió antes de confirmarse.', reasignada: 'El centro anterior la negó.' }[c.clase], ocupada = CR.ocupada === c.clave, listo = c.pedir.length ? 'Ya la pedí' : 'Ya avisé';
+  return `<article class="cambio"><div class="cuando"><b>${esc(mayuscula(c.mes))}</b>${enCuanto_(c.faltan)}</div>
+    <div><h3>${esc(c.residente)}${c.movilidad ? '<span class="chip">Movilidad</span>' : ''}</h3>
+      <p>${c.antes.campo ? 'Antes: ' + lugar(c.antes) + '<br>' : ''}Ahora: ${lugar(c.ahora)}</p><p class="hacer">${hacer}</p>
+      <p class="pie">${c.avisado ? 'La marcó ' + esc(primerNombre(c.avisado.nombre)) + ' el ' + fechaLarga(c.avisado.fecha.slice(0, 10)) + '.' : origen + (c.fecha ? ' El cambio se hizo el ' + fechaLarga(c.fecha) + '.' : '')}</p></div>
+    <button type="button" class="boton ${c.avisado ? '' : 'lima'}" data-avisar="${esc(c.clave)}" aria-label="${c.avisado ? 'Volver a dejar por pedir' : listo}: ${esc(c.residente)}, ${esc(c.mes)}" ${CR.ocupada ? 'disabled' : ''}>${ocupada ? 'Guardando…' : c.avisado ? 'Deshacer' : listo}</button></article>`;
+}
+// Un bloque por programa. Los programas van en el orden de su cambio más cercano.
+function porPrograma_(lista) {
+  const g = new Map();
+  lista.forEach(c => { if (!g.has(c.programa)) g.set(c.programa, []); g.get(c.programa).push(c); });
+  return Array.from(g).map(([p, l]) => `<section class="cambios-programa"><h2>${esc(p)}<small>${l.length === 1 ? '1 cambio' : l.length + ' cambios'}</small></h2><div class="cambios-lista">${l.map(cambioHtml_).join('')}</div></section>`).join('');
+}
+function pintarCambios_() {
+  $('cambios-gestion').href = URL_GESTION_CLINICOS;
+  if (!conCambios_()) {
+    $('cambios-filtro').innerHTML = '';
+    $('cambios').innerHTML = GU.sinResumen ? '<div class="tarjeta"><p class="error">No se pudieron cargar los cambios.</p><button type="button" class="boton" style="margin-top:12px;" onclick="GU.sinResumen=false; pintarCambios_(); cargarMiDia_();">Volver a intentar</button></div>' : '<p class="vacio">Cargando los cambios…</p>';
+    return;
+  }
+  const mios = cambiosPorPedir_(false), todos = cambiosPorPedir_(true), hayOtros = MD.resumen.cambios.some(c => !c.mio);
+  if (!hayOtros) CR.todos = false;
+  $('cambios-filtro').innerHTML = hayOtros ? [[false, 'Mis programas', mios], [true, 'Todos los programas', todos]].map(([v, n, l]) => `<button type="button" class="pastilla" data-cambios="${v}" aria-pressed="${CR.todos === v}">${n} · ${l.length}</button>`).join('') : '';
+  const lista = CR.todos ? todos : mios, avisados = MD.resumen.cambios.filter(c => c.avisado && (CR.todos || c.mio));
+  $('cambios').innerHTML = (porPrograma_(lista) || '<p class="vacio">No hay cambios de rotaciones por pedir' + (CR.todos || !hayOtros ? '.' : ' en tus programas.') + '</p>') +
+    (avisados.length ? `<div><button type="button" class="pastilla" data-cambios="avisados" aria-expanded="${CR.verAvisados}">Ya gestionadas, falta la respuesta · ${avisados.length}</button></div>` + (CR.verAvisados ? '<p class="nota" style="margin:0;">Salen de aquí cuando las marques como Gestionado en Gestión Operativa.</p>' + porPrograma_(avisados) : '') : '');
+}
+async function avisarCambio_(clave, avisado, deshaciendo) {
+  const c = conCambios_() && MD.resumen.cambios.find(x => x.clave === clave);
+  if (!c || CR.ocupada) return;
+  CR.ocupada = clave; pintarCambios_();
+  const turno = ++MD.pedidoResumen, r = await llamarBackend('avisarCambio', { clave: clave, marca: c.marca, avisado: avisado });
+  CR.ocupada = '';
+  if (!usuarioActual) return;
+  if (r.ok && turno === MD.pedidoResumen && r.resumen.ok) MD.resumen = r.resumen;
+  pintarPestanas_(); pintarCambios_(); if (!$('vista-tareas').hidden) pintarMiDia_();
+  if (!r.ok) { mostrarMensaje(r.error, 'error'); if (r.viejo) cargarMiDia_(); return; }
+  mostrarMensaje(avisado ? 'Quedó gestionada. Falta la respuesta del centro.' : 'Volvió a la lista por pedir.', 'ok', deshaciendo ? undefined : () => avisarCambio_(clave, !avisado, true));
+}
+function clicCambios_(ev) {
+  const b = ev.target.closest('[data-avisar], [data-cambios]');
+  if (!b) return;
+  if (b.dataset.avisar) { avisarCambio_(b.dataset.avisar, !MD.resumen.cambios.find(c => c.clave === b.dataset.avisar).avisado); return; }
+  const v = b.dataset.cambios;
+  if (v === 'avisados') CR.verAvisados = !CR.verAvisados; else CR.todos = v === 'true';
+  pintarCambios_();
+  document.querySelector(`[data-cambios="${v}"]`).focus({ preventScroll: true });
 }
 
 // ============================================================
@@ -798,8 +884,8 @@ async function cargarMiDia_() {
   });
   if (conResumen) {
     const turno = ++MD.pedidoResumen, r = await leerBackend('resumenClinicos');
-    if (usuarioActual && r.ok && turno === MD.pedidoResumen) { MD.resumen = r; if (MD.datos && !$('vista-tareas').hidden) pintarMiDia_(); else pintarAreas_(); }
-    if (usuarioActual) { GU.sinResumen = !r.ok; if (MD.datos && MD.datos.guiaPendiente) abrirGuia_(); }
+    if (usuarioActual && r.ok && turno === MD.pedidoResumen) { MD.resumen = r; pintarPestanas_(); if (MD.datos && !$('vista-tareas').hidden) pintarMiDia_(); else pintarAreas_(); }
+    if (usuarioActual) { GU.sinResumen = !r.ok; if (!$('vista-cambios').hidden) { if (MD.resumen && !conCambios_()) mostrarVista(); else pintarCambios_(); } if (MD.datos && MD.datos.guiaPendiente) abrirGuia_(); }
   }
 }
 function aplicarDatos_(r) {
@@ -847,7 +933,7 @@ function pintarTodo_() {
   $('aviso-previa').hidden = !(mejoras && MD.datos.vistaPrevia);
   $('form-linea').hidden = $('buscar').hidden = !mejoras;
   if (mejoras && !$('linea-lee').innerHTML) pintarLinea_();
-  pintarCarga_(); pintarReparto_(); pintarDeAsistentes_();
+  pintarAvisoCambios_(); pintarCarga_(); pintarReparto_(); pintarDeAsistentes_();
   if (!MD.datos) {
     $('asignadas').hidden = true;
     $('tareas').innerHTML = MD.error
@@ -925,9 +1011,10 @@ function resultados_() {
   const coincide = t => { const x = texto(t); return palabras.every(p => x.includes(p)); };
   const mias = MD.datos.tareas.filter(t => t.responsable === yo && !t.antigua).concat(automaticas_()).filter(coincide);
   const otras = agruparAsignadas_(MD.datos.tareas.filter(t => t.asignadaPor === yo && t.responsable !== yo && copiasTarea_(t)[0].id === t.id)).filter(t => (t.copias || [t]).some(coincide));
-  const orden = (a, b) => (a.completada - b.completada) || porVence(a, b), n = mias.length + otras.length;
+  const cambios = !conCambios_() ? [] : MD.resumen.cambios.filter(c => { const x = plano_([c.residente, c.programa, c.mes, c.antes.campo, c.antes.rotacion, c.ahora.campo, c.ahora.rotacion].join(' ')); return palabras.every(p => x.includes(p)); });
+  const orden = (a, b) => (a.completada - b.completada) || porVence(a, b), n = mias.length + otras.length + cambios.length;
   return `<p class="nota" style="margin:0 0 10px;">${n ? n + (n === 1 ? ' resultado' : ' resultados') : 'Nada coincide. Busca en tus tareas, en las que asignaste y en las completadas de los últimos 7 días.'}</p>
-    <div class="lista-ancha">${mias.sort(orden).map(t => tarjetaTarea_(t)).join('')}${otras.sort(orden).map(t => tarjetaTarea_(t, true)).join('')}</div>`;
+    <div class="lista-ancha">${mias.sort(orden).map(t => tarjetaTarea_(t)).join('')}${otras.sort(orden).map(t => tarjetaTarea_(t, true)).join('')}</div>${cambios.length ? `<h2 style="font-size:17px; margin:18px 0 10px;">Cambios de rotaciones</h2><div id="cambios-hallados">${porPrograma_(cambios)}</div>` : ''}`;
 }
 
 // ---------- Mes ----------
@@ -1596,10 +1683,15 @@ function pasosNuevos_() {
     { ver: '#areas .area:first-child', titulo: 'Notas para el cierre de año', texto: 'En Posgrados Clínicos, el Dashboard muestra cuántas notas faltan para cerrar el año académico. Toca un indicador para ver la lista.', extra: '<div class="guia-colores">' + color('amarillo', 'Por ingresar') + color('rojo', 'Pendiente') + color('verde', 'Ingresada') + '</div>' + lista('<strong>Por ingresar</strong>: el residente ya subió la nota.', '<strong>Pendiente</strong>: terminó la rotación y no la ha subido.', '<strong>Ingresada</strong>: una coordinadora ya la pasó al sistema académico.') },
     { ver: '#areas .area:first-child', titulo: 'Cómo marcar una nota ingresada', texto: 'En la pestaña Notas, entra a <strong>Cierre de año</strong>.', extra: lista('Elige el programa y el año, y abre el residente. Ves cada materia con su institución y sus meses.', 'Cuando la nota esté en el sistema académico, toca <strong>Marcar ingresada</strong>. Si te equivocas, toca Deshacer.', 'En <strong>Cuadro por meses</strong> ves lo mismo mes a mes, con el color de cada nota.', 'Humanidades e investigación se marcan en cada residente.', '<strong>Por revisar</strong> avisa lo que no coincide entre el cuadro y la malla.') }
   ];
-  if (v >= 2) return [v < 3 && notas, v < 5 && reparto, v < 6 && uso].concat(v < 7 && cierre || []).filter(Boolean);
+  const cambios = conCambios_() && [
+    { ver: '#pestanas a[href="#cambios"]', titulo: 'Cambios de rotaciones', texto: 'Aquí tienes la lista de lo que cambió en el cuadro y hay que pedir o avisar a los centros, para que no se te pase ninguno.', extra: lista('Sale por programa: primero <strong>los tuyos</strong>, y con un toque ves <strong>todos</strong>.', 'No usa los colores de las tareas, porque las rotaciones se piden con tiempo. Va primero <strong>el mes más cercano</strong>.', 'El número de la pestaña dice cuántos te faltan por pedir.') },
+    { ver: '#pestanas a[href="#cambios"]', titulo: 'Cómo gestionar un cambio', texto: 'Cada uno te dice cómo estaba, cómo quedó y qué hacer: en qué centro cancelar y en cuál pedir.', extra: lista('Cuando hables con el centro, toca <strong>Ya la pedí</strong> o <strong>Ya avisé</strong>. Pasa a las que esperan respuesta.', 'Cuando el centro confirme, márcala como Gestionado en Gestión Operativa y <strong>sale sola</strong> de la lista.', 'Si la rotación vuelve a cambiar, <strong>aparece otra vez</strong>.') }
+  ];
+  if (v >= 2) return [v < 3 && notas, v < 5 && reparto, v < 6 && uso].concat(v < 7 && cierre || [], v < 8 && cambios || []).filter(Boolean);
   return [
     { ver: '#form-linea', titulo: 'Agrega tareas en una línea', texto: 'Escribe como hablas: «' + esc(ejemploLinea_()) + '». La página entiende para quién y para cuándo, y te muestra cómo queda antes de guardar.', extra: lista('Si pegas una lista, se crea <strong>una tarea por renglón</strong>.', 'Entiende «mañana», «el lunes», «15 de febrero», «en 3 días» y «urgente».', 'El botón Nueva tarea sigue ahí para las que llevan más detalles.') },
     usuarioActual.areas.includes('clinicos') && !jefe && { ver: '#tareas', titulo: 'Tareas que salen solas de Gestión Operativa', texto: asistente ? 'Los campos por confirmar y la movilidad de tus programas te llegan aquí, una tarjeta por mes.' : 'Los campos negados por reasignar y las cartas de aval te llegan aquí, sin que nadie tenga que anotarlos.', extra: lista('Ábrela para ver el detalle' + (asistente ? ', centro por centro.' : '.'), 'No se completa a mano: <strong>desaparece sola</strong> cuando lo resuelves en Gestión Operativa.') },
+    ...(cambios || []),
     { ver: '#tareas', titulo: 'Cuenta cómo vas', texto: 'Abre una tarea y escribe un avance, como «ya llamé, responden el miércoles».', extra: lista('Lo leen quien la asignó y quienes la comparten. No llega por correo.', 'La etiqueta de avances sale en <strong>verde limón</strong> cuando hay algo que no has leído.') },
     { ver: '#tareas', titulo: 'En espera y cambio de fecha', texto: 'Si dependes de otra persona, pon la tarea en espera. Sale de los colores y vuelve sola el día que elijas.', extra: lista('Con un toque pasas a mañana, al lunes o a la fecha que elijas las tareas que tú creaste.') },
     { ver: '#modos', titulo: 'Tablero, semana o mes', texto: 'Mira tus tareas por color, día por día o en el calendario del mes' + (tieneConsejo_() ? ', junto con los Consejos de Facultad.' : '.') },
@@ -1609,8 +1701,8 @@ function pasosNuevos_() {
     uso
   ].concat(cierre || []).filter(Boolean);
 }
-// Hasta qué versión de la guía vio esta persona: 0 ninguna, 1 la primera, 2 mejoras, 3 Para no olvidar, 4 y 5 programas, 6 uso del portal de residentes, 7 notas para el cierre de año.
-const SERVIDOR_MI_DIA = 8;   // la VERSION_MI_DIA_ de MiDia.gs que esta página necesita
+// Hasta qué versión de la guía vio esta persona: 0 ninguna, 1 la primera, 2 mejoras, 3 Para no olvidar, 4 y 5 programas, 6 uso del portal de residentes, 7 notas para el cierre de año, 8 cambios de rotaciones.
+const SERVIDOR_MI_DIA = 9;   // la VERSION_MI_DIA_ de MiDia.gs que esta página necesita
 const versionGuia_ = () => (MD.datos.guiaVersion !== undefined ? MD.datos.guiaVersion : MD.datos.guiaSoloNotas ? 2 : MD.datos.guiaSoloNuevo ? 1 : 0);
 // La guía completa lleva los pasos nuevos después del de crear tareas, y reemplaza el de tablero o semana.
 function pasosDeHoy_() {
@@ -1624,6 +1716,7 @@ function abrirGuia_() {
   if (!usuarioActual || GU.pasos || GU.vista === usuarioActual.usuarioCorto || $('vista-tareas').hidden) return;
   if (conMejoras_() && usuarioActual.areas.includes('clinicos') && !MD.resumen && !GU.sinResumen) return;   // espera el resumen, para saber qué pasos le tocan
   const soloNuevo = conMejoras_() && versionGuia_() > 0, pasos = pasosDeHoy_();
+  if (!pasos.length && GU.sinResumen && esAsistente_()) return;   // sin el resumen no se sabe si le toca algo: se intenta la próxima vez
   if (!pasos.length) { GU.vista = usuarioActual.usuarioCorto; llamarBackend('guiaVista', {}); return; }   // nada nuevo para esta persona
   GU.pasos = pasos; GU.i = -1; GU.tarjetas = null;
   if (GU.pasos.some(p => p.tarjetas)) {   // se piden desde el inicio, para que estén listas al llegar a ese paso
@@ -1721,6 +1814,8 @@ window.addEventListener('DOMContentLoaded', () => {
   $('nota-nueva').addEventListener('input', () => { $('error-nota').textContent = ''; altoNota_(); });
   $('nota-nueva').addEventListener('keydown', ev => { if (ev.key === 'Enter' && !ev.shiftKey && !ev.isComposing) { ev.preventDefault(); guardarNotas_(); } });
   $('notas').addEventListener('click', clicNotas_);
+  $('vista-cambios').addEventListener('click', clicCambios_);
+  $('tareas').addEventListener('click', clicCambios_);   // los que encuentra el buscador
   $('notas').addEventListener('submit', ev => { ev.preventDefault(); guardarEdicionNota_(); });
   $('notas').addEventListener('input', ev => { if (ev.target.id === 'nota-texto') NO.editando.texto = ev.target.value; });
   $('notas').addEventListener('keydown', ev => {
