@@ -6382,13 +6382,12 @@ function abrirCeldaExistente(clave) {
 
   if (registro.Estado === 'Negado') {
     html += `
-      <p style="font-size:12px; color:#7030A0; background:#EBDAE9; padding:8px 10px; border-radius:6px;">Este cupo fue negado. Si la institución cambió de decisión y lo confirma con el MISMO sitio, usa "Confirmar". Si va a un sitio distinto, usa "Cambiar".</p>
+      <p style="font-size:12px; color:#7030A0; background:#EBDAE9; padding:8px 10px; border-radius:6px;">Este cupo fue negado. Si va a otro centro, elígelo aquí abajo: la rotación se conserva y no hay que eliminarla. Si la institución cambió de decisión y sí la recibe, usa "Confirmar".</p>
       <div class="fila-botones">
         <button class="btn-gestionado" onclick="ejecutarEstado('${clave}','Gestionado')">✅ Confirmar (mismo sitio)</button>
       </div>
-      ${selectorCentrosHtml('modal-nuevo-campo', '', 'Nuevo campo de rotación')}
-      <label>Nueva rotación</label><input id="modal-nueva-rotacion" oninput="limpiarEnVivo(this)">
-      <div class="fila-botones"><button class="btn-primario" onclick="ejecutarReasignar('${clave}')">🔁 Cambiar a otro sitio</button></div>`;
+      ${camposReasignar_(registro)}
+      <div class="fila-botones"><button class="btn-primario" onclick="ejecutarReasignar('${clave}')">🔁 Cambiar de centro</button></div>`;
     html += bloqueObservaciones(registro, clave);
   } else {
     html += `
@@ -6502,6 +6501,7 @@ async function ejecutarGuardarObservaciones(clave) {
 // existía todavía en la cola (primera vez que se cancela algo Confirmado) se reconstruye igual
 // que la crea el backend, en vez de tener que refrescar todo solo por esa fila nueva.
 function aplicarResultadoEdicionEnCache(clave, resultado, campoRotacion, rotacion) {
+  soltarRespuestas_(clave);
   if (resultado.tipo === 'cambio') {
     actualizarCacheLocal(clave, {
       op: { CampoRotacion: campoRotacion, Rotacion: rotacion, Alerta: 'CAMBIO', AlertaDescartada: '' },
@@ -6582,26 +6582,64 @@ async function ejecutarEstado(clave, nuevoEstado) {
         hist: { Estado: 'Negado' }
       });
     }
+    soltarRespuestas_(clave);
     redibujarVistaActual();
+    if (nuevoEstado === 'Negado' && !cacheColaCompleta.some(f => f.ClaveUnica === clave)) cargarCola();
   }
   else { mostrarMensaje('Error: ' + resultado.error, 'error'); }
 }
 
+// Lo que pide una rotación negada: el centro nuevo. La rotación viene escrita y casi siempre se deja igual.
+function camposReasignar_(registro) {
+  return `${registro.CampoRotacion ? `<p style="font-size:13px; margin:10px 0;">La negó: <strong>${esc(registro.CampoRotacion)}</strong></p>` : ''}
+      ${selectorCentrosHtml('modal-nuevo-campo', '', 'Nuevo centro')}
+      <label>Rotación (cámbiala solo si también va a ser otra)</label><input id="modal-nueva-rotacion" oninput="limpiarEnVivo(this)" value="${esc(registro.Rotacion || '').replace(/"/g, '&quot;')}">`;
+}
+
+function soltarRespuestas_(clave) {
+  delete estadosGestion[clave]; delete obsGestion[clave]; delete seleccionesGestion[clave];
+  actualizarBarraAplicarGestion();
+}
+
+// Guarda lo que se haya marcado por institución en esta rotación y todavía no se haya aplicado. Devuelve el error, o ''.
+async function guardarRespuestasPendientes_(clave) {
+  if (seleccionesGestion[clave] !== 'porCentro' || !(estadosGestion[clave] || []).length) return '';
+  const instituciones = estadosGestion[clave].map(i => ({ n: i.n, e: i.e }));
+  const r = await llamarBackend('aplicarEstadosPorCentro', { cambios: [{ clave, instituciones, observacion: obsGestion[clave] }] });
+  if (!r.ok) return r.error;
+  if (r.errores && r.errores.length) return r.errores[0];
+  const estado = estadoDerivadoFila(instituciones), json = JSON.stringify(instituciones), vivas = instituciones.filter(i => i.e !== 'Negado').map(i => i.n).join(' + ');
+  const datos = Object.assign({ EstadosPorCentro: json }, vivas ? { CampoRotacion: vivas } : {}, obsGestion[clave] !== undefined ? { ObservacionInterna: obsGestion[clave] } : {});
+  if (estado === 'Gestionado') actualizarCacheLocal(clave, { eliminarDeOp: true, hist: Object.assign({ Estado: 'Confirmado' }, datos) });
+  else actualizarCacheLocal(clave, { op: Object.assign({ Estado: estado }, datos), hist: Object.assign({ Estado: estado }, datos) });
+  soltarRespuestas_(clave);
+  return '';
+}
+
+let reasignando_ = false;
 async function ejecutarReasignar(clave) {
   const nuevoCampo = document.getElementById('modal-nuevo-campo').value;
-  const nuevaRotacion = document.getElementById('modal-nueva-rotacion').value;
-  if (!nuevoCampo || !nuevaRotacion) { mostrarMensaje('Completa los dos campos.', 'error'); return; }
-  const resultado = await llamarBackend('reasignarNegado', { clave, nuevoCampo, nuevaRotacion });
-  if (resultado.ok) {
-    mostrarMensaje('Reasignado — vuelve a quedar Pendiente para confirmar.', 'ok');
+  const nuevaRotacion = document.getElementById('modal-nueva-rotacion').value.trim();
+  if (!nuevoCampo) { mostrarMensaje('Elige el nuevo centro.', 'error'); return; }
+  if (!nuevaRotacion) { mostrarMensaje('Escribe la rotación.', 'error'); return; }
+  if (reasignando_) return;
+  reasignando_ = true;
+  try {
+    // Si acaba de marcar "Niega" y no ha tocado "Aplicar cambios", eso se guarda primero.
+    const error = await guardarRespuestasPendientes_(clave);
+    if (error) { mostrarMensaje('Error: ' + error, 'error'); return; }
+    const resultado = await llamarBackend('reasignarNegado', { clave, nuevoCampo, nuevaRotacion });
+    if (!resultado.ok) { mostrarMensaje('Error: ' + resultado.error, 'error'); return; }
+    mostrarMensaje('Nuevo centro guardado. La rotación queda Pendiente, para pedirla.', 'ok');
     cerrarModal();
+    soltarRespuestas_(clave);
     actualizarCacheLocal(clave, {
-      op: { Estado: 'Pendiente', CampoRotacion: nuevoCampo, Rotacion: nuevaRotacion, Alerta: '', AccionRequerida: '', Antes: '', Ahora: '' },
-      hist: { Estado: 'Pendiente', CampoRotacion: nuevoCampo, Rotacion: nuevaRotacion }
+      op: { Estado: 'Pendiente', CampoRotacion: nuevoCampo, Rotacion: nuevaRotacion, Alerta: '', AccionRequerida: '', Antes: '', Ahora: '', EstadosPorCentro: '' },
+      hist: { Estado: 'Pendiente', CampoRotacion: nuevoCampo, Rotacion: nuevaRotacion, EstadosPorCentro: '' }
     });
     redibujarVistaActual();
-  }
-  else { mostrarMensaje('Error: ' + resultado.error, 'error'); }
+    if (!cacheColaCompleta.some(f => f.ClaveUnica === clave)) cargarCola();   // volvió a entrar a la cola en el servidor
+  } finally { reasignando_ = false; }
 }
 
 // Modal ligero de "Cambiar a otro sitio" para un Negado, invocable directamente desde la tabla
@@ -6609,13 +6647,12 @@ async function ejecutarReasignar(clave) {
 function abrirReasignarNegado(clave) {
   const registro = cacheHistoricoCompleto.find(r => r.ClaveUnica === clave) || cacheColaCompleta.find(r => r.ClaveUnica === clave);
   const html = `
-    <h3>🔁 Cambiar a otro sitio</h3>
+    <h3>🔁 Cambiar de centro</h3>
     <p style="font-size:12px; color:#888;">${registro ? esc(registro.ResidenteNombre) + ' — ' + esc(registro.Mes) : ''}</p>
-    ${selectorCentrosHtml('modal-nuevo-campo', '', 'Nuevo campo de rotación')}
-    <label>Nueva rotación</label><input id="modal-nueva-rotacion" oninput="limpiarEnVivo(this)">
+    ${camposReasignar_(registro || {})}
     <div class="fila-botones">
       <button class="btn-secundario" onclick="cerrarModal()">Cancelar</button>
-      <button class="btn-primario" onclick="ejecutarReasignar('${clave}')">Confirmar reasignación</button>
+      <button class="btn-primario" onclick="ejecutarReasignar('${clave}')">Guardar el nuevo centro</button>
     </div>`;
   document.getElementById('contenido-modal').innerHTML = html;
   document.getElementById('overlay-modal').style.display = 'flex';
@@ -6692,12 +6729,17 @@ const COLORES_INST_ = {
 // Las instituciones de una fila: las guardadas si ya se respondio alguna vez, y si no, las del
 // campo de rotacion, todas pendientes.
 function institucionesDeFila(fila) {
-  if (estadosGestion[fila.ClaveUnica]) return estadosGestion[fila.ClaveUnica];
+  if (estadosGestion[fila.ClaveUnica] && seleccionesGestion[fila.ClaveUnica]) return estadosGestion[fila.ClaveUnica];
   let base = [];
   try {
     const guardado = JSON.parse(fila.EstadosPorCentro || '[]');
     if (Array.isArray(guardado) && guardado.length) base = guardado.map(i => ({ n: i.n, e: i.e || 'Pendiente' }));
   } catch (e) { base = []; }
+  // Si la rotación ya va en otro centro, las respuestas guardadas del anterior no cuentan.
+  if (base.length && fila.Estado !== 'Negado' && fila.CampoRotacion && !mismoCampoRotacion(base.filter(i => i.e !== 'Negado').map(i => i.n).join(' + '), fila.CampoRotacion)) {
+    const previas = base;
+    base = separarCampos(fila.CampoRotacion).map(n => ({ n, e: (previas.find(i => i.e === 'Gestionado' && mismoCampoRotacion(i.n, n)) || { e: 'Pendiente' }).e }));
+  }
   if (!base.length) {
     base = separarCampos(fila.CampoRotacion).map(n => ({ n, e: fila.Estado === 'Negado' ? 'Negado' : 'Pendiente' }));
   }
@@ -6911,8 +6953,8 @@ async function aplicarSeleccionesGestion() {
     const campo = vivas.map(i => i.n).join(' + ');
     if (vivas.length === 0) {
       actualizarCacheLocal(clave, {
-        op: { Estado: 'Negado', Alerta: 'REASIGNAR', AccionRequerida: 'Reasignar campo de práctica', Observacion: 'CUPO NEGADO — pendiente de reasignación', AlertaDescartada: '' },
-        hist: { Estado: 'Negado' }
+        op: { Estado: 'Negado', EstadosPorCentro: JSON.stringify(instituciones), Alerta: 'REASIGNAR', AccionRequerida: 'Reasignar campo de práctica', Observacion: 'CUPO NEGADO — pendiente de reasignación', AlertaDescartada: '' },
+        hist: { Estado: 'Negado', EstadosPorCentro: JSON.stringify(instituciones) }
       });
     } else if (vivas.every(i => i.e === 'Gestionado')) {
       actualizarCacheLocal(clave, { eliminarDeOp: true, hist: { Estado: 'Confirmado', CampoRotacion: campo } });
@@ -7375,7 +7417,11 @@ async function guardarPendientesAntesDeNotificar(clave) {
   const mensajes = [];
 
   // 1) Casilla Gestionado/Negado marcada en la Cola de Gestión Operativa, sin aplicar todavía.
-  if (seleccionesGestion[clave]) {
+  if (seleccionesGestion[clave] === 'porCentro') {
+    const error = await guardarRespuestasPendientes_(clave);
+    if (error) return { error, mensajes };
+    mensajes.push('respuestas guardadas');
+  } else if (seleccionesGestion[clave]) {
     const nuevoEstado = seleccionesGestion[clave];
     const resultado = await llamarBackend('aplicarEstado', { clave, nuevoEstado });
     if (!resultado.ok) return { error: resultado.error, mensajes };
