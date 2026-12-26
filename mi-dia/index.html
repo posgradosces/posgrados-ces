@@ -629,7 +629,7 @@ function entrar_() {
 }
 
 // El navegador puede guardar la página unos minutos después de publicar otra: si hay una más nueva, lo avisa.
-const VERSION_PAGINA = '6d2393d246';
+const VERSION_PAGINA = 'fde8f8b87d';
 async function buscarVersion_() {
   try {
     const r = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' });
@@ -1687,7 +1687,8 @@ function pasosNuevos_() {
     { ver: '#pestanas a[href="#cambios"]', titulo: 'Cambios de rotaciones', texto: 'Aquí tienes la lista de lo que cambió en el cuadro y hay que pedir o avisar a los centros, para que no se te pase ninguno.', extra: lista('Sale por programa: primero <strong>los tuyos</strong>, y con un toque ves <strong>todos</strong>.', 'No usa los colores de las tareas, porque las rotaciones se piden con tiempo. Va primero <strong>el mes más cercano</strong>.', 'El número de la pestaña dice cuántos te faltan por pedir.') },
     { ver: '#pestanas a[href="#cambios"]', titulo: 'Cómo gestionar un cambio', texto: 'Cada uno te dice cómo estaba, cómo quedó y qué hacer: en qué centro cancelar y en cuál pedir.', extra: lista('Cuando hables con el centro, toca <strong>Ya la pedí</strong> o <strong>Ya avisé</strong>. Pasa a las que esperan respuesta.', 'Cuando el centro confirme, márcala como Gestionado en Gestión Operativa y <strong>sale sola</strong> de la lista.', 'Si la rotación vuelve a cambiar, <strong>aparece otra vez</strong>.') }
   ];
-  if (v >= 2) return [v < 3 && notas, v < 5 && reparto, v < 6 && uso].concat(v < 7 && cierre || [], v < 8 && cambios || []).filter(Boolean);
+  const negada = usuarioActual.areas.includes('clinicos') && tieneConsejo_() && MD.datos.version >= SERVIDOR_MI_DIA && { ver: '#areas .area:first-child', titulo: 'Cambiar el centro de una rotación negada', texto: 'En Gestión Operativa ya no hay que eliminarla para pedirla en otro centro.', extra: lista('En la rotación negada toca <strong>Reasignar campo</strong>, o ábrela en el cuadro.', 'Elige el nuevo centro. La rotación <strong>ya viene escrita</strong>: cámbiala solo si también va a ser otra.', 'Queda Pendiente, y a la asistente le llega en <strong>Cambios de rotaciones</strong> para que la pida.') };
+  if (v >= 2) return [v < 3 && notas, v < 5 && reparto, v < 6 && uso].concat(v < 7 && cierre || [], v < 8 && cambios || [], v < 8 && negada || []).filter(Boolean);
   return [
     { ver: '#form-linea', titulo: 'Agrega tareas en una línea', texto: 'Escribe como hablas: «' + esc(ejemploLinea_()) + '». La página entiende para quién y para cuándo, y te muestra cómo queda antes de guardar.', extra: lista('Si pegas una lista, se crea <strong>una tarea por renglón</strong>.', 'Entiende «mañana», «el lunes», «15 de febrero», «en 3 días» y «urgente».', 'El botón Nueva tarea sigue ahí para las que llevan más detalles.') },
     usuarioActual.areas.includes('clinicos') && !jefe && { ver: '#tareas', titulo: 'Tareas que salen solas de Gestión Operativa', texto: asistente ? 'Los campos por confirmar y la movilidad de tus programas te llegan aquí, una tarjeta por mes.' : 'Los campos negados por reasignar y las cartas de aval te llegan aquí, sin que nadie tenga que anotarlos.', extra: lista('Ábrela para ver el detalle' + (asistente ? ', centro por centro.' : '.'), 'No se completa a mano: <strong>desaparece sola</strong> cuando lo resuelves en Gestión Operativa.') },
@@ -1699,9 +1700,9 @@ function pasosNuevos_() {
     reparto, notas,
     MD.datos.carga && { ver: '#carga', titulo: 'Cómo va el equipo', texto: 'Ábrelo para ver cuántas tareas tiene cada persona, cuántas están vencidas y cuántas esperan respuesta. Son solo cantidades: no se ve cuáles son.' + (jefe ? '' : ' Cuando se active para todas, lo verá solo Laura.') },
     uso
-  ].concat(cierre || []).filter(Boolean);
+  ].concat(cierre || [], negada || []).filter(Boolean);
 }
-// Hasta qué versión de la guía vio esta persona: 0 ninguna, 1 la primera, 2 mejoras, 3 Para no olvidar, 4 y 5 programas, 6 uso del portal de residentes, 7 notas para el cierre de año, 8 cambios de rotaciones.
+// Hasta qué versión de la guía vio esta persona: 0 ninguna, 1 la primera, 2 mejoras, 3 Para no olvidar, 4 y 5 programas, 6 uso del portal de residentes, 7 notas para el cierre de año, 8 cambios de rotaciones y centro de una negada.
 const SERVIDOR_MI_DIA = 9;   // la VERSION_MI_DIA_ de MiDia.gs que esta página necesita
 const versionGuia_ = () => (MD.datos.guiaVersion !== undefined ? MD.datos.guiaVersion : MD.datos.guiaSoloNotas ? 2 : MD.datos.guiaSoloNuevo ? 1 : 0);
 // La guía completa lleva los pasos nuevos después del de crear tareas, y reemplaza el de tablero o semana.
