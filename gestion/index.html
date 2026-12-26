@@ -477,7 +477,7 @@
   .ci-chip button:disabled { cursor:default; } .ci-chip b { font-weight:600; } #ci-cont .ci-chip small { color:inherit; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .ci-chip .ci-ver { min-height:26px; padding:2px 7px 5px; text-decoration:underline; }
   .ci-ing { background:var(--gestionado-bg); color:var(--gestionado-tx); } .ci-lista { background:var(--pendiente-bg); color:var(--pendiente-tx); } .ci-pend { background:var(--cambio-bg); color:var(--cambio-tx); }
-  .ci-curso, .ci-na { background:#e9ecf1; color:#55617a; }
+  .ci-curso { background:var(--confirmado-bg,#BDD7EE); color:var(--confirmado-tx,#1F4E79); } .ci-prox, .ci-na { background:#f1f3f6; color:#55617a; }
   .ci-lst { width:100%; border-collapse:collapse; font-size:13px; } .ci-lst th, .ci-lst td { text-align:left; padding:8px; border-bottom:1px solid #e3e8ee; background:none; color:#1c2433; vertical-align:top; }
   .ci-lst .ci-chip { min-width:104px; margin:0; }
   .ci-pie { font-size:12.5px; color:#55617a; max-width:80ch; margin:10px 0; }
@@ -2755,7 +2755,7 @@ const PROGRAMAS_ANA_CIERRE = ['CIRUGIA PLASTICA', 'DERMATOLOGIA', 'DERMATOPATOLO
   'ANESTESIA CARDIOVASCULAR', 'CIRUGIA CARDIOVASCULAR', 'NEUROLOGIA', 'ORTOPEDIA', 'PSIQUIATRIA', 'CARDIOLOGIA', 'HEMODINAMIA', 'ELECTROFISIOLOGIA'];
 
 const CI = { marcas: {}, equiv: {}, residentes: [], anio: '', quien: '', prog: '', vista: 'cuadro', filtro: '', modo: 'Ingresada', servidor: null, cola: {}, deshacer: null, guardando: 0 };
-const ESTADO_CIERRE = { ing: 'Ingresada', lista: 'Lista', pend: 'Pendiente', curso: 'En curso', na: 'No aplica' };
+const ESTADO_CIERRE = { ing: 'Ingresada', lista: 'Por ingresar', pend: 'Pendiente', curso: 'En curso', prox: 'Por rotar', na: 'No aplica' };
 
 function nomCierre_(t) {
   return String(t || '').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Z0-9]+/g, ' ').replace(/ DRA? .*$/, '').trim();
@@ -2907,8 +2907,9 @@ function estadoCierre_(g, hoy) {
   if (m && m.estado === 'Ingresada') return 'ing';
   if (m && m.estado === 'No aplica') return 'na';
   if (g.propia) return 'pend';
-  if (g.ult > hoy) return 'curso';
-  return g.sop.length ? 'lista' : 'pend';
+  if (g.ult > hoy) return g.meses.includes(hoy) ? 'curso' : 'prox';
+  if (g.sop.length) return 'lista';
+  return g.ult === hoy ? 'curso' : 'pend';   // el último mes todavía no termina: se le reclama desde el mes siguiente
 }
 
 async function cargarCierre(forzar) {
@@ -2936,7 +2937,7 @@ function rearmarCierre_() {
 
 const esDeAnaCierre_ = p => PROGRAMAS_ANA_CIERRE.includes(nomCierre_(p)) || /HEMODINAMIA/.test(nomCierre_(p));
 function contarCierre_(rs) {
-  const c = { ing: 0, lista: 0, pend: 0, prop: 0, curso: 0, na: 0, total: 0 }, hoy = hoyAbsG_();
+  const c = { ing: 0, lista: 0, pend: 0, prop: 0, curso: 0, prox: 0, na: 0, total: 0 }, hoy = hoyAbsG_();
   rs.forEach(r => r.notas.forEach(g => { const e = estadoCierre_(g, hoy); c[e === 'pend' && g.propia ? 'prop' : e]++; if (e !== 'na') c.total++; }));
   c.falta = c.total - c.ing;
   return c;
@@ -2962,7 +2963,7 @@ function pintarCierre() {
   $('ci-aviso').innerHTML = CI.servidor === 'ok' ? '' : `<div class="nt-falta">${CI.servidor === 'viejo'
     ? '<b>Todavía no se puede guardar.</b> Falta pegar NotasCierre y Code en Apps Script y publicar la versión nueva. Mientras tanto puedes ver qué está listo y qué está pendiente.'
     : '<b>No se pudo leer lo que ya ingresaron.</b> <button class="btn-secundario btn-pequeno" onclick="cargarCierre(true)">Reintentar</button>'}</div>`;
-  $('ci-kpis').innerHTML = [['lista', t.lista, 'listas para ingresar'], ['pend', t.pend, 'pendientes del residente'], ['prop', t.prop, 'de humanidades e investigación'], ['ing', t.ing + ' de ' + t.total, 'ya ingresadas']]
+  $('ci-kpis').innerHTML = [['lista', t.lista, 'con nota, por ingresar'], ['pend', t.pend, 'sin nota del residente'], ['prop', t.prop, 'de humanidades e investigación'], ['ing', t.ing + ' de ' + t.total, 'ya ingresadas']]
     .map(([k, n, x]) => `<button aria-pressed="${CI.vista === 'lista' && CI.filtro === k}" onclick="filtrarCierre_('${k}')"><b>${n}</b><span>${x}</span></button>`).join('');
   $('ci-quien').innerHTML = segCierre_([['ana', 'De Ana'], ['sara', 'De Sara'], ['todos', 'Todos']], CI.quien, 'quienCierre_');
   const y = $('ci-progs').scrollTop;
@@ -2998,17 +2999,17 @@ function pintarCuadroCierre_(rs, hoy) {
       return gs.length ? '<td>' + gs.map(g => chipCierre_(r, g, hoy, puede)).join('') + '</td>' : '<td class="ci-vac">·</td>';
     }).join('')}</tr>`).join('')}</tbody></table></div>`;
   });
-  document.getElementById('ci-cont').innerHTML = (puede ? `<div class="ci-tools"><span>Al tocar una casilla:</span>${segCierre_([['Ingresada', 'Marcar ingresada'], ['No aplica', 'No aplica']], CI.modo, 'modoCierre_')}${listas ? `<button class="btn-primario" onclick="todasCierre_()">Marcar las ${listas} listas</button>` : ''}</div>` : '') +
-    bloques.join('') + `<p class="ci-pie">Cada casilla es una nota. Si la asignatura se hace en dos instituciones salen dos. <b>Lista</b>: el residente ya subió la nota. <b>Pendiente</b>: ya terminó la rotación y no hay nota. <b>En curso</b>: todavía no termina. En morado van humanidades e investigación, que ingresan ustedes sin soporte.</p>`;
+  document.getElementById('ci-cont').innerHTML = (puede ? `<div class="ci-tools"><span>Al tocar una casilla:</span>${segCierre_([['Ingresada', 'Marcar ingresada'], ['No aplica', 'No aplica']], CI.modo, 'modoCierre_')}${listas ? `<button class="btn-primario" onclick="todasCierre_()">Marcar las ${listas} por ingresar</button>` : ''}</div>` : '') +
+    bloques.join('') + `<p class="ci-pie">Cada casilla es una nota. Si la asignatura se hace en dos instituciones salen dos. <b>Por ingresar</b> (amarillo): el residente ya subió la nota y falta que ustedes la ingresen. <b>Ingresada</b> (verde): ya la marcaron como ingresada al sistema académico. <b>Pendiente</b> (rojo): terminó la rotación y no ha subido la nota. <b>En curso</b>: la está haciendo este mes. <b>Por rotar</b>: le faltan meses por hacer. En morado van humanidades e investigación, que ingresan ustedes sin soporte.</p>`;
 }
 function chipCierre_(r, g, hoy, puede) {
   const e = estadoCierre_(g, hoy), m = CI.marcas[g.clave] || {}, i = CI.celdas.push({ r, g }) - 1;
   const titulo = [nomAsig_(g.a), g.inst, rangoMeses_(g), m.usuario ? ESTADO_CIERRE[e] + ' por ' + m.usuario + ', ' + String(m.fecha || '').slice(0, 10) : ''].filter(Boolean).join(' · ');
-  return `<div class="ci-chip ci-${e}"><button ${puede ? '' : 'disabled'} title="${esc(titulo)}" onclick="celdaCierre_(${i})"><b>${ESTADO_CIERRE[e]}</b>${g.inst ? `<small>${esc(g.inst)}</small>` : ''}</button>${g.sop.length ? `<button class="ci-ver" onclick="verNotaCierre_(${i})" aria-label="Ver la nota de ${esc(nomAsig_(g.a))}">Ver nota</button>` : ''}</div>`;
+  return `<div class="ci-chip ci-${e}"><button ${puede ? '' : 'disabled'} title="${esc(titulo)}" onclick="celdaCierre_(${i})"><b>${ESTADO_CIERRE[e]}</b>${g.inst ? `<small>${esc(g.inst)}</small><small>${esc(rangoMeses_(g))}</small>` : ''}</button>${g.sop.length ? `<button class="ci-ver" onclick="verNotaCierre_(${i})" aria-label="Ver la nota de ${esc(nomAsig_(g.a))}">Ver nota</button>` : ''}</div>`;
 }
 
 function filasListaCierre_(mios, hoy) {
-  const orden = { lista: 0, pend: 1, curso: 2, ing: 3, na: 4 };
+  const orden = { lista: 0, pend: 1, curso: 2, prox: 3, ing: 4, na: 5 };
   return mios.flatMap(r => r.notas.map(g => ({ r, g, e: estadoCierre_(g, hoy) }))).filter(({ g, e }) => {
     if (CI.filtro === 'prop') return e === 'pend' && g.propia;
     if (CI.filtro === 'pend') return e === 'pend' && !g.propia;
@@ -3018,7 +3019,7 @@ function filasListaCierre_(mios, hoy) {
 }
 function pintarListaCierre_(mios, hoy) {
   const fs = filasListaCierre_(mios, hoy), ver = fs.slice(0, 300), puede = CI.servidor === 'ok';
-  const txt = { '': 'Todo lo que falta', lista: 'Listas para ingresar', pend: 'Pendientes del residente', prop: 'Humanidades e investigación', ing: 'Ya ingresadas' }[CI.filtro];
+  const txt = { '': 'Todo lo que falta', lista: 'Con nota, por ingresar', pend: 'Sin nota del residente', prop: 'Humanidades e investigación', ing: 'Ya ingresadas' }[CI.filtro];
   CI.celdas = []; CI.lista = fs;
   document.getElementById('ci-cont').innerHTML = `<div class="ci-tools"><b>${txt}: ${fs.length}</b>${fs.length ? '<button class="btn-primario" onclick="excelCierre_()">Descargar Excel</button>' : ''}${CI.filtro ? '<button class="btn-secundario" onclick="filtrarCierre_(\'\')">Ver todo lo que falta</button>' : ''}</div>
     <div class="ci-scroll"><table class="ci-lst"><thead><tr><th>Residente</th><th>Programa</th><th>Asignatura</th><th>Institución y meses</th><th>Estado</th></tr></thead><tbody>${ver.map(({ r, g }) => `<tr><td>${esc(nombrePropioDb_(r.nombre))}<small>${esc(r.id)}</small></td><td>${esc(progBonito_(r.prog))}<small>Año ${r.n}</small></td><td>${esc(nomAsig_(g.a))}</td><td>${esc(g.inst || 'La envía el asesor')}<small>${esc(rangoMeses_(g))}</small></td><td>${chipCierre_(r, { ...g, inst: '' }, hoy, puede)}</td></tr>`).join('')}</tbody></table></div>${fs.length > 300 ? `<p class="ci-pie">Se ven las primeras 300. El Excel trae las ${fs.length}.</p>` : ''}`;
