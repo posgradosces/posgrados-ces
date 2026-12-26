@@ -245,6 +245,13 @@
   .tb-barra span { display: block; margin-bottom: 3px; } .tb-barra i { display: block; height: 9px; border-radius: 5px; background: #dbe6f1; } .tb-barra b { display: block; height: 100%; border-radius: 5px; background: #004e8c; }
   .tb-fila { display: flex; justify-content: space-between; align-items: center; gap: 8px; } .tb-dos { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; font-weight: 700; } .tb-dos span { font-weight: 400; }
   .tb-leyenda { display: flex; gap: 14px; } .tb-leyenda i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; }
+  .uso-cuerpo { display: flex; flex-wrap: wrap; gap: 20px 36px; align-items: flex-end; margin: 16px 0 12px; }
+  .uso-cifras { display: flex; gap: 28px; } .uso-cifras p { margin: 0; font-size: 14px; color: var(--suave); } .uso-cifras strong { display: block; font-size: 34px; line-height: 1.15; color: var(--azul-ces); }
+  .uso-grafica { flex: 1 1 300px; min-width: 0; } .uso-barras { display: flex; height: 96px; border-bottom: 1px solid #c5d2e0; }
+  .uso-dia { flex: 1; display: flex; align-items: flex-end; justify-content: center; padding: 0 1px; position: relative; } .uso-dia i { display: block; width: 100%; max-width: 20px; border-radius: 4px 4px 0 0; background: #004e8c; } .uso-dia:hover { background: #e3edf7; }
+  .uso-dia:hover::after { content: attr(data-dato); position: absolute; bottom: calc(100% + 4px); left: 0; z-index: 2; padding: 5px 9px; border-radius: 7px; background: var(--azul-ces); color: white; font-size: 12px; white-space: nowrap; pointer-events: none; }
+  .uso-dia.medio:hover::after { left: 50%; transform: translateX(-50%); } .uso-dia.final:hover::after { left: auto; right: 0; }
+  .uso-eje { display: flex; justify-content: space-between; margin-top: 5px; font-size: 12px; color: var(--suave); }
   .tb-idea { margin: 0; text-align: center; font-size: 14px; line-height: 1.5; }
   .quienes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; } .quienes li { display: flex; justify-content: space-between; gap: 14px; max-width: 260px; } .quienes span { font-size: 12px; font-weight: 700; color: #823c00; } .quienes .lista span { color: #006100; }
   .guia-colores { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -607,7 +614,7 @@ function entrar_() {
 }
 
 // El navegador puede guardar la página unos minutos después de publicar otra: si hay una más nueva, lo avisa.
-const VERSION_PAGINA = '0291fe400c';
+const VERSION_PAGINA = 'dc18093db1';
 async function buscarVersion_() {
   try {
     const r = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' });
@@ -1458,10 +1465,23 @@ async function cargarTablero_() {
   } else TB.error = r.error;
   pintarTablero_();
 }
+// Accesos al portal de residentes. uso: { dias: [[fecha, ingresos]], residentes, antes, desde }
+function usoHtml_(u) {
+  const total = u.dias.reduce((a, d) => a + d[1], 0), max = Math.max(1, ...u.dias.map(d => d[1])), n = (c, uno, varios) => c.toLocaleString('es-CO') + ' ' + (c === 1 ? uno : varios);
+  const cambio = u.antes ? Math.round((total - u.antes) / u.antes * 100) : null;
+  const compara = u.antes === null ? (u.desde ? 'Hay registro desde el ' + fechaLarga(u.desde) + '.' : 'Todavía no hay ingresos registrados.')
+    : cambio === null ? 'En los 30 días anteriores no hubo ingresos.' : cambio === 0 ? 'Igual que en los 30 días anteriores.' : Math.abs(cambio) + ' % ' + (cambio > 0 ? 'más' : 'menos') + ' ingresos que en los 30 días anteriores.';
+  return `<section class="tarjeta" id="uso-residentes"><h2>Uso del portal de residentes</h2><p class="nota">Accesos de los residentes a la página donde ven sus rotaciones, en los últimos 30 días.</p>
+    <div class="uso-cuerpo"><div class="uso-cifras"><p><strong>${total.toLocaleString('es-CO')}</strong>${total === 1 ? 'ingreso' : 'ingresos'}</p><p><strong>${u.residentes.toLocaleString('es-CO')}</strong>${u.residentes === 1 ? 'residente entró' : 'residentes entraron'}</p></div>
+      <div class="uso-grafica"><div class="uso-barras" role="img" aria-label="Ingresos por día. El día con más tuvo ${max === 1 && !total ? 0 : max}.">${u.dias.map((d, i) => `<div class="uso-dia${i > 19 ? ' final' : i > 9 ? ' medio' : ''}" data-dato="${esc(fechaLarga(d[0]))}: ${n(d[1], 'ingreso', 'ingresos')}"><i style="height:${d[1] / max * 100}%"></i></div>`).join('')}</div>
+        <div class="uso-eje"><span>${esc(fechaLarga(u.dias[0][0]))}</span><span>Hoy</span></div></div></div>
+    <p class="nota">${compara}</p></section>`;
+}
 function pintarTablero_() {
   const v = $('vista-tablero');
   if (v.hidden) return;
-  const cabeza = `<div class="titulo"><div><h1>Mi tablero</h1><p>Todavía no existe: lo diseñamos contigo.</p></div></div>
+  const uso = TB.datos && TB.datos.uso;
+  const cabeza = `<div class="titulo"><div><h1>Mi tablero</h1><p>${uso ? 'Ya tiene su primer indicador. Lo demás lo diseñamos contigo.' : 'Todavía no existe: lo diseñamos contigo.'}</p></div></div>${uso ? usoHtml_(uso) : ''}
     <section class="suena"><h2>¡Atrévete a soñar!</h2><p>Imagina que abres esta página y en un minuto sabes cómo va todo en Posgrados. Elige las piezas que te gustaría ver y mira cómo se va armando. No pienses en si se puede o no: cuéntalo como lo quieres.</p></section>`;
   if (!TB.textos) { v.innerHTML = cabeza + (TB.error ? `<div class="tarjeta"><p class="error">${esc(TB.error)}</p><button type="button" class="boton" style="margin-top:12px;" onclick="TB.error=''; pintarTablero_(); cargarTablero_();">Volver a intentar</button></div>` : '<p class="vacio">Cargando…</p>'); return; }
   const mover = (i, paso, texto, d, no) => `<button type="button" class="tb-mover" data-mover="${paso}" aria-label="${texto}" title="${texto}" ${no ? 'disabled' : ''}><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg></button>`;
@@ -1570,7 +1590,8 @@ function pasosNuevos_() {
   const notas = conNotas_() && { ver: '#pestanas a[href="#notas"]', titulo: 'Para no olvidar', texto: 'Anota aquí lo que no tiene fecha ni prioridad, eso que uno termina apuntando en cualquier lado.', extra: lista('En Mi día <strong>solo lo ves tú</strong>, y no llega por correo.', 'Marca el círculo cuando lo hagas.', 'Si después necesita fecha, abre la nota y toca <strong>Ponerle fecha</strong>: pasa a tus tareas.') };
   const reparto = !$('reparto').hidden && MD.datos.version >= SERVIDOR_MI_DIA && { ver: '#reparto', titulo: 'Programas de cada coordinadora', texto: 'Los programas ya están repartidos entre ' + esc(listaNombres_(['ti'].concat(otrasCoordinadoras_().map(p => primerNombre(p.nombre))))) + '. En Mi día te llegan solo los campos negados y las cartas de los tuyos.', extra: lista('En Gestión Operativa <strong>sigues viendo todos</strong>.', 'Si un programa cambia de coordinadora, ábrelo aquí y elige de quién es.') };
   const v = versionGuia_();
-  if (v >= 2) return [v < 3 && notas, reparto].filter(Boolean);
+  const uso = jefe && MD.datos.version >= SERVIDOR_MI_DIA && { ver: '#pestanas a[href="#tablero"]', titulo: 'Uso del portal de residentes', texto: 'En Mi tablero ves cuántas veces entran los residentes a consultar sus rotaciones, día por día, y cuántos lo usan.', extra: lista('Son solo cantidades de los <strong>últimos 30 días</strong>.') };
+  if (v >= 2) return [v < 3 && notas, v < 5 && reparto, uso].filter(Boolean);
   return [
     { ver: '#form-linea', titulo: 'Agrega tareas en una línea', texto: 'Escribe como hablas: «' + esc(ejemploLinea_()) + '». La página entiende para quién y para cuándo, y te muestra cómo queda antes de guardar.', extra: lista('Si pegas una lista, se crea <strong>una tarea por renglón</strong>.', 'Entiende «mañana», «el lunes», «15 de febrero», «en 3 días» y «urgente».', 'El botón Nueva tarea sigue ahí para las que llevan más detalles.') },
     usuarioActual.areas.includes('clinicos') && !jefe && { ver: '#tareas', titulo: 'Tareas que salen solas de Gestión Operativa', texto: asistente ? 'Los campos por confirmar y la movilidad de tus programas te llegan aquí, una tarjeta por mes.' : 'Los campos negados por reasignar y las cartas de aval te llegan aquí, sin que nadie tenga que anotarlos.', extra: lista('Ábrela para ver el detalle' + (asistente ? ', centro por centro.' : '.'), 'No se completa a mano: <strong>desaparece sola</strong> cuando lo resuelves en Gestión Operativa.') },
@@ -1579,11 +1600,12 @@ function pasosNuevos_() {
     { ver: '#modos', titulo: 'Tablero, semana o mes', texto: 'Mira tus tareas por color, día por día o en el calendario del mes' + (tieneConsejo_() ? ', junto con los Consejos de Facultad.' : '.') },
     { ver: '#buscar', titulo: 'Busca lo que necesites', texto: 'Escribe un programa, un centro o una persona. Busca en las tareas' + (usuarioActual.areas.includes('clinicos') && !jefe ? ', en los avances y en lo que sale de Gestión Operativa.' : ' y en los avances.') },
     reparto, notas,
-    MD.datos.carga && { ver: '#carga', titulo: 'Cómo va el equipo', texto: 'Ábrelo para ver cuántas tareas tiene cada persona, cuántas están vencidas y cuántas esperan respuesta. Son solo cantidades: no se ve cuáles son.' + (jefe ? '' : ' Cuando se active para todas, lo verá solo Laura.') }
+    MD.datos.carga && { ver: '#carga', titulo: 'Cómo va el equipo', texto: 'Ábrelo para ver cuántas tareas tiene cada persona, cuántas están vencidas y cuántas esperan respuesta. Son solo cantidades: no se ve cuáles son.' + (jefe ? '' : ' Cuando se active para todas, lo verá solo Laura.') },
+    uso
   ].filter(Boolean);
 }
-// Hasta qué versión de la guía vio esta persona: 0 ninguna, 1 la primera, 2 mejoras, 3 Para no olvidar, 4 y 5 programas.
-const SERVIDOR_MI_DIA = 6;   // la VERSION_MI_DIA_ de MiDia.gs que esta página necesita
+// Hasta qué versión de la guía vio esta persona: 0 ninguna, 1 la primera, 2 mejoras, 3 Para no olvidar, 4 y 5 programas, 6 uso del portal de residentes.
+const SERVIDOR_MI_DIA = 7;   // la VERSION_MI_DIA_ de MiDia.gs que esta página necesita
 const versionGuia_ = () => (MD.datos.guiaVersion !== undefined ? MD.datos.guiaVersion : MD.datos.guiaSoloNotas ? 2 : MD.datos.guiaSoloNuevo ? 1 : 0);
 // La guía completa lleva los pasos nuevos después del de crear tareas, y reemplaza el de tablero o semana.
 function pasosDeHoy_() {

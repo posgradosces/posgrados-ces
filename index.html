@@ -58,9 +58,6 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .login-titulo{font-size:19px;font-weight:700;color:var(--az);text-align:center;margin-bottom:4px}
 .login-sub{font-size:13px;color:var(--sec);text-align:center;margin-bottom:1.5rem}
 .datos-status{display:flex;align-items:center;justify-content:center;gap:6px;font-size:12px;color:var(--sec);margin-bottom:1.1rem;padding:8px;background:var(--fondo);border-radius:8px}
-.tabs{display:flex;background:var(--fondo);border-radius:9px;padding:3px;margin-bottom:1.25rem;gap:3px}
-.tab{flex:1;padding:9px;text-align:center;font-size:13px;font-weight:500;cursor:pointer;border-radius:7px;border:none;background:transparent;color:var(--sec);transition:all .2s}
-.tab.on{background:var(--az);color:#fff;box-shadow:0 1px 6px rgba(31,78,121,.25)}
 .form{display:flex;flex-direction:column;gap:.85rem}
 .form label{font-size:11px;font-weight:600;color:var(--sec);text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px;display:block}
 .form input{width:100%;padding:11px 13px;border:1.5px solid var(--borde);border-radius:var(--radio);font-size:14px;color:var(--texto);background:var(--fondo);transition:border-color .2s;outline:none}
@@ -81,8 +78,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .habeas-texto a{color:var(--az-med);word-break:break-all}
 .habeas-aviso{font-size:11px;color:var(--sec);margin-top:7px;font-style:italic;border-top:1px solid var(--az-claro);padding-top:7px}
 
-/* ===== PANEL COORDINACIÓN ===== */
-.wrap{padding:1.5rem;max-width:1280px;margin:0 auto}
+/* ===== TITULOS Y AVISOS ===== */
 .info-bar{background:var(--az-suave);border:1px solid var(--az-claro);border-radius:var(--radio);padding:.7rem 1.1rem;margin-bottom:1.25rem;display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--az)}
 .info-bar svg{width:16px;height:16px;stroke:var(--az-med);fill:none;stroke-width:2;flex-shrink:0;margin-top:1px}
 .sec-titulo{font-size:19px;font-weight:700;color:var(--az);margin-bottom:3px}
@@ -95,27 +91,15 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .filtro-btn{padding:5px 12px;border-radius:20px;border:1.5px solid var(--borde);background:var(--blanco);color:var(--sec);font-size:12px;font-weight:500;cursor:pointer;transition:all .2s}
 .filtro-btn:hover{border-color:var(--az-med);color:var(--az)}
 .filtro-btn.on{background:var(--az);color:#fff;border-color:var(--az)}
-.filtro-btn.teal.on{background:var(--teal);border-color:var(--teal)}
 
 /* ===== KPIS ===== */
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:.75rem;margin-bottom:1.5rem}
-.kpi{background:var(--blanco);border-radius:var(--radio);border:1px solid var(--borde);padding:1rem 1.1rem;position:relative;overflow:hidden;cursor:pointer;transition:box-shadow .2s}
-.kpi:hover{box-shadow:0 4px 20px rgba(31,78,121,0.15)}
-.kpi::before{content:'';position:absolute;top:0;left:0;width:4px;height:100%;background:var(--az);border-radius:3px 0 0 3px}
-.kpi.teal::before{background:var(--teal)}
-.kpi.warn::before{background:#F0A500}
 .kpi-n{font-size:30px;font-weight:700;color:var(--az);line-height:1}
-.kpi.teal .kpi-n{color:var(--teal)}
-.kpi.warn .kpi-n{color:#a05800}
 .kpi-lbl{font-size:11px;color:var(--sec);margin-top:4px;text-transform:uppercase;letter-spacing:.05em;line-height:1.3}
 
 /* ===== GRID CARDS ===== */
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:1.1rem;margin-bottom:1.5rem}
 .card{background:var(--blanco);border-radius:var(--radio);border:1px solid var(--borde);overflow:hidden;box-shadow:var(--sh)}
 .card-hdr{background:var(--az);color:#fff;padding:10px 14px;font-size:13px;font-weight:600;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px}
-.card-hdr.teal{background:var(--teal)}
 .card-hdr-hint{font-size:10px;opacity:.7;font-weight:400}
-.card-body{max-height:320px;overflow-y:auto}
 
 /* ===== FILAS ACORDEON ===== */
 .fila{display:flex;justify-content:space-between;align-items:center;padding:8px 14px;border-bottom:1px solid var(--fondo);font-size:13px;cursor:pointer;transition:background .15s;gap:8px}
@@ -123,23 +107,16 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .fila:nth-child(even){background:var(--fondo)}
 .fila:nth-child(even):hover{background:var(--az-suave)}
 .fila:last-child{border-bottom:none}
-.fila-txt{flex:1;min-width:0}
 .fila-n{font-weight:700;color:var(--az);min-width:24px;text-align:right;flex-shrink:0}
-.fila-n.teal{color:var(--teal)}
-.fila-arr{font-size:11px;color:var(--az-med);transition:transform .2s;margin-left:4px;flex-shrink:0}
-.fila-arr.open{transform:rotate(90deg)}
 .empty{text-align:center;padding:2rem;color:var(--sec);font-size:13px}
 
 /* ===== ACORDEON DETALLE ===== */
 .acord-detalle{display:none;border-top:1px solid var(--borde);background:var(--az-suave);padding:10px 12px;animation:fadeIn .2s}
 .acord-detalle.open{display:block}
 @keyframes fadeIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
-.acord-titulo{font-size:11px;font-weight:600;color:var(--az);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px}
 .acord-lista{display:flex;flex-direction:column;gap:5px;max-height:220px;overflow-y:auto}
 .acord-item{display:flex;align-items:center;justify-content:space-between;padding:6px 10px;background:var(--blanco);border-radius:7px;border:1px solid var(--borde);font-size:12px;gap:6px;flex-wrap:wrap}
 .acord-nombre{flex:1;font-weight:500;color:var(--texto);min-width:100px}
-.acord-tag{font-size:10px;color:var(--sec);background:var(--fondo);border:1px solid var(--borde);border-radius:4px;padding:1px 6px;white-space:nowrap}
-.acord-tag.pend{background:var(--naranja);border-color:#e0b84a;color:var(--nar-txt);font-weight:600}
 .btn-crono{background:var(--az);color:#fff;border:none;border-radius:5px;padding:3px 9px;font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap;transition:background .15s;flex-shrink:0}
 .btn-crono:hover{background:var(--az-med)}
 
@@ -186,7 +163,6 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .log-tbl td{padding:8px 12px;font-size:12px;border-bottom:1px solid var(--fondo);vertical-align:middle}
 .log-tbl tr:last-child td{border-bottom:none}
 .log-tbl tr:nth-child(even) td{background:var(--az-suave)}
-.log-empty{text-align:center;padding:2rem;color:var(--sec);font-size:13px}
 .log-count-badge{background:rgba(255,255,255,.2);border-radius:10px;padding:2px 9px;font-size:11px;font-weight:600}
 .btn-clear-log{background:transparent;border:1px solid rgba(255,255,255,.3);color:rgba(255,255,255,.8);border-radius:6px;padding:3px 10px;font-size:11px;cursor:pointer;transition:all .2s}
 .btn-clear-log:hover{background:rgba(255,255,255,.15)}
@@ -383,77 +359,9 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .pupila{animation:mirar 7s ease-in-out infinite}
 @keyframes mirar{0%,60%,100%{transform:translateX(0)}70%,85%{transform:translateX(2.2px)}}
 
-/* ===== PANEL DE USO DEL APLICATIVO ===== */
-.panel-top{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:1.1rem}
-.panel-top h1{font-size:21px;color:var(--az);letter-spacing:-.3px}
-.panel-top p{font-size:13px;color:var(--sec);margin-top:3px}
-.periodo{display:flex;gap:5px;background:#fff;border:1px solid var(--borde);border-radius:11px;padding:4px}
-.periodo button{border:none;background:none;border-radius:8px;padding:8px 13px;font-size:12.5px;color:var(--sec);cursor:pointer;white-space:nowrap;font-family:inherit}
-.periodo button.on{background:var(--az);color:#fff;font-weight:600}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:.85rem;margin-bottom:1.4rem}
-.kpi{background:#fff;border:1px solid var(--borde);border-radius:14px;padding:14px 16px;position:relative;overflow:hidden;box-shadow:var(--sh);cursor:default}
-.kpi::before{content:'';position:absolute;top:0;left:0;width:4px;height:100%;background:var(--az);border-radius:0}
-.kpi.teal::before{background:var(--teal)}
-.kpi.warn::before{background:#E8A33D}
-.kpi.mor::before{background:#8E5BA8}
-.kpi .n{font-size:29px;font-weight:700;color:var(--az);line-height:1.05;letter-spacing:-.5px}
-.kpi.teal .n{color:var(--teal)}
-.kpi.warn .n{color:#9a6200}
-.kpi.mor .n{color:var(--mor-txt)}
-.kpi .l{font-size:11.5px;color:var(--sec);margin-top:5px;line-height:1.35;text-transform:none;letter-spacing:0}
-.kpi .d{font-size:11px;margin-top:7px;color:var(--sec)}
-.sec{margin-bottom:1.5rem}
-.sec-cab{display:flex;align-items:center;gap:10px;margin-bottom:.7rem;flex-wrap:wrap}
-.sec-cab h2{font-size:15.5px;color:var(--az)}
-.sec-cab p{font-size:12.5px;color:var(--sec);flex-basis:100%;margin-top:-2px}
-.grid2{display:grid;grid-template-columns:1.15fr .85fr;gap:1.1rem}
-.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:1.1rem}
+/* ===== CAJAS ===== */
 .caja{background:#fff;border:1px solid var(--borde);border-radius:14px;box-shadow:var(--sh);overflow:hidden}
-.caja-cab{padding:12px 15px;border-bottom:1px solid #eef2f6;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-.caja-cab b{font-size:13.5px;color:var(--az)}
-.caja-cab span{font-size:11.5px;color:var(--sec)}
-.caja-cuerpo{padding:14px 15px}
-.caja-pie{padding:11px 15px;background:var(--fondo);border-top:1px solid #eef2f6;display:flex;gap:8px;flex-wrap:wrap}
-.fila-barra{display:grid;grid-template-columns:1fr 52px;gap:10px;align-items:center;padding:7px 0;font-size:12.5px}
-.fila-barra .n{color:var(--texto);margin-bottom:4px;display:block}
-.pista{height:8px;background:#eef2f6;border-radius:6px;overflow:hidden}
-.pista i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--teal),#429be2)}
-.pista i.medio{background:linear-gradient(90deg,#E8A33D,#f0bd6d)}
-.pista i.bajo{background:linear-gradient(90deg,#C05621,#e07a45)}
 .pct{text-align:right;font-weight:700;font-size:13px;color:var(--az)}
-.pers{display:flex;align-items:center;gap:11px;padding:9px 15px;border-bottom:1px solid #eef2f6;font-size:13px;width:100%;background:none;border-left:0;border-right:0;border-top:0;text-align:left;color:var(--texto);cursor:pointer;font-family:inherit}
-.pers:hover{background:var(--az-suave)}
-.pers:last-child{border-bottom:none}
-.pers .av{width:31px;height:31px;border-radius:10px;background:var(--az-suave);color:var(--az);display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:700;flex-shrink:0}
-.pers .t{flex:1;min-width:0}
-.pers .t b{display:block;font-weight:600}
-.pers .t small{color:var(--sec);font-size:11.5px;display:block}
-.pers .dias{font-size:11.5px;color:var(--nar-txt);background:#fff8e8;border:1px solid #f0d68a;border-radius:20px;padding:2px 9px;white-space:nowrap}
-.tbl{width:100%;border-collapse:collapse;font-size:12.5px}
-.tbl th{background:var(--az-suave);color:var(--az);font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:8px 14px;text-align:left;position:sticky;top:0}
-.tbl td{padding:9px 14px;border-bottom:1px solid #eef2f6}
-.tbl tr:last-child td{border-bottom:none}
-.tbl tr[data-id]{cursor:pointer}
-.tbl tr[data-id]:hover td{background:var(--az-suave)}
-.tbl .disp{font-size:11.5px;color:var(--sec)}
-.scroll{max-height:340px;overflow:auto}
-.barras{display:flex;align-items:flex-end;gap:3px;height:140px;padding-top:8px}
-.barras .b{flex:1;background:linear-gradient(180deg,var(--az-med),var(--az));border-radius:4px 4px 0 0;min-height:2px;position:relative}
-.barras .b.fds{background:linear-gradient(180deg,#c3d3e2,#a9bccd)}
-.barras .b:hover::after{content:attr(data-t);position:absolute;bottom:100%;left:50%;transform:translateX(-50%);background:#17293d;color:#fff;font-size:10.5px;padding:3px 7px;border-radius:6px;white-space:nowrap;margin-bottom:5px;z-index:5}
-.eje{display:flex;justify-content:space-between;font-size:10.5px;color:var(--sec);margin-top:7px}
-.horas{display:grid;grid-template-columns:repeat(12,1fr);gap:3px}
-.horas i{aspect-ratio:1;border-radius:4px;display:block}
-.horas-eje{display:flex;justify-content:space-between;font-size:10.5px;color:var(--sec);margin-top:6px}
-.anillo{display:flex;align-items:center;gap:16px}
-.anillo-leyenda{font-size:12.5px;display:flex;flex-direction:column;gap:7px}
-.anillo-leyenda span{display:flex;align-items:center;gap:7px;color:var(--sec)}
-.anillo-leyenda i{width:11px;height:11px;border-radius:3px}
-.anillo-leyenda b{color:var(--texto)}
-.sin-log{background:#fff8e8;border:1px solid #f0d68a;border-radius:11px;padding:14px 16px;font-size:12.5px;color:var(--nar-txt);line-height:1.6}
-.sin-log b{display:block;margin-bottom:3px}
-@media(max-width:980px){.grid2,.grid3{grid-template-columns:1fr}.grid3 .caja[style]{grid-column:auto!important}}
-@media(max-width:768px){.horas{grid-template-columns:repeat(8,1fr)}.panel-top h1{font-size:18px}}
 
 /* ===== REQUISITOS DE GRADO (franja bajo la linea de recorrido) ===== */
 .vr-req{border-top:1px dashed var(--borde);margin-top:12px;padding-top:11px}
@@ -580,14 +488,10 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
   .login-card{padding:1.5rem 1.25rem;border-radius:14px}
   .login-titulo{font-size:17px}
 
-  .wrap{padding:1rem .85rem}
   .crono-wrap{padding:1rem .85rem}
 
-  .kpis{grid-template-columns:repeat(2,1fr);gap:.6rem}
-  .kpi{padding:.85rem 1rem}
   .kpi-n{font-size:26px}
 
-  .grid2{grid-template-columns:1fr}
 
   .filtro-bar{gap:.4rem}
   .filtro-btn{font-size:11px;padding:4px 10px}
@@ -613,9 +517,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 }
 
 @media(max-width:400px){
-  .kpis{grid-template-columns:1fr 1fr}
   .kpi-n{font-size:22px}
-  .tab{font-size:12px;padding:8px 6px}
 }
 /* ===== AVISO: DOCUMENTOS DEL CENTRO DE PRÁCTICA (comunidad de residentes) ===== */
 .aviso-docs-centro{display:flex;align-items:center;gap:14px;background:var(--az-suave);border:2px solid var(--az-med);border-radius:12px;padding:14px 18px;margin-bottom:1.25rem}
@@ -638,8 +540,6 @@ body::after{content:'';display:block;height:6px;background:linear-gradient(90deg
 .login-icono svg{stroke:var(--lima)}
 .login-titulo{font-size:24px;font-weight:800;letter-spacing:-.5px}
 .login-titulo::after{content:'';display:block;width:64px;height:5px;border-radius:3px;background:var(--lima);margin:10px auto 0}
-.tabs{border-radius:999px;background:var(--az-suave)}
-.tab{border-radius:999px}
 .form input{border:2px solid var(--az);border-radius:14px;min-height:50px}
 .form input:focus{border-color:var(--az-med)}
 .btn-ppal{border-radius:999px;padding:14px}
@@ -672,8 +572,6 @@ body::after{content:'';display:block;height:6px;background:linear-gradient(90deg
 .nov{border-left-color:var(--cielo)}
 .aviso-docs-centro{border-color:var(--cielo)}
 .aviso-docs-centro .ad-ico{background:var(--az)}
-.kpi::before{background:var(--az)}
-.kpi.teal::before{background:var(--az-med)}
 .saludo-b{border-color:#b7d3ee}
 </style>
 </head>
@@ -721,21 +619,6 @@ body::after{content:'';display:block;height:6px;background:linear-gradient(90deg
         <div style="text-align:center;margin-top:6px">
           <button class="link-sec" onclick="olvidarDispositivo()">Entrar con otro documento</button>
         </div>
-      </div>
-
-      <div class="tabs" id="bloque-tabs">
-        <button class="tab on" id="t-res" onclick="setTab('res')">Soy residente</button>
-        <button class="tab" id="t-coord" onclick="setTab('coord')">Coordinación</button>
-      </div>
-
-      <!-- FORMULARIO COORDINACIÓN -->
-      <div id="f-coord" class="form" style="display:none">
-        <div>
-          <label>Contraseña de acceso</label>
-          <input type="password" id="inp-pass" placeholder="••••••••" onkeydown="if(event.key==='Enter')entrarCoord()">
-        </div>
-        <button class="btn-ppal" id="btn-coord" onclick="entrarCoord()">Ingresar al panel</button>
-        <div class="err" id="e-coord">Contraseña incorrecta. Intenta de nuevo.</div>
       </div>
 
       <!-- FORMULARIO RESIDENTE -->
@@ -799,136 +682,10 @@ body::after{content:'';display:block;height:6px;background:linear-gradient(90deg
   </div>
 </div>
 
-<!-- COORDINACIÓN — PANEL DE USO DEL APLICATIVO -->
-<div class="pant" id="p-coord">
-  <div class="wrap">
-
-    <div class="panel-top">
-      <div>
-        <h1>Uso del aplicativo</h1>
-        <p id="pu-actualizado">Cómo están usando los residentes el portal de rotaciones.</p>
-      </div>
-      <div class="periodo" id="pu-periodo">
-        <button class="on" onclick="setPeriodoUso(this,30)">Últimos 30 días</button>
-        <button onclick="setPeriodoUso(this,90)">90 días</button>
-        <button onclick="setPeriodoUso(this,0)">Todo</button>
-      </div>
-    </div>
-
-    <div class="kpis" id="pu-kpis"></div>
-
-    <!-- ADOPCIÓN -->
-    <div class="sec">
-      <div class="sec-cab"><h2>Adopción</h2>
-        <p>Quiénes ya lo están usando y a quiénes hay que buscar.</p></div>
-      <div class="grid2">
-        <div class="caja">
-          <div class="caja-cab"><b>Cobertura por programa</b><span>residentes que han entrado al menos una vez</span></div>
-          <div class="caja-cuerpo" id="pu-cobertura"></div>
-        </div>
-        <div class="caja">
-          <div class="caja-cab"><b>Nunca han entrado</b><span id="pu-nunca-n"></span></div>
-          <div class="scroll" id="pu-nunca"></div>
-          <div class="caja-pie">
-            <button class="btn-ch" onclick="copiarNuncaUso()">📋 Copiar la lista</button>
-            <button class="btn-ch" onclick="descargarNuncaUso()">⬇ Descargar CSV</button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- ACTIVIDAD -->
-    <div class="sec">
-      <div class="sec-cab"><h2>Actividad</h2>
-        <p>Cuándo y desde dónde entran. Sirve para decidir a qué hora enviar los avisos.</p></div>
-      <div class="grid3">
-        <div class="caja" style="grid-column:span 2">
-          <div class="caja-cab"><b>Ingresos por día</b><span id="pu-ingresos-n"></span></div>
-          <div class="caja-cuerpo">
-            <div class="barras" id="pu-barras"></div>
-            <div class="eje" id="pu-eje"></div>
-          </div>
-        </div>
-        <div class="caja">
-          <div class="caja-cab"><b>Dispositivo</b></div>
-          <div class="caja-cuerpo" id="pu-dispositivo"></div>
-        </div>
-      </div>
-      <div class="grid2" style="margin-top:1.1rem">
-        <div class="caja">
-          <div class="caja-cab"><b>Franja horaria</b><span>hora del día con más ingresos</span></div>
-          <div class="caja-cuerpo">
-            <div class="horas" id="pu-horas"></div>
-            <div class="horas-eje"><span>0 h</span><span>6 h</span><span>12 h</span><span>18 h</span><span>23 h</span></div>
-            <p style="font-size:12px;color:var(--sec);margin-top:11px" id="pu-pico"></p>
-          </div>
-        </div>
-        <div class="caja">
-          <div class="caja-cab"><b>Duración de las sesiones</b></div>
-          <div class="caja-cuerpo" id="pu-sesiones"></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- RESULTADO -->
-    <div class="sec">
-      <div class="sec-cab"><h2>Resultado</h2>
-        <p>Lo que el aplicativo produce: notas cargadas y qué tan al día va cada programa.</p></div>
-      <div class="grid2">
-        <div class="caja">
-          <div class="caja-cab"><b>Cumplimiento de notas por programa</b><span>notas cargadas sobre rotaciones que la requieren</span></div>
-          <div class="caja-cuerpo" id="pu-cumplimiento"><div class="log-empty">Consultando Drive...</div></div>
-        </div>
-        <div class="caja">
-          <div class="caja-cab"><b>Notas cargadas por mes</b><span id="pu-notas-n"></span></div>
-          <div class="caja-cuerpo">
-            <div class="barras" id="pu-barras-notas"></div>
-            <div class="eje" id="pu-eje-notas"></div>
-            <div id="pu-notas-resumen" style="display:flex;gap:14px;flex-wrap:wrap;margin-top:14px;font-size:12.5px;color:var(--sec)"></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Detalle por residente (lo que antes era el checklist de notas pendientes) -->
-      <div class="caja" style="margin-top:1.1rem">
-        <div class="caja-cab">
-          <b>Notas pendientes por residente <span class="log-count-badge" id="pend-notas-count" style="background:var(--naranja);color:var(--nar-txt)">0</span></b>
-          <button class="btn-ch" onclick="cargarPendientesNotas(true)">🔄 Actualizar desde Drive</button>
-        </div>
-        <div class="caja-cuerpo" style="display:flex;gap:8px;flex-wrap:wrap">
-          <input type="text" id="pn-nom" placeholder="Buscar residente..." oninput="renderChecklistNotas()"
-                 style="flex:1;min-width:180px;padding:9px 12px;border:1.5px solid var(--borde);border-radius:9px;font-size:13px;background:var(--fondo);outline:none">
-          <select id="pn-prog" onchange="renderChecklistNotas()"
-                  style="padding:9px 12px;border:1.5px solid var(--borde);border-radius:9px;font-size:13px;background:var(--fondo)">
-            <option value="">Todos los programas</option>
-          </select>
-        </div>
-        <div class="scroll" id="pend-notas-contenido"><div class="log-empty">Cargando información desde Drive...</div></div>
-      </div>
-    </div>
-
-    <!-- ACCESOS -->
-    <div class="sec">
-      <div class="sec-cab"><h2>Accesos recientes</h2>
-        <p>Quién entró, cuándo y cuánto tiempo se quedó. Toca una fila para abrir su cronograma.</p></div>
-      <div class="caja">
-        <div class="scroll">
-          <table class="tbl">
-            <thead><tr><th>Residente</th><th>Programa</th><th>Fecha y hora</th><th>Duración</th><th>Dispositivo</th></tr></thead>
-            <tbody id="pu-accesos"></tbody>
-          </table>
-        </div>
-        <div class="caja-pie"><button class="btn-ch" onclick="descargarAccesosUso()">⬇ Descargar el registro completo</button></div>
-      </div>
-    </div>
-
-  </div>
-</div>
-
 <!-- CRONOGRAMA -->
 <div class="pant" id="p-crono">
   <div class="crono-wrap">
-    <button class="back-btn" onclick="volverAtras()">
+    <button class="back-btn" onclick="cerrar()">
       <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
       Volver
     </button>
@@ -938,8 +695,6 @@ body::after{content:'';display:block;height:6px;background:linear-gradient(90deg
 
 <script>
 const URL_CSV = 'https://raw.githubusercontent.com/posgradosces/posgrados-ces/main/datos/BASE_GENERAL.csv';
-const HASH_PASS = 'a025870b6008c88467dd43e21285efc7b7aeb6b5c8150161149fa60aa60e3855';
-const LOG_KEY = 'ces_accesos_log';
 const EVAL_KEY = 'ces_eval_docs';
 const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwGfR900KCT1-jzZqT9NoaqYSymtxonSB0ZYTX-EAfbKOLBKo0vVSGNWq4IMFSOS4T2/exec';
 // Backend de Gestión Operativa: solo se le pregunta el avance del programa y si hoy es el cumpleaños
@@ -947,16 +702,8 @@ const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwGfR900KCT1-jz
 const URL_BACKEND_GESTION = 'https://script.google.com/macros/s/AKfycbwgzWT4TQgmE87Kbc2vIypW_QNhcpWtONQC5ssrZmtTGABfBuXMZBkmRVcc_mHPId7hxg/exec';
 
 let datos = [];
-// Lista de instituciones/campos distintos disponibles para el selector
-// multiple del panel de coordinación, y el conjunto de las seleccionadas
-// actualmente (se conserva mientras dure la sesión, para poder marcar
-// varias variantes de escritura del mismo sitio, ej. "HGM" y "HGM.").
-let camposUnicosDisponibles = [];
-let camposSeleccionados = new Set();
 let modo = null;
 let cedulaActiva = null;
-let pantallaAnterior = null;
-let semFiltro = 'activo';
 
 window.addEventListener('load', () => { cargarDesdeGitHub(); mostrarRecordado_(); });
 
@@ -993,7 +740,6 @@ async function cargarDesdeGitHub() {
         document.getElementById('datos-hdr').textContent = `${datos.length} registros`;
         document.getElementById('datos-hdr').style.display = 'inline';
         mostrarRecordado_();
-        if (modo === 'coord') { renderPanelUso(); cargarPendientesNotas(); }
       },
       error() { throw new Error('Error CSV'); }
     });
@@ -1001,11 +747,6 @@ async function cargarDesdeGitHub() {
     dot.className = 'status-dot error';
     txt.textContent = 'No se pudieron cargar los datos. Verifica la conexión.';
   }
-}
-
-async function sha256(msg) {
-  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(msg));
-  return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
 }
 
 function anioActivo() {
@@ -1023,28 +764,6 @@ function vigente(anioF, semF) {
   if(semF&&semF.includes('/')) return semF.split('/').some(s=>ss.includes(s.trim()));
   return false;
 }
-function pasaFiltroSem(r) {
-  if(semFiltro === 'activo') return vigente(r['Anio academico']||'', r['Semestre']||'');
-  if(semFiltro === 'todos') return true;
-  return (r['Semestre']||'') === semFiltro;
-}
-
-function setTab(t) {
-  ['coord','res'].forEach(x=>{
-    document.getElementById('t-'+x).classList.toggle('on',x===t);
-    document.getElementById('f-'+x).style.display=x===t?'flex':'none';
-  });
-  document.getElementById('e-coord').classList.remove('on');
-  document.getElementById('e-res').classList.remove('on');
-}
-
-async function entrarCoord() {
-  const pass = document.getElementById('inp-pass').value;
-  const h = await sha256(pass);
-  if(h===HASH_PASS) { modo='coord'; setBadge('Coordinación'); ir('coord'); cargarUso(true); cargarPendientesNotas(); }
-  else { document.getElementById('e-coord').classList.add('on'); document.getElementById('inp-pass').value=''; }
-}
-
 function entrarRes() {
   const ced = document.getElementById('inp-ced').value.trim();
   const recordar = !!(document.getElementById('chk-recordar') || {}).checked;
@@ -1090,7 +809,6 @@ function entrarConDoc_(ced, recordar) {
   modo='residente';
   cedulaActiva=ced;
   setBadge('Residente');
-  pantallaAnterior='login';
   registrarAcceso(ced);
   ir('crono');
   renderCrono(ced);
@@ -1115,16 +833,13 @@ function mostrarRecordado_() {
   document.getElementById('v-nombre').textContent = corto;
   document.getElementById('v-doc').textContent = 'Documento ••••' + String(ced).slice(-4);
   caja.style.display = 'block';
-  document.getElementById('bloque-tabs').style.display = 'none';
   document.getElementById('f-res').style.display = 'none';
-  document.getElementById('f-coord').style.display = 'none';
 }
 
 function ocultarRecordado_() {
   const caja = document.getElementById('bloque-vuelve');
   if(caja) caja.style.display = 'none';
-  document.getElementById('bloque-tabs').style.display = 'flex';
-  setTab('res');
+  document.getElementById('f-res').style.display = 'flex';
 }
 
 function olvidarDispositivo(desdeCronograma) {
@@ -1137,9 +852,8 @@ function olvidarDispositivo(desdeCronograma) {
 
 function cerrar() {
   modo=null; cedulaActiva=null;
-  document.getElementById('inp-pass').value='';
   document.getElementById('inp-ced').value='';
-  ['e-coord','e-res'].forEach(id=>document.getElementById(id).classList.remove('on'));
+  document.getElementById('e-res').classList.remove('on');
   document.getElementById('hdr-badge').style.display='none';
   document.getElementById('btn-salir').style.display='none';
   cerrarTourR_();
@@ -1160,329 +874,10 @@ function ir(p) {
   window.scrollTo(0,0);
 }
 
-function volverAtras() { if(modo==='coord') ir('coord'); else cerrar(); }
-
-// ============================================================
-// PANEL DE USO DEL APLICATIVO (coordinacion)
-// Lee la hoja LogAccesos del backend de Gestion Operativa y la cruza con la
-// base del CSV. Si el registro todavia no esta configurado en Code.gs, cada
-// bloque muestra un aviso explicando que falta, en vez de quedar vacio.
-// ============================================================
-let LOG_USO = null;      // filas crudas de LogAccesos
-let DIAS_USO = 30;       // periodo seleccionado (0 = todo)
-
-// Motivo por el que no hay datos de accesos, para que el aviso sea util y no generico
-let MOTIVO_LOG = 'pendiente';   // 'pendiente' | 'sin-accion' | 'no-autorizado' | 'sin-conexion' | 'error'
-
-function avisoLog_() {
-  const textos = {
-    'sin-accion': ['El backend todavia no reconoce el registro',
-      'El servidor respondio, pero no tiene la accion <strong>logAccesos</strong>. Falta guardar el <strong>Code.gs</strong> nuevo en el proyecto de Apps Script de Gestion Operativa.'],
-    'no-autorizado': ['El backend rechazo la consulta',
-      'El registro existe, pero la clave con la que se identifica este panel no coincide con la del <strong>Code.gs</strong>. Hay que igualar la constante <strong>CLAVE_PANEL_USO</strong>.'],
-    'sin-conexion': ['No se pudo consultar el registro',
-      'No hubo respuesta del backend de Gestion Operativa. Puede ser la conexion o la implementacion del Web App. Vuelve a intentar en un momento.'],
-    'error': ['El backend respondio con un error',
-      'La consulta llego, pero el servidor devolvio un error. Revisa el registro de ejecuciones en Apps Script.'],
-    'pendiente': ['Consultando el registro de accesos...',
-      'Un momento.']
-  };
-  const t = textos[MOTIVO_LOG] || textos['error'];
-  return '<div class="sin-log"><b>' + t[0] + '</b>' + t[1] + '</div>';
-}
-
-function fmtDurUso(seg) {
-  if (!seg && seg !== 0) return '—';
-  const m = Math.floor(seg / 60), s = Math.round(seg % 60);
-  return m ? (m + ':' + String(s).padStart(2, '0')) : (s + ' s');
-}
-function inicialesUso(n) { return String(n||'').split(' ').slice(0,2).map(x=>x[0]||'').join('').toUpperCase(); }
-function escUso(s){ return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-
-function barraPctUso(nombre, pct, detalle) {
-  const cls = pct >= 80 ? '' : (pct >= 60 ? 'medio' : 'bajo');
-  return '<div class="fila-barra"><div><span class="n">' + escUso(nombre) +
-    (detalle ? ' <small style="color:var(--sec)">· ' + escUso(detalle) + '</small>' : '') + '</span>' +
-    '<div class="pista"><i class="' + cls + '" style="width:' + pct + '%"></i></div></div>' +
-    '<div class="pct">' + pct + '%</div></div>';
-}
-
-// Residentes vigentes segun el CSV (uno por documento)
-function rosterUso() {
-  const r = {};
-  datos.forEach(f => {
-    if (String(f['Tipo'] || '').toUpperCase().trim() !== 'RESIDENTE CES') return;
-    if (!vigente(f['Anio academico'] || '', f['Semestre'] || '')) return;
-    const id = String(f['ID'] || '').trim();
-    if (!id) return;
-    if (!r[id]) r[id] = { id, nombre: (f['Persona'] || '').trim(), prog: (f['Programa'] || '').trim() };
-  });
-  return r;
-}
-
-async function cargarUso(forzar) {
-  if (LOG_USO && !forzar) { renderPanelUso(); return; }
-  renderPanelUso();     // pinta de una lo que se pueda con el CSV y Drive
-  if (!URL_BACKEND_GESTION) return;
-  try {
-    const resp = await fetch(URL_BACKEND_GESTION + '?accion=logAccesos&clave=' + HASH_PASS + '&t=' + Date.now());
-    const data = await resp.json();
-    if (data && data.ok && Array.isArray(data.accesos)) {
-      LOG_USO = data.accesos;          // puede venir vacio: significa que aun nadie ha entrado
-      MOTIVO_LOG = 'ok';
-    } else {
-      LOG_USO = null;
-      const err = String((data && data.error) || '').toLowerCase();
-      MOTIVO_LOG = err.indexOf('no reconocida') !== -1 ? 'sin-accion'
-        : (err.indexOf('autorizado') !== -1 ? 'no-autorizado' : 'error');
-    }
-  } catch (e) {
-    LOG_USO = null;
-    MOTIVO_LOG = 'sin-conexion';
-  }
-  renderPanelUso();
-}
-
-function setPeriodoUso(btn, dias) {
-  DIAS_USO = dias;
-  const hermanos = btn.parentNode.querySelectorAll('button');
-  for (let i = 0; i < hermanos.length; i++) hermanos[i].classList.remove('on');
-  btn.classList.add('on');
-  renderPanelUso();
-}
-
-function accesosPeriodoUso() {
-  if (!LOG_USO) return null;
-  if (!DIAS_USO) return LOG_USO.slice();
-  const corte = Date.now() - DIAS_USO * 86400000;
-  return LOG_USO.filter(a => { const t = Date.parse(a.fecha); return !isNaN(t) && t >= corte; });
-}
-
-function renderPanelUso() {
-  if (!document.getElementById('pu-kpis')) return;
-  const roster = rosterUso();
-  const totalRes = Object.keys(roster).length;
-  const acc = accesosPeriodoUso();
-  const hayLog = !!acc;
-
-  // ---------- quien entro ----------
-  const entraron = {};
-  if (hayLog) acc.forEach(a => { const id = String(a.id || '').trim(); if (id) entraron[id] = (entraron[id] || 0) + 1; });
-  const nEntraron = Object.keys(entraron).filter(id => roster[id]).length;
-  const nunca = Object.values(roster).filter(r => !entraron[r.id]);
-
-  // ---------- duraciones ----------
-  const dur = hayLog ? acc.map(a => Number(a.duracion) || 0).filter(d => d > 0) : [];
-  const prom = dur.length ? dur.reduce((a, b) => a + b, 0) / dur.length : 0;
-
-  // ---------- notas (Drive) ----------
-  const grupos = estadoDriveGlobal ? construirChecklistPorResidente() : null;
-  let notasOk = 0, notasTotal = 0;
-  if (grupos) Object.values(grupos).forEach(g => { notasTotal += g.items.length; notasOk += g.items.length - g.pend; });
-
-  // ---------- KPIs ----------
-  const kpis = [
-    { c: '', n: hayLog ? (nEntraron + ' de ' + totalRes) : '—', l: 'Residentes que ya usaron el portal',
-      d: hayLog && totalRes ? '<b>' + Math.round(nEntraron / totalRes * 100) + '%</b> de cobertura' : 'sin registro de accesos' },
-    { c: 'teal', n: hayLog ? acc.length : '—', l: 'Ingresos en el periodo', d: hayLog ? (DIAS_USO ? 'últimos ' + DIAS_USO + ' días' : 'histórico completo') : 'sin registro de accesos' },
-    { c: '', n: dur.length ? fmtDurUso(prom) : '—', l: 'Duración promedio de la sesión', d: dur.length ? (dur.length + ' sesiones medidas') : 'sin registro de accesos' },
-    { c: 'teal', n: grupos ? notasOk : '—', l: 'Notas cargadas en Drive', d: grupos ? ('de ' + notasTotal + ' que se requieren') : 'consultando Drive...' },
-    { c: 'warn', n: hayLog ? nunca.length : '—', l: 'Residentes que nunca han entrado', d: hayLog ? 'están en la lista de abajo' : 'sin registro de accesos' },
-    { c: 'mor', n: grupos ? (notasTotal - notasOk) : '—', l: 'Notas pendientes de cargar', d: grupos && notasTotal ? ('<b>' + Math.round(notasOk / notasTotal * 100) + '%</b> de cumplimiento') : '' }
-  ];
-  document.getElementById('pu-kpis').innerHTML = kpis.map(k =>
-    '<div class="kpi ' + k.c + '"><div class="n">' + k.n + '</div><div class="l">' + k.l + '</div><div class="d">' + k.d + '</div></div>').join('');
-
-  // ---------- cobertura por programa ----------
-  const cob = document.getElementById('pu-cobertura');
-  if (!hayLog) cob.innerHTML = avisoLog_();
-  else {
-    const porProg = {};
-    Object.values(roster).forEach(r => {
-      if (!porProg[r.prog]) porProg[r.prog] = { total: 0, con: 0 };
-      porProg[r.prog].total++;
-      if (entraron[r.id]) porProg[r.prog].con++;
-    });
-    const lista = Object.keys(porProg).sort((a, b) => porProg[a].con / porProg[a].total - porProg[b].con / porProg[b].total);
-    cob.innerHTML = lista.length
-      ? lista.map(n => barraPctUso(n, Math.round(porProg[n].con / porProg[n].total * 100), porProg[n].con + ' de ' + porProg[n].total)).join('')
-      : '<div class="log-empty">Sin residentes vigentes en la base.</div>';
-  }
-
-  // ---------- nunca han entrado ----------
-  const cajaNunca = document.getElementById('pu-nunca');
-  document.getElementById('pu-nunca-n').textContent = hayLog ? (nunca.length + ' residentes') : '';
-  if (!hayLog) cajaNunca.innerHTML = '<div style="padding:14px 15px">' + avisoLog_() + '</div>';
-  else if (!nunca.length) cajaNunca.innerHTML = '<div class="log-empty">🎉 Todos los residentes vigentes han entrado al menos una vez.</div>';
-  else cajaNunca.innerHTML = nunca.sort((a, b) => a.prog.localeCompare(b.prog, 'es') || a.nombre.localeCompare(b.nombre, 'es')).map(r =>
-    '<button class="pers" onclick="verResidente(\'' + escUso(r.id) + '\')"><span class="av">' + escUso(inicialesUso(r.nombre)) + '</span>' +
-    '<span class="t"><b>' + escUso(r.nombre) + '</b><small>' + escUso(r.prog) + '</small></span>' +
-    '<span class="dias">Nunca</span></button>').join('');
-
-  // ---------- ingresos por dia ----------
-  const cajaBarras = document.getElementById('pu-barras');
-  const eje = document.getElementById('pu-eje');
-  if (!hayLog) { cajaBarras.innerHTML = ''; cajaBarras.parentNode.innerHTML = avisoLog_(); }
-  else {
-    const dias = DIAS_USO || 30, hoy = new Date(); hoy.setHours(0, 0, 0, 0);
-    const serie = new Array(dias).fill(0);
-    acc.forEach(a => {
-      const t = new Date(a.fecha); t.setHours(0, 0, 0, 0);
-      const idx = dias - 1 - Math.round((hoy - t) / 86400000);
-      if (idx >= 0 && idx < dias) serie[idx]++;
-    });
-    const max = Math.max(1, ...serie);
-    cajaBarras.innerHTML = serie.map((v, i) => {
-      const f = new Date(hoy.getTime() - (dias - 1 - i) * 86400000);
-      const fds = f.getDay() === 0 || f.getDay() === 6;
-      return '<div class="b ' + (fds ? 'fds' : '') + '" style="height:' + Math.round(v / max * 100) + '%" data-t="' +
-        f.getDate() + ' ' + MESES_CAL_[f.getMonth()].slice(0, 3) + ': ' + v + '"></div>';
-    }).join('');
-    const ini = new Date(hoy.getTime() - (dias - 1) * 86400000);
-    eje.innerHTML = '<span>' + ini.getDate() + ' ' + MESES_CAL_[ini.getMonth()].slice(0, 3) + '</span><span>hoy</span>';
-    document.getElementById('pu-ingresos-n').textContent = acc.length + ' ingresos';
-  }
-
-  // ---------- dispositivo ----------
-  const disp = document.getElementById('pu-dispositivo');
-  if (!hayLog) disp.innerHTML = avisoLog_();
-  else {
-    const movil = acc.filter(a => String(a.dispositivo || '').toLowerCase().indexOf('m') === 0).length;
-    const pct = acc.length ? Math.round(movil / acc.length * 100) : 0;
-    disp.innerHTML = '<div class="anillo"><svg width="108" height="108" viewBox="0 0 42 42">' +
-      '<circle cx="21" cy="21" r="15.9" fill="none" stroke="#eef2f6" stroke-width="6"></circle>' +
-      '<circle cx="21" cy="21" r="15.9" fill="none" stroke="#15284b" stroke-width="6" stroke-dasharray="' + pct + ' ' + (100 - pct) + '" stroke-dashoffset="25"></circle>' +
-      '<text x="21" y="22.6" text-anchor="middle" font-size="8.5" font-weight="700" fill="#15284b">' + pct + '%</text></svg>' +
-      '<div class="anillo-leyenda"><span><i style="background:#15284b"></i><b>' + pct + '%</b>&nbsp;celular</span>' +
-      '<span><i style="background:#eef2f6;border:1px solid var(--borde)"></i><b>' + (100 - pct) + '%</b>&nbsp;computador</span></div></div>';
-  }
-
-  // ---------- franja horaria ----------
-  const horas = document.getElementById('pu-horas');
-  const pico = document.getElementById('pu-pico');
-  if (!hayLog) { horas.innerHTML = ''; pico.innerHTML = avisoLog_(); }
-  else {
-    const hh = new Array(24).fill(0);
-    acc.forEach(a => { const t = new Date(a.fecha); if (!isNaN(t)) hh[t.getHours()]++; });
-    const max = Math.max(1, ...hh);
-    horas.innerHTML = hh.map((v, i) => {
-      const op = v / max;
-      const color = op < .12 ? '#eef2f6' : 'rgba(31,78,121,' + (0.18 + op * 0.82) + ')';
-      return '<i style="background:' + color + '" title="' + i + ' h · ' + v + ' ingresos"></i>';
-    }).join('');
-    const mejor = hh.indexOf(Math.max(...hh));
-    pico.innerHTML = max > 1 ? 'La mayoría entra alrededor de las <b style="color:var(--az)">' + mejor + ':00</b>. Conviene enviar los avisos poco antes de esa hora.' : 'Todavía no hay suficientes ingresos para ver un patrón.';
-  }
-
-  // ---------- duracion de sesiones ----------
-  const ses = document.getElementById('pu-sesiones');
-  if (!hayLog) ses.innerHTML = avisoLog_();
-  else if (!dur.length) ses.innerHTML = '<div class="log-empty">Aún no hay sesiones con duración registrada.</div>';
-  else {
-    const b = [0, 0, 0, 0];
-    dur.forEach(d => { if (d < 60) b[0]++; else if (d < 180) b[1]++; else if (d < 480) b[2]++; else b[3]++; });
-    const etq = ['Menos de 1 minuto', 'Entre 1 y 3 minutos', 'Entre 3 y 8 minutos', 'Más de 8 minutos'];
-    ses.innerHTML = b.map((v, i) => barraPctUso(etq[i], Math.round(v / dur.length * 100), v + ' sesiones')).join('') +
-      (b[0] / dur.length > 0.2 ? '<p style="font-size:12px;color:var(--sec);margin-top:10px;line-height:1.5">Más de una de cada cinco sesiones dura menos de un minuto: vale la pena mirar si están encontrando lo que buscan.</p>' : '');
-  }
-
-  // ---------- cumplimiento por programa ----------
-  const cum = document.getElementById('pu-cumplimiento');
-  if (!grupos) cum.innerHTML = '<div class="log-empty">Consultando Drive...</div>';
-  else {
-    const pp = {};
-    Object.values(grupos).forEach(g => {
-      if (!pp[g.prog]) pp[g.prog] = { ok: 0, total: 0 };
-      pp[g.prog].total += g.items.length;
-      pp[g.prog].ok += g.items.length - g.pend;
-    });
-    const lista = Object.keys(pp).filter(k => pp[k].total).sort((a, b) => pp[a].ok / pp[a].total - pp[b].ok / pp[b].total);
-    cum.innerHTML = lista.length
-      ? lista.map(n => barraPctUso(n, Math.round(pp[n].ok / pp[n].total * 100), pp[n].ok + ' de ' + pp[n].total)).join('')
-      : '<div class="log-empty">Sin rotaciones que requieran nota en este periodo.</div>';
-  }
-
-  // ---------- notas cargadas por mes ----------
-  const bn = document.getElementById('pu-barras-notas');
-  const ejeN = document.getElementById('pu-eje-notas');
-  const resN = document.getElementById('pu-notas-resumen');
-  const cargues = hayLog ? LOG_USO.filter(a => Number(a.notas) > 0) : null;
-  if (!cargues || !cargues.length) {
-    bn.innerHTML = '';
-    ejeN.innerHTML = '';
-    resN.innerHTML = '<div class="sin-log" style="width:100%"><b>Falta el registro de cargues</b>Drive dice cuántas notas hay, pero no cuándo se subieron. Con la hoja LogAccesos se puede mostrar la evolución mes a mes y la mora promedio.</div>';
-    document.getElementById('pu-notas-n').textContent = '';
-  } else {
-    const meses = {};
-    cargues.forEach(a => { const t = new Date(a.fecha); if (!isNaN(t)) { const k = t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0'); meses[k] = (meses[k] || 0) + Number(a.notas); } });
-    const claves = Object.keys(meses).sort();
-    const max = Math.max(1, ...claves.map(k => meses[k]));
-    bn.innerHTML = claves.map(k => '<div class="b" style="height:' + Math.round(meses[k] / max * 100) + '%" data-t="' + k + ': ' + meses[k] + '"></div>').join('');
-    ejeN.innerHTML = claves.length ? '<span>' + claves[0] + '</span><span>' + claves[claves.length - 1] + '</span>' : '';
-    const total = claves.reduce((a, k) => a + meses[k], 0);
-    document.getElementById('pu-notas-n').textContent = total + ' cargues registrados';
-    resN.innerHTML = '<span>Cargues registrados: <b style="color:var(--az)">' + total + '</b></span>';
-  }
-
-  // ---------- accesos recientes ----------
-  const tb = document.getElementById('pu-accesos');
-  if (!hayLog) tb.innerHTML = '<tr><td colspan="5">' + avisoLog_() + '</td></tr>';
-  else if (!acc.length) tb.innerHTML = '<tr><td colspan="5" class="log-empty">Sin accesos en este periodo.</td></tr>';
-  else tb.innerHTML = acc.slice().sort((a, b) => Date.parse(b.fecha) - Date.parse(a.fecha)).slice(0, 60).map(a => {
-    const t = new Date(a.fecha);
-    const cuando = isNaN(t) ? '—' : t.toLocaleString('es-CO', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
-    const esMovil = String(a.dispositivo || '').toLowerCase().indexOf('m') === 0;
-    return '<tr data-id="' + escUso(a.id) + '" onclick="verResidente(\'' + escUso(a.id) + '\')"><td><b>' + escUso(a.nombre || roster[a.id] && roster[a.id].nombre || a.id) + '</b></td>' +
-      '<td class="disp">' + escUso(a.programa || (roster[a.id] ? roster[a.id].prog : '')) + '</td>' +
-      '<td class="disp">' + cuando + '</td><td>' + fmtDurUso(Number(a.duracion) || 0) + '</td>' +
-      '<td class="disp">' + (esMovil ? '📱 celular' : '💻 computador') + '</td></tr>';
-  }).join('');
-
-  // ---------- filtro de programas del detalle por residente ----------
-  const sel = document.getElementById('pn-prog');
-  if (sel && sel.options.length <= 1) {
-    const progs = [...new Set(Object.values(roster).map(r => r.prog).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es'));
-    sel.innerHTML = '<option value="">Todos los programas</option>' + progs.map(x => '<option>' + escUso(x) + '</option>').join('');
-  }
-
-  document.getElementById('pu-actualizado').textContent =
-    'Cómo están usando los residentes el portal · ' + datos.length + ' registros en la base' + (hayLog ? ' · ' + LOG_USO.length + ' accesos registrados' : '');
-}
-
-// ---------- exportar ----------
-function copiarNuncaUso() {
-  const roster = rosterUso(), acc = accesosPeriodoUso();
-  if (!acc) { alert('Todavía no hay registro de accesos.'); return; }
-  const entraron = {}; acc.forEach(a => entraron[String(a.id || '').trim()] = 1);
-  const txt = Object.values(roster).filter(r => !entraron[r.id]).map(r => r.nombre + ' — ' + r.prog).join('\n');
-  navigator.clipboard.writeText(txt).then(() => toastR_('Lista copiada'), () => alert(txt));
-}
-function descargarCsvUso(nombre, filas) {
-  const csv = filas.map(f => f.map(c => '"' + String(c == null ? '' : c).replace(/"/g, '""') + '"').join(',')).join('\n');
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' }));
-  a.download = nombre; a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-}
-function descargarNuncaUso() {
-  const roster = rosterUso(), acc = accesosPeriodoUso();
-  if (!acc) { alert('Todavía no hay registro de accesos.'); return; }
-  const entraron = {}; acc.forEach(a => entraron[String(a.id || '').trim()] = 1);
-  const filas = [['Documento', 'Nombre', 'Programa']].concat(
-    Object.values(roster).filter(r => !entraron[r.id]).map(r => [r.id, r.nombre, r.prog]));
-  descargarCsvUso('residentes_sin_ingreso.csv', filas);
-}
-function descargarAccesosUso() {
-  if (!LOG_USO || !LOG_USO.length) { alert('Todavía no hay registro de accesos.'); return; }
-  const filas = [['FechaHora', 'Documento', 'Nombre', 'Programa', 'Dispositivo', 'DuracionSeg', 'NotasCargadas']].concat(
-    LOG_USO.map(a => [a.fecha, a.id, a.nombre, a.programa, a.dispositivo, a.duracion, a.notas]));
-  descargarCsvUso('log_accesos.csv', filas);
-}
-
 // ============================================================
 // REGISTRO DE ACCESOS EN EL SERVIDOR
-// Avisa al backend cuando un residente entra y cuando cierra, para poder
-// medir cobertura, actividad y duracion de las sesiones.
+// Avisa al backend cuando un residente entra y cuando cierra. Con eso se
+// arma el indicador de uso que la jefe ve en Mi dia, en su tablero.
 // ============================================================
 let SESION_USO = null;
 
@@ -1511,159 +906,6 @@ function cerrarSesionUso_() {
 
 window.addEventListener('pagehide', cerrarSesionUso_);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') cerrarSesionUso_(); });
-
-// ============================================================
-// NOTAS Y CERTIFICADOS PENDIENTES (panel de coordinación)
-// ============================================================
-let estadoDriveGlobal = null;
-
-async function cargarPendientesNotas(forzar) {
-  const cont = document.getElementById('pend-notas-contenido');
-  if(!cont) return;
-
-  if(!APPS_SCRIPT_URL || APPS_SCRIPT_URL.indexOf('PEGA_AQUI') !== -1) {
-    cont.innerHTML = '<div class="log-empty">Sistema de cargue aún no configurado.</div>';
-    return;
-  }
-  if(estadoDriveGlobal && !forzar) { renderChecklistNotas(); return; }
-
-  cont.innerHTML = '<div class="log-empty">Cargando información desde Drive...</div>';
-  try {
-    const resp = await fetch(APPS_SCRIPT_URL + '?accion=listado');
-    const data = await resp.json();
-    if(data.ok) {
-      estadoDriveGlobal = data.datos || {};
-      renderChecklistNotas();
-      renderPanelUso();
-    } else {
-      cont.innerHTML = '<div class="log-empty">No se pudo consultar Drive: '+(data.mensaje||'intenta de nuevo')+'</div>';
-    }
-  } catch(e) {
-    cont.innerHTML = '<div class="log-empty">No se pudo conectar con Drive. Verifica la conexión e intenta de nuevo.</div>';
-  }
-}
-
-// Agrupa por residente TODAS sus rotaciones que requieren nota (no solo las
-// pendientes), para poder mostrar un checklist/auditoria completa por
-// residente, en vez de una tabla plana con solo las que faltan.
-function construirChecklistPorResidente() {
-  if(!estadoDriveGlobal) return {};
-  const grupos = {};
-  datos.forEach(r=>{
-    const tipo=(r['Tipo']||'').toUpperCase().trim();
-    if(tipo!=='RESIDENTE CES') return;
-    const camp=(r['Campo de rotacion']||'').trim();
-    if(!camp || camp==='VACACIONES') return;
-    if(!pasaFiltroSem(r)) return;
-    // Compatibilidad: si el CSV aun no trae "Aplica nota", se asume "Si"
-    const aplicaNota=(r['Aplica nota']||'Si').trim();
-    if(aplicaNota==='No') return;
-    const mes=r['Mes']||'';
-    const sem=r['Semestre']||'';
-    if(!semestreDesdeCorte(sem)) return;
-
-    const id=(r['ID']||'').trim();
-    const nombre=(r['Persona']||'').trim();
-    const prog=(r['Programa']||'').trim();
-    const rot=r['Rotacion']||r['Detalle original']||'';
-
-    const progSan = saneaTexto(prog);
-    const residenteSan = saneaTexto(nombre+'_'+id);
-    const rotSan = claveCarpetaRotacion(camp, mes, sem);
-
-    const infoPrograma = estadoDriveGlobal[progSan];
-    const infoResidente = infoPrograma ? infoPrograma[residenteSan] : null;
-    const infoRot = infoResidente ? infoResidente[rotSan] : null;
-    const tieneNota = infoRot ? !!infoRot.nota : false;
-
-    if(!grupos[id]) grupos[id] = {id, nombre, prog, items:[], pend:0};
-    grupos[id].items.push({camp, rot, mes, sem, tieneNota});
-    if(!tieneNota) grupos[id].pend++;
-  });
-  return grupos;
-}
-
-function renderChecklistNotas() {
-  const cont = document.getElementById('pend-notas-contenido');
-  const badge = document.getElementById('pend-notas-count');
-  if(!cont) return;
-  if(!estadoDriveGlobal) { cargarPendientesNotas(); return; }
-
-  const nomFiltro = (document.getElementById('pn-nom').value||'').toLowerCase().trim();
-  const progFiltro = document.getElementById('pn-prog').value;
-
-  const grupos = construirChecklistPorResidente();
-  let lista = Object.values(grupos);
-
-  const totalPend = lista.reduce((a,g)=>a+g.pend,0);
-  badge.textContent = totalPend;
-
-  if(nomFiltro) lista = lista.filter(g=>g.nombre.toLowerCase().includes(nomFiltro));
-  if(progFiltro) lista = lista.filter(g=>g.prog===progFiltro);
-
-  lista.sort((a,b)=> (b.pend - a.pend) || a.nombre.localeCompare(b.nombre,'es'));
-
-  if(!lista.length) {
-    cont.innerHTML = '<div class="log-empty">Sin residentes con estos filtros.</div>';
-    return;
-  }
-
-  cont.innerHTML = lista.map(g=>{
-    const gid = 'chknota-'+saneaTexto(g.id);
-    const tagPend = g.pend
-      ? `<span class="acord-tag pend">${g.pend} pend.</span>`
-      : `<span class="acord-tag" style="color:var(--teal);border-color:var(--teal)">Al día</span>`;
-    return `
-    <div>
-      <div class="fila" onclick="toggleAcordNotas('${gid}',this)">
-        <span class="fila-txt">${g.nombre}</span>
-        <span class="acord-tag">${g.prog}</span>
-        ${tagPend}
-        <span class="fila-arr">▶</span>
-      </div>
-      <div class="acord-detalle" id="${gid}">
-        <div class="acord-titulo">Checklist de notas — ${g.nombre}</div>
-        <table class="log-tbl">
-          <thead><tr><th>Mes / Semestre</th><th>Campo</th><th>Rotación</th><th>Estado</th></tr></thead>
-          <tbody>
-            ${g.items.map(it=>`
-              <tr>
-                <td>${it.mes} · ${it.sem}</td>
-                <td>${it.camp}</td>
-                <td>${it.rot}</td>
-                <td>${it.tieneNota?'<span class="ok-estado">✅ Cargada</span>':'<span class="pend-badge">⚠ Pendiente</span>'}</td>
-              </tr>`).join('')}
-          </tbody>
-        </table>
-      </div>
-    </div>`;
-  }).join('');
-}
-
-// Variante de toggleAcord scoped al contenedor del checklist de coordinacion
-// (que no vive dentro de un .card-body, por eso no reutiliza toggleAcord tal cual)
-function toggleAcordNotas(id, filaEl) {
-  const detalle = document.getElementById(id);
-  const arr = filaEl.querySelector('.fila-arr');
-  const estaAbierto = detalle.classList.contains('open');
-  const contenedor = document.getElementById('pend-notas-contenido');
-  contenedor.querySelectorAll('.acord-detalle.open').forEach(d=>d.classList.remove('open'));
-  contenedor.querySelectorAll('.fila-arr.open').forEach(a=>a.classList.remove('open'));
-  if(!estaAbierto) {
-    detalle.classList.add('open');
-    arr.classList.add('open');
-    setTimeout(()=>detalle.scrollIntoView({behavior:'smooth',block:'nearest'}),150);
-  }
-}
-
-// ============================================================
-// ACORDEON
-// ============================================================
-
-// ============================================================
-// FILTRO RAPIDO DESDE KPI
-// ============================================================
-function verResidente(id) { pantallaAnterior='coord'; cedulaActiva=id; ir('crono'); renderCrono(id); }
 
 // ============================================================
 // EVALUACIÓN Y CARGUE DE DOCUMENTOS (certificado + nota)
@@ -1968,7 +1210,7 @@ async function subirArchivo(inputEl, clave, tipoDocumento, programa, residente, 
         nombreRotacion: nombreRotacion,
         tipoDocumento: tipoDocumento,
         reemplazar: !!reemplaza,
-        cargadoPor: modo === 'coord' ? 'coordinacion' : 'residente'
+        cargadoPor: 'residente'
       })
     });
 
@@ -2348,7 +1590,7 @@ async function subirRequisitoR_(inputEl, cod) {
         requisito: cod,
         rotacion: CARPETA_REQUISITOS_R,
         nombreRotacion: cod,
-        cargadoPor: modo === 'coord' ? 'coordinacion' : 'residente'
+        cargadoPor: 'residente'
       })
     });
     const data = await resp.json();
