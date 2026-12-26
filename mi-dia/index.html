@@ -614,7 +614,7 @@ function entrar_() {
 }
 
 // El navegador puede guardar la página unos minutos después de publicar otra: si hay una más nueva, lo avisa.
-const VERSION_PAGINA = '6fd3a2ba1d';
+const VERSION_PAGINA = 'b10268894b';
 async function buscarVersion_() {
   try {
     const r = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' });
@@ -1594,7 +1594,7 @@ function pasosNuevos_() {
   const color = (c, t) => '<span class="chip ' + c + '">' + t + '</span>';
   const cierre = usuarioActual.areas.includes('clinicos') && tieneConsejo_() && MD.datos.version >= SERVIDOR_MI_DIA && [
     { ver: '#areas .area:first-child', titulo: 'Notas para el cierre de año', texto: 'En Posgrados Clínicos, el Dashboard muestra cuántas notas faltan para cerrar el año académico. Toca un indicador para ver la lista.', extra: '<div class="guia-colores">' + color('amarillo', 'Por ingresar') + color('rojo', 'Pendiente') + color('verde', 'Ingresada') + '</div>' + lista('<strong>Por ingresar</strong>: el residente ya subió la nota.', '<strong>Pendiente</strong>: terminó la rotación y no la ha subido.', '<strong>Ingresada</strong>: una coordinadora ya la pasó al sistema académico.') },
-    { ver: '#areas .area:first-child', titulo: 'Cómo marcar una nota ingresada', texto: 'En la pestaña Notas, entra a <strong>Cierre de año</strong>.', extra: lista('Elige el programa y el año, y abre el residente. Ves cada materia con su institución y sus meses.', 'Cuando la nota esté en el sistema académico, toca <strong>Marcar ingresada</strong>. Si te equivocas, toca Deshacer.', 'Humanidades e investigación se marcan para todo el grupo, al final de la lista.', '<strong>Por revisar</strong> avisa lo que no coincide entre el cuadro y la malla.') }
+    { ver: '#areas .area:first-child', titulo: 'Cómo marcar una nota ingresada', texto: 'En la pestaña Notas, entra a <strong>Cierre de año</strong>.', extra: lista('Elige el programa y el año, y abre el residente. Ves cada materia con su institución y sus meses.', 'Cuando la nota esté en el sistema académico, toca <strong>Marcar ingresada</strong>. Si te equivocas, toca Deshacer.', 'En <strong>Cuadro por meses</strong> ves lo mismo mes a mes, con el color de cada nota.', 'Humanidades e investigación se marcan en cada residente.', '<strong>Por revisar</strong> avisa lo que no coincide entre el cuadro y la malla.') }
   ];
   if (v >= 2) return [v < 3 && notas, v < 5 && reparto, v < 6 && uso].concat(v < 7 && cierre || []).filter(Boolean);
   return [
