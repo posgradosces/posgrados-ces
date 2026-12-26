@@ -445,6 +445,48 @@
   .uni-marca.ok { background:var(--gestionado-bg); color:var(--gestionado-tx); }
   .uni-marca.rev { background:var(--pendiente-bg); color:var(--pendiente-tx); }
   .uni-marca.no { background:#ececec; color:#666; }
+  /* ===== CIERRE DE AÑO ===== */
+  .ci-seg { display:inline-flex; background:#e6ebf2; border-radius:9px; padding:3px; max-width:100%; }
+  .ci-seg button { background:none; min-height:36px; border-radius:7px; padding:4px 12px; font-size:13.5px; color:#1c2433; white-space:nowrap; }
+  .ci-seg button[aria-pressed=true] { background:#fff; font-weight:700; box-shadow:0 1px 3px rgba(0,0,0,.2); }
+  .ci-arriba { display:flex; flex-wrap:wrap; gap:10px 18px; align-items:center; margin:4px 0 12px; font-size:13.5px; color:#55617a; }
+  .ci-arriba select, .ci-eq select, #ci-psel { height:40px; border:1px solid #b9c3d1; border-radius:8px; padding:0 8px; background:#fff; font-size:14px; }
+  .ci-kpis { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:2px; border-radius:10px; overflow:hidden; margin-bottom:14px; }
+  .ci-kpis button { background:var(--azul-ces); color:#fff; text-align:left; border-radius:0; padding:10px 14px; }
+  .ci-kpis b { display:block; font-size:26px; line-height:1.15; } .ci-kpis span { font-size:13px; color:#dbe4f3; }
+  .ci-kpis button[aria-pressed=true], .ci-kpis button[aria-pressed=true] span { background:var(--lima); color:var(--azul-ces); }
+  .ci-dos { display:grid; grid-template-columns:240px minmax(0,1fr); gap:18px; align-items:start; }
+  .ci-dos > * { min-width:0; }
+  #ci-progs { max-height:70vh; overflow:auto; margin-top:8px; }
+  #ci-progs button { display:block; width:100%; background:none; text-align:left; padding:8px 9px; }
+  #ci-progs button:hover { background:#f1f4f8; } #ci-progs button[aria-current=true] { background:#dfe8f5; font-weight:700; }
+  .ci-l { display:flex; justify-content:space-between; gap:8px; font-size:13.5px; } .ci-l i { font-style:normal; font-weight:400; color:#55617a; flex:none; }
+  .ci-bar { display:flex; height:5px; border-radius:3px; overflow:hidden; background:#e2e7ec; margin-top:5px; } .ci-bar u { background:#3f9a52; } .ci-bar s { background:#f0ab2e; } .ci-bar em { background:#f2a3ae; }
+  #ci-psel { display:none; width:100%; margin-top:8px; }
+  .ci-cab { display:flex; flex-wrap:wrap; gap:8px; justify-content:space-between; align-items:center; margin-bottom:8px; } .ci-cab h3 { margin:0; font-size:19px; color:var(--azul-ces); }
+  .ci-tools { display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center; font-size:13.5px; color:#55617a; padding-bottom:10px; border-bottom:1px solid #dde3ea; }
+  #ci-cont h3 { font-size:14.5px; color:var(--azul-ces); margin:18px 0 6px; } #ci-cont small { display:block; font-weight:400; color:#55617a; font-size:11.5px; }
+  .ci-scroll { overflow-x:auto; }
+  .ci-m { border-collapse:separate; border-spacing:3px; font-size:12.5px; }
+  .ci-m th { text-align:left; vertical-align:bottom; font-weight:600; line-height:1.25; min-width:112px; max-width:140px; padding:3px 4px; background:none; color:#33405a; }
+  .ci-m thead th button { display:block; width:100%; margin-top:4px; padding:4px 6px; font-size:12.5px; background:var(--azul-ces); color:#fff; }
+  .ci-m th.ci-prop { color:#6a3f9a; } .ci-m th.ci-dud { color:var(--cambio-tx); }
+  .ci-m th.ci-nom { position:sticky; left:0; z-index:1; background:#fff; min-width:170px; max-width:200px; } .ci-m tbody th.ci-nom { vertical-align:middle; font-weight:500; color:#1c2433; }
+  .ci-m td { padding:0; vertical-align:top; } .ci-m td.ci-vac { text-align:center; vertical-align:middle; color:#b3bccb; }
+  .ci-chip { border-radius:7px; margin-bottom:3px; overflow:hidden; max-width:150px; } .ci-chip button { display:block; width:100%; background:none; color:inherit; border-radius:0; padding:5px 7px; text-align:left; font-size:12.5px; min-height:36px; }
+  .ci-chip button:disabled { cursor:default; } .ci-chip b { font-weight:600; } #ci-cont .ci-chip small { color:inherit; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .ci-chip .ci-ver { min-height:26px; padding:2px 7px 5px; text-decoration:underline; }
+  .ci-ing { background:var(--gestionado-bg); color:var(--gestionado-tx); } .ci-lista { background:var(--pendiente-bg); color:var(--pendiente-tx); } .ci-pend { background:var(--cambio-bg); color:var(--cambio-tx); }
+  .ci-curso, .ci-na { background:#e9ecf1; color:#55617a; }
+  .ci-lst { width:100%; border-collapse:collapse; font-size:13px; } .ci-lst th, .ci-lst td { text-align:left; padding:8px; border-bottom:1px solid #e3e8ee; background:none; color:#1c2433; vertical-align:top; }
+  .ci-lst .ci-chip { min-width:104px; margin:0; }
+  .ci-pie { font-size:12.5px; color:#55617a; max-width:80ch; margin:10px 0; }
+  .ci-eq { display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; justify-content:space-between; padding:9px 0; border-bottom:1px solid #e3e8ee; font-size:13.5px; } .ci-eq span { flex:1 1 240px; } .ci-eq select { max-width:100%; }
+  .ci-dif { padding:9px 0; border-bottom:1px solid #e3e8ee; font-size:13.5px; } #ci-cont .ci-dif small { display:inline; } .ci-dif ul { margin:4px 0 0; padding-left:18px; }
+  #ci-toast { position:fixed; left:50%; bottom:18px; transform:translateX(-50%); width:max-content; max-width:calc(100vw - 32px); display:flex; gap:12px; align-items:center; background:var(--azul-ces); color:#fff; border-radius:10px; padding:8px 8px 8px 16px; z-index:50; box-shadow:0 6px 24px rgba(0,0,0,.35); font-size:14px; }
+  #ci-toast[hidden], #ci-toast button[hidden] { display:none; } #ci-toast button { background:var(--lima); color:var(--azul-ces); font-weight:700; flex:none; }
+  @media (max-width:900px) { .ci-dos { grid-template-columns:minmax(0,1fr); } #ci-progs { display:none; } #ci-psel { display:block; } .ci-kpis { grid-template-columns:repeat(2,minmax(0,1fr)); } .ci-m th.ci-nom { min-width:112px; max-width:112px; } }
+
   /* ===== NOTAS Y REQUISITOS DE GRADO ===== */
   .nt-kpis { display:flex; gap:10px; flex-wrap:wrap; margin:12px 0 14px; }
   .nt-kpi { background:#f4f6f8; border:2px solid transparent; border-radius:10px; padding:10px 16px; cursor:pointer; text-align:left; min-width:140px; }
@@ -910,6 +952,8 @@
 
     <!-- Notas y requisitos de grado — solo coordinadora. Sube por el residente a su carpeta de Drive. -->
     <div class="panel" id="panel-notas" style="display:none;">
+      <div class="ci-seg" style="margin-bottom:14px;"><button id="nt-st-soportes" aria-pressed="true" onclick="subNotas_('soportes')">Soportes y grado</button><button id="nt-st-cierre" aria-pressed="false" onclick="subNotas_('cierre')">Cierre de año</button></div>
+      <div id="nt-sub-soportes">
       <h2>Notas y requisitos de grado <button class="btn-secundario btn-pequeno" onclick="cargarNotasGrado(true)" style="float:right;">🔄 Actualizar desde Drive</button></h2>
       <p style="font-size:12px; color:#888; font-style:italic; margin-top:-8px;">Sube notas y certificados por el residente, de cualquier centro. Quedan en su carpeta de Drive, igual que si él los subiera, y se reflejan en su portal.</p>
       <div class="nt-kpis" id="nt-kpis"></div>
@@ -919,6 +963,17 @@
         <div style="align-self:flex-end;"><button class="btn-secundario" onclick="limpiarFiltrosNotas()">🧹 Limpiar</button></div>
       </div>
       <div id="nt-lista"><div style="text-align:center; color:#888; padding:20px;">⏳ Cargando...</div></div>
+      </div>
+      <div id="nt-sub-cierre" style="display:none;">
+        <div class="ci-arriba"><label>Año académico <select id="ci-anio" onchange="anioCierre_(this.value)"></select></label><button class="btn-secundario btn-pequeno" onclick="cargarCierre(true)">🔄 Actualizar desde Drive</button><span id="ci-guardado" role="status"></span></div>
+        <div id="ci-aviso"></div>
+        <div class="ci-kpis" id="ci-kpis"></div>
+        <div class="ci-dos">
+          <div><div id="ci-quien"></div><select id="ci-psel" aria-label="Programa" onchange="progCierre_(this.value)"></select><div id="ci-progs"></div></div>
+          <div><div class="ci-cab"><h3 id="ci-tit"></h3><div id="ci-vista"></div></div><div id="ci-cont"><p class="ci-pie">⏳ Cruzando el cuadro, las mallas y Drive (puede tardar unos segundos)...</p></div></div>
+        </div>
+        <div id="ci-toast" role="status" hidden><span></span><button onclick="deshacerCierre_()">Deshacer</button></div>
+      </div>
     </div>
 
     <!-- Centros de práctica — recordatorios automáticos. Coordinadoras editan; auxiliares consultan. -->
@@ -2625,6 +2680,432 @@ function marcarSubidoLocal_(meta, url) {
     res[meta.rotacion] = { ...(res[meta.rotacion] || {}), nota: true, notaUrl: url, notaCoord: true };
   }
   construirNotasGrado_();
+}
+
+// ============================================================
+// CIERRE DE AÑO — solo coordinadora. Cruza el cuadro de rotaciones con la malla de cada programa y con
+// las notas que los residentes ya subieron a Drive, y dice por residente qué está listo para ingresar al
+// sistema académico, qué está pendiente y qué ya se ingresó.
+// Reglas (Ana, 25 dic 2026):
+//  - Las notas se cierran por año académico del residente (año 1, 2, 3, 4), no por semestre.
+//  - 5 créditos de una rotación equivalen a un mes.
+//  - Misma asignatura en la misma institución: una sola nota por todos sus meses. En otra institución: nota aparte.
+//  - Humanidades e investigación las ingresan las coordinadoras con lo que envían los asesores: nunca tienen soporte.
+// ============================================================
+// Malla por año: "Asignatura:créditos". El asterisco marca las que no son rotación.
+const MALLAS_CIERRE = {
+  "ANESTESIA": [["Anestesia General I:10", "Anestesia General II:10", "Anestesia General III:10", "Anestesia General IV:10", "Anestesia Obstétrica I:10", "Anestesia Obstétrica II:10", "*Seminario de investigación e innovación I:5", "*Apreciación artística:2"], ["Neuroanestesia:10", "Anestesia Pediátrica I:10", "Dolor y Cuidados Paliativos:10", "Anestesia General V:10", "Trauma:5", "Anestesia Obstétrica III:5", "Anestesia Regional:10", "*Seminario de investigación e innovación II:5"], ["Anestesia Cardiovascular:15", "Anestesia Pediátrica II:10", "Anestesia Oftalmológica:5", "Anestesia General VI:10", "UCI:10", "Electiva:10", "*Trabajo de grado:5"]],
+  "ANESTESIA CARDIOVASCULAR": [["Electrofisiología y arritmias:5", "Hemodinamia:5", "Perfusión:5", "UCI cardiovascular:5", "Anestesia cardiovascular I:5", "Anestesia cardiovascular pediátrica I:5", "Ecocardiografía intraoperatoria - laboratorio:30", "*Seminario de investigación:5", "*Apreciación artística:2"], ["Anestesia cardiovascular II:10", "Anestesia cardiovascular pediátrica II:10", "Ecocardiografía intraoperatoria - quirófano:30", "Electiva:10", "*Trabajo de grado:5"]],
+  "CIRUGIA CARDIOVASCULAR": [["Cirugía Cardiovascular I:30", "Diagnóstico Cardiovascular Invasivo:10", "Anestesia Cardiovascular y Ecocardiografía Intraoperatoria:5", "UCI Cardiovascular:5", "Ecocardiografía:5", "Imagenología Cardiovascular:5", "*Seminario de investigación e innovación I:5", "*Apreciación artística:2"], ["Cirugía Cardiovascular II:30", "Enfermedad Estructural Transcatéter I:10", "Cardiopatías Congénitas:15", "Cardiología Clínica y Electrofisiología:5", "*Seminario de investigación e innovación II:5"], ["Cirugía Cardiovascular III:40", "Enfermedad Estructural Transcatéter II:10", "Electiva:10", "*Trabajo de grado:5"]],
+  "CARDIOLOGIA INT Y HEMODINAMIA": [["Diagnóstico Cardiovascular Invasivo:30", "Intervencionismo Cardiovascular I:30", "*Seminario de investigación e innovación:5", "*Apreciación artística:2"], ["Intervencionismo Cardiovascular II:30", "Intervencionismo Cardiovascular III:15", "Electiva:15", "*Trabajo de grado:5"]],
+  "CARDIOLOGIA": [["Cardiología Clínica de Adultos I:15", "Ecocardiografía:15", "Cardiología No Invasiva:10", "Cirugía Cardiovascular:5", "Rehabilitación Cardíaca:5", "Medicina Nuclear:5", "Imagenología Cardíaca:5", "*Seminario de investigación e innovación:5", "*Apreciación artística:2"], ["Cardiología Clínica de Adultos II:10", "Electrofisiología, Arritmias y Marcapasos:15", "Cardiología Pediátrica:5", "Cardiología Intervencionista y Hemodinamia:15", "Cuidados Coronarios:5", "Falla Cardíaca:5", "Electiva:5", "*Trabajo de grado:5"]],
+  "CIRUGIA GENERAL": [["Cirugía General I:10", "Cirugía General II:10", "Cirugía General III:10", "Cirugía General IV:10", "Cirugía Plástica:5", "Radiología:5", "Patología:3", "Nutrición:2", "*Seminario de investigación e innovación I:5", "*Apreciación artística:2"], ["Cirugía General V:10", "Cirugía General VI:10", "Cirugía General VII:10", "UCI:10", "Urología:5", "Gastrohepatología:5", "Coloproctología:5", "*Seminario de investigación e innovación II:5"], ["Cirugía General VIII:5", "Cirugía Vascular Periférica:10", "Cirugía de Tórax:10", "Laparoscopia:10", "Cirugía Ginecológica:5", "Cirugía Oncológica:15", "*Seminario de investigación e innovación III:5"], ["Cirugía General IX:10", "Trauma:20", "Cirugía Infantil:10", "Electiva:15", "*Trabajo de grado:5"]],
+  "CIRUGIA PLASTICA": [["Cirugía General I:10", "Cirugía General II:10", "Cirugía General III:10", "Cirugía Plástica y Reconstructiva I:5", "Dermatología:5", "Dermatopatología:5", "Clínica de Heridas:5", "Cirugía Vascular:5", "Ortopedia:5", "*Seminario de investigación e innovación I:5", "*Apreciación artística:2", "*Bioética Clínica I:1"], ["Cirugía Plástica y Reconstructiva II:10", "Cirugía Plástica y Reconstructiva III:10", "Cirugía de Mano I:10", "Quemados I:10", "Cirugía Cráneo-maxilofacial I:10", "Mastología I:10", "*Seminario de investigación e innovación II:5", "*Bioética Clínica II:1"], ["Microcirugía:5", "Cirugía Plástica y Reconstructiva IV:15", "Cirugía de Mano II:10", "Quemados II:10", "Cirugía Craneofacial y de Labio y Paladar Hendido:15", "Electiva I:5", "*Seminario de investigación e innovación III:5", "*Bioética Clínica III:1"], ["Cirugía Plástica y Reconstructiva V:15", "Cirugía Estética I:10", "Cirugía Estética II:10", "Medicina Estética y Aparatología:5", "Mastología II:5", "Electiva II:15", "*Trabajo de grado:5", "*Bioética Clínica IV:1"]],
+  "DERMATOPATOLOGIA": [["Dermatología básica / Patología básica:10", "Dermatopatología I:20", "Dermatopatología II:15", "Dermatopatología III:15", "*Seminario de investigación:5", "*Apreciación artística:2"], ["Dermatopatología IV:15", "Electiva:15", "*Trabajo de grado:5"]],
+  "DERMATOLOGIA": [["Patología I:5", "Inmunología:10", "Dermatología general I:30", "Cirugía dermatológica I:5", "Fototerapia:5", "*Seminario de investigación I:5", "*Apreciación artística:2"], ["Patología II:5", "Micología:5", "Dermatología general II:25", "Cirugía dermatológica II:5", "Estomatología:5", "Enfermedades infecciosas:5", "Reumatología:5", "*Seminario de investigación II:5"], ["Patología III:5", "Dermatología general III:20", "Cirugía dermatológica III:10", "Oncología:5", "Electiva:15", "*Trabajo de grado:5"]],
+  "INFECTOLOGIA PEDIATRICA": [["Infectología pediátrica I:25", "Microbiología clínica y biología molecular:10", "Micología:7", "Micobacterias:3", "Enfermedades tropicales - Parasitología:10", "Programa de optimización de antimicrobianos PROA:5", "*Seminario de investigación e innovación:5", "*Apreciación artística:2"], ["Infectología pediátrica II:10", "Infectología pediátrica III:10", "Comité de infecciones:5", "Inmunología clínica:10", "Infectología pediátrica en neonatos:5", "Electiva:20", "*Trabajo de grado:5"]],
+  "ELECTROFISIOLOGIA": [["Electrofisiología I:30", "Electrofisiología II:30", "*Seminario de investigación:5", "*Apreciación artística:2"], ["Electrofisiología III:30", "Electrofisiología IV:15", "Electiva:15", "*Trabajo de grado:5"]],
+  "GASTROENTEROLOGIA": [["Gastroenterología Clínica I:20", "Endoscopia Digestiva I:20", "Ingeniería Biomédica:3", "Enfermería:2", "Imágenes Diagnósticas:5", "Patología e Inmunología:5", "Psiquiatría:5", "*Seminario de investigación e innovación:5", "*Apreciación artística:2"], ["Gastroenterología Clínica II:10", "Endoscopia Digestiva II:10", "Oncología Gastrointestinal:10", "Fisiología Digestiva:10", "Ultrasonido Endoscópico y Endoscopia Avanzada:5", "Hepatología:5", "Electiva:10", "*Trabajo de grado:5"]],
+  "GINECOLOGIA Y OBSTETRICIA": [["Urgencias I:20", "Alto riesgo obstétrico I:10", "Ginecología y obstetricia I:10", "Urología:5", "Medicina fetal y ecografía I:5", "Cirugía ginecológica:5", "Patología tracto genital inferior:5", "*Seminario de investigación I:5", "*Apreciación artística:2"], ["Urgencias II:10", "Alto riesgo obstétrico II:5", "Ginecología y obstetricia II:10", "Ginecología oncológica:10", "Medicina fetal y ecografía II:5", "Laparoscopia:10", "Endocrinología:10", "*Seminario de investigación II:5"], ["Urgencias III:10", "Alto riesgo obstétrico III:10", "Ginecología y obstetricia III:10", "Ginecología y obstetricia IV:15", "Reproducción humana:5", "Electiva:10", "*Trabajo de grado:5"]],
+  "MASTOLOGIA": [["Cirugía de mama I:30", "Anatomía patológica:5", "Imagenología mamaria:10", "Oncología clínica:15", "*Seminario de investigación e innovación:5", "*Apreciación artística:2"], ["Cirugía de mama II:30", "Cirugía plástica:5", "Medicina paliativa:2", "Medicina física y rehabilitación:3", "Radioterapia:5", "Electiva:15", "*Trabajo de grado:5"]],
+  "OFTALMOLOGIA": [["Oftalmología general I:30", "Cirugía oftalmológica general:15", "Córnea I:3", "Retina I:4", "Optometría:2", "*Seminario de investigación e innovación I:5", "*Apreciación artística:2"], ["Oftalmología general II:6", "Ecografía ocular:2", "Córnea II:6", "Retina II:7", "Glaucoma I:5", "Oftalmología pediátrica y estrabismo:15", "Segmento anterior I:5", "Uveítis:7", "Ayudas diagnósticas oftalmológicas:2", "*Seminario de investigación e innovación II:5"], ["Oftalmología general III:5", "Oculoplástica - Tumores:5", "Córnea III:3", "Retina III:7", "Glaucoma II:5", "Facoemulsificación:10", "Segmento anterior II:10", "Neuroftalmología:1", "Electiva:10", "*Trabajo de grado:5"]],
+  "ORTOPEDIA": [["Ortopedia General I:15", "Trauma I:15", "Trauma II:15", "Radiología:5", "Enfermedades Infecciosas:5", "Fisiatría:5", "*Seminario de investigación e innovación I:5", "*Apreciación artística:2"], ["Cirugía de Cadera:15", "Cirugía de Rodilla:15", "Cirugía de Pie y Tobillo:15", "Cirugía de Hombro y Codo:15", "*Seminario de investigación e innovación II:5"], ["Cirugía de Mano:15", "Cirugía de Columna:10", "Ortopedia Pediátrica:25", "Dolor:5", "Electiva I:5", "*Seminario de investigación e innovación III:5"], ["Ortopedia General II:10", "Ortopedia General III:10", "Trauma III:10", "Cirugía Reconstructiva:10", "Oncología:10", "Electiva II:10", "*Trabajo de grado:5"]],
+  "PEDIATRIA": [["Neonatos:15", "Lactantes:15", "Preescolares:15", "Urgencias Pediátricas I:10", "Consulta Externa I:5", "*Puericultura I:2", "*Seminario de investigación e innovación I:5", "*Apreciación artística:2"], ["Neumología:10", "Cardiología:5", "Neurología:5", "Pediatría Comunitaria:5", "Gastroenterología:5", "Endocrinología:5", "Infectología:10", "Reumatología:5", "Hematología:5", "Oncología:5", "*Puericultura II:2", "*Seminario de investigación e innovación II:5"], ["UCI Neonatal:5", "UCI Pediátrica:5", "Hospitalización Pediatría:5", "Urgencias Pediátricas II:5", "Consulta Externa II:5", "Adolescentes:5", "Nefrología:5", "Dermatología:5", "Electiva:20", "*Puericultura III:2", "*Trabajo de grado:5"]],
+  "RADIOLOGIA": [["Radiología Convencional y Fluoroscopia:5", "Tomografía General:10", "Tórax I:10", "Ecografía I:10", "Abdomen I:5", "Osteomuscular I:5", "Resonancia Magnética I:5", "Neurorradiología I:10", "*Seminario de investigación e innovación I:5", "*Apreciación artística:2"], ["Práctica General I:10", "Tomografía de Abdomen:5", "Tomografía de Tórax:5", "Radiología Pediátrica I:10", "Ecografía II:5", "Mamografía I:10", "Resonancia Magnética II:10", "Doppler:5", "*Seminario de investigación e innovación II:5"], ["Intervencionismo Cardiovascular y Neurológico:10", "Imagen Cardiotorácica:5", "Tórax II:5", "Radiología Pediátrica II:10", "Ecografía Ginecológica y Obstétrica:5", "Abdomen II:10", "Osteomuscular II:5", "Neurorradiología II:10", "*Seminario de investigación e innovación III:5"], ["Intervencionismo Corporal:10", "Práctica General II:10", "PET-CT:5", "Mamografía II:5", "Imágenes de Cabeza y Cuello:5", "Resonancia Magnética III:5", "Electiva:20", "*Trabajo de grado:5"]],
+  "PSIQUIATRIA": [["*Bioética I:1", "*Psicofarmacología I:1", "*Introducción a la Psicoterapia:1", "Psiquiatría General:30", "Medicina Interna:5", "Consulta Externa I:15", "Neuropsiquiatría:5", "Neurología:5", "*Seminario de Investigación I:5", "*Apreciación artística:2"], ["*Bioética II:1", "*Psicofarmacología II:1", "Psiquiatría de Enlace I:15", "Farmacodependencia:15", "Consulta Externa II:15", "Psiquiatría Comunitaria:10", "Psicoterapia I:5", "*Seminario de Investigación II:5"], ["*Bioética III:1", "Psiquiatría de Enlace II:15", "Psiquiatría Infantil:15", "Psiquiatría Forense:5", "Endocrinología:5", "Psicoterapia II:5", "Electiva:15", "*Trabajo de grado:5"]],
+  "UROLOGIA": [["Urología General I:30", "Urología General II:30", "*Seminario de investigación e innovación I:5", "*Apreciación artística:2"], ["*Patología:1", "Urología General III:15", "Cirugía General:15", "Urología Ginecológica y Funcional:15", "Andrología e Infertilidad:10", "Radiología:5", "*Seminario de investigación e innovación II:5"], ["Urología General IV:5", "Urología Pediátrica:15", "Urología Reconstructiva:10", "Endourología:10", "Urología Oncológica:10", "Nefrología y Trasplantes:10", "*Seminario de investigación e innovación III:5"], ["Urología General V:20", "Laparoscopia:10", "Electiva:30", "*Trabajo de grado:5"]],
+  "REUMATOLOGIA": [["Fundamentos Básicos de Biología Molecular:2", "Inmunología I:3", "Reumatología Clínica Ambulatoria I:30", "Reumatología Clínica Hospitalaria I:10", "Ortopedia:5", "Rehabilitación y Fisiatría:5", "Laboratorio de Inmunología:5", "*Finanzas en salud:2", "*Seminario de investigación e innovación I:5", "*Apreciación artística:2"], ["Inmunología II:5", "Reumatología Clínica Ambulatoria II:30", "Reumatología Clínica Hospitalaria II:10", "Reumatología Pediátrica:5", "Dolor y Cuidados Paliativos:5", "Electiva:5", "*Planeación y Evaluación en Salud:4", "*Gestión y evaluación de tecnología en salud:2", "*Trabajo de grado:5"]],
+  "UCI ADULTOS": [["UCI I - Conceptos Generales y Trauma:15", "UCI II - Conceptos Generales:10", "UCI III - Neumología:15", "UCI IV - Cardiovascular:15", "Ecocardiografía en UCI:5", "*Seminario de investigación:5", "*Apreciación artística:2"], ["UCI V - Nefrología, Hepatología y Trasplantes:15", "UCI VI - Neurología:15", "Infectología:10", "Radiología:5", "Electiva:15", "*Trabajo de grado:5"]],
+  "UCI PEDIATRICA": [["UCI Pediátrica I:20", "Neumología Pediátrica:10", "Nefrología Pediátrica:5", "Infectología Pediátrica:10", "Anestesia Pediátrica:5", "Cirugía Pediátrica:5", "UCI Neonatal:5", "*Seminario de investigación e innovación:5", "*Apreciación artística:2"], ["UCI Pediátrica II:20", "UCI Cardiovascular Pediátrica:20", "Radiología Pediátrica:5", "Neurología Pediátrica:5", "Electiva:10", "*Trabajo de grado:5"]],
+  "MEDICINA DE URGENCIAS": [["Urgencias I:10", "Urgencias II:10", "Urgencias III:5", "Medicina Interna:10", "Cirugía General:10", "Urgencias Pediatría:10", "Urgencias Ginecobstetricia:5", "*Gerencia de IPS:10", "*Seminario de Investigación I:5", "*Apreciación artística:2"], ["Urgencias IV:10", "Ortopedia:5", "Radiología e Imágenes Diagnósticas:10", "UCI:10", "Urgencias Neurología:10", "Anestesia:10", "Psiquiatría:5", "*Seminario de Investigación II:5"], ["Urgencias V:10", "Urgencias VI:10", "Urgencias Cardiovasculares:10", "Toxicología:10", "UCI Cardiovascular:10", "Electiva:10", "*Trabajo de grado:5"]],
+  "DOLOR Y CUIDADO PALIATIVO": [["Dolor crónico oncológico y cuidados paliativos I:10", "Intervencionismo I:10", "Dolor no oncológico:10", "Dolor agudo:5", "Medicina física y rehabilitación:5", "Reumatología:5", "Imagenología:5", "Áreas neuropsicológicas:5", "Neurocirugía:5", "*Seminario de investigación e innovación:5", "*Apreciación artística:2", "*Bioética clínica:1"], ["Dolor crónico oncológico y cuidados paliativos II:10", "Intervencionismo II:10", "Electiva:10", "*Trabajo de grado:5"]],
+  "MEDICINA INTERNA": [["Medicina Interna I:10", "Medicina Interna II:10", "Medicina Interna III:10", "Neurología:10", "Urgencias Medicina Interna:10", "Imagenología:5", "Dermatología General:5", "*Seminario de Investigación I:5", "*Apreciación artística:2"], ["Neumología:10", "Cardiología:10", "Nefrología:10", "Gastrohepatología:10", "UCI:10", "Infectología:10", "*Seminario de Investigación II:5"], ["Medicina Interna IV:5", "Endocrinología:10", "Hematología:5", "Oncología:5", "Reumatología:10", "Psiquiatría de Enlace:5", "Toxicología:5", "Consulta Externa:5", "Electiva:10", "*Trabajo de grado:5"]],
+  "NEONATOLOGIA": [["UCI Neonatal I:20", "Infectología:10", "Cirugía Pediátrica:5", "Laboratorio Clínico y Genética:5", "Oftalmología:5", "Imágenes Diagnósticas - Ecografía:5", "Neurología:5", "Cardiología:5", "*Seminario de investigación e innovación:5", "*Apreciación artística:2"], ["UCI Neonatal II:20", "Perinatología:10", "Nefrología:5", "Endocrinología:5", "Programa Canguro:5", "Nutrición:5", "Electiva:10", "*Trabajo de grado:5"]],
+  "NEUMOLOGIA": [["Neumología I:20", "Cuidado Intensivo:15", "Enfermedades Infecciosas:10", "Laboratorio Pulmonar:10", "Imágenes Diagnósticas:5", "*Seminario de investigación e innovación I:5", "*Apreciación artística:2"], ["Neumología II:15", "Oncología:10", "Enfermedad Vascular Pulmonar:5", "Rehabilitación Pulmonar:5", "Broncoscopia:15", "Medicina del Sueño:5", "Electiva:5", "*Trabajo de grado:5"]],
+  "NEUROLOGIA": [["Neurología I:25", "Medicina Interna:30", "Cuidados Intensivos Neurológicos I:5", "*Seminario de Investigación I:5", "*Apreciación artística:2"], ["Neurología II:25", "Endocrinología:5", "Infectología:10", "Reumatología:10", "Neurofisiología Clínica y Epilepsia I:5", "Imagenología Neurológica I:5", "*Seminario de Investigación II:5"], ["Neurología III:10", "Urgencias Neurológicas:10", "Neuropediatría:10", "Consulta Externa:10", "Cuidados Intensivos Neurológicos II:5", "Imagenología Neurológica II:10", "Neurocirugía:2", "Sueño:2", "Neuroftalmología:1", "*Seminario de Investigación III:5"], ["Rehabilitación Neurológica:10", "Neuromuscular:5", "Psiquiatría:5", "Neurofisiología Clínica y Epilepsia II:15", "Electiva:25", "*Trabajo de grado:5"]]
+};
+// Nombre en el cuadro (como lo deja nomCierre_) -> asignaturas de la malla. {N} = I, II, III según el nivel; {C} = I en R1, II después.
+const EQUIV_CIERRE = {
+  "ANESTESIA": {"REGIONAL": ["Anestesia Regional"], "ANESTESIA PEDIATRICA II POR CP": ["Anestesia Pediátrica II"]},
+  "ANESTESIA CARDIOVASCULAR": {"ECOCARDIOGRAFIA INTRAOPERATORIO LABORATORIO": ["Ecocardiografía intraoperatoria - laboratorio"]},
+  "CARDIOLOGIA": {"ELECTROFISIOLOGIA": ["Electrofisiología, Arritmias y Marcapasos"], "HEMODINAMIA": ["Cardiología Intervencionista y Hemodinamia"], "FALLA CARDIACA TRASPLANTES UCI Y REHABILITACION": ["Falla Cardíaca", "Rehabilitación Cardíaca"]},
+  "CIRUGIA CARDIOVASCULAR": {"ANESTESIA CARDIOVASCULAR": ["Anestesia Cardiovascular y Ecocardiografía Intraoperatoria"]},
+  "CIRUGIA GENERAL": {"CIRUGIA GINEONCOLOGICA": ["Cirugía Ginecológica"], "CIRUGIA TORAX": ["Cirugía de Tórax"], "CIRUGIA TORAX HMUA": ["Cirugía de Tórax"]},
+  "CIRUGIA PLASTICA": {"CIRUGIA CRANEOFACIAL Y DE LABIO PALADAR HENDIDO": ["Cirugía Craneofacial y de Labio y Paladar Hendido"], "CIRUGIA MAXILOFACIAL": ["Cirugía Cráneo-maxilofacial I"]},
+  "DERMATOLOGIA": {"DERMA GENERAL": ["Dermatología general {N}"], "CIRUGIA I": ["Cirugía dermatológica I"], "CIRUGIA II": ["Cirugía dermatológica II"], "CIRUGIA III": ["Cirugía dermatológica III"], "INFECCIOSAS": ["Enfermedades infecciosas"], "BIOLOGIA MOLECULAR E INMUNOLOGIA": ["Inmunología"]},
+  "DOLOR Y CUIDADO PALIATIVO": {"DOLOR NO ONCOLOGICO AMBULATORIO": ["Dolor no oncológico"], "DOLOR CRONICO NO ONCOLOGICO Y DOLOR AGUDO HOSPITALARIO": ["Dolor no oncológico", "Dolor agudo"]},
+  "GASTROENTEROLOGIA": {"ENDOSCOPIA DIGESTIVA I Y GASTROENTEROLOGIA I": ["Endoscopia Digestiva I", "Gastroenterología Clínica I"], "INGENIERIA BIOMEDICA Y ENFERMERIA": ["Ingeniería Biomédica", "Enfermería"], "IMAGENES DIANOSTICAS GASTRO": ["Imágenes Diagnósticas"], "GASTROENTEROLOGIA CLINICA II Y ENDOSCOPIA DIGESTIVA II": ["Gastroenterología Clínica II", "Endoscopia Digestiva II"]},
+  "GINECOLOGIA Y OBSTETRICIA": {"GINECOLOGIA Y OBSTETRICIA I ECOGRAFIA": ["Medicina fetal y ecografía I"], "GINECOLOGIA Y OBSTETRICIA III CIRUGIA GINECOLOGICA": ["Ginecología y obstetricia III"], "UROLOGIA Y PISO PELVICO": ["Urología"], "PATOLOGIA DEL TRACTO GENITAL INFERIOR": ["Patología tracto genital inferior"], "ALTO RIESGO OBSTETRICO II ECOGRAFIA": ["Alto riesgo obstétrico II"], "GINECOLOGIA Y OBSTETRICIA IV PISO PELVICO": ["Ginecología y obstetricia IV"], "ALTO RIESGO OBSTETRICO III UCI": ["Alto riesgo obstétrico III"], "GINECOLOGIA Y OBSTETRICIA IV LAPAROSCOPIA": ["Ginecología y obstetricia IV"], "GINECOLOGIA Y OBSTETRICIA I CIRUGIA GENERAL": ["Ginecología y obstetricia I"]},
+  "INFECTOLOGIA PEDIATRICA": {"MICROBIOLOGIA CLINICA": ["Microbiología clínica y biología molecular"], "ENFERMEDADES TROPICALES": ["Enfermedades tropicales - Parasitología"], "INFECTOLOGIA PEDIATRICA II COMITE DE INFECCIONES": ["Infectología pediátrica II", "Comité de infecciones"], "MICOLOGIA Y MICOBACTERIAS": ["Micología", "Micobacterias"], "INMUNOLOGIA": ["Inmunología clínica"]},
+  "MASTOLOGIA": {"IMAGENOLOGIA": ["Imagenología mamaria"], "ONCOLOGIA": ["Oncología clínica"], "REHABILITACION Y CUIDADOS PALIATIVOS": ["Medicina física y rehabilitación", "Medicina paliativa"]},
+  "MEDICINA DE URGENCIAS": {"RADIOLOGIA": ["Radiología e Imágenes Diagnósticas"], "URGENCIAS PEDIATRICAS": ["Urgencias Pediatría"], "GINECOBSTETRICIA": ["Urgencias Ginecobstetricia"], "MED INTERNA": ["Medicina Interna"], "UCI CARDIOLOGIA": ["UCI Cardiovascular"], "NEUROLOGIA": ["Urgencias Neurología"]},
+  "MEDICINA INTERNA": {"URGENCIAS": ["Urgencias Medicina Interna"], "CONSULTA EXTERNA MEDICINA INTERNA": ["Consulta Externa"], "DERMATOLOGIA": ["Dermatología General"], "GASTROENTEROLOGIA": ["Gastrohepatología"], "HEPATOLOGIA": ["Gastrohepatología"], "4 SEM SALAS HEMODINAMIA Y E FISIOLOGIA": ["Cardiología"]},
+  "NEONATOLOGIA": {"MADRE CANGURO": ["Programa Canguro"]},
+  "NEUROLOGIA": {"CARDIOLOGIA": ["Medicina Interna"], "MEDICINA INTERNA I": ["Medicina Interna"], "MEDICINA INTERNA II ENDOCRINO": ["Endocrinología"], "MEDICINA INTERNA II INFECTOLOGIA": ["Infectología"], "MEDICINA INTERNA II REUMATOLOGIA": ["Reumatología"], "NEUROLOGIA II CEFALEA": ["Neurología II"], "NEUROLOGIA II DEMENCIA": ["Neurología II"], "NEUROLOGIA II DEMENCIAS": ["Neurología II"], "NEUROLOGIA II DESMIELINIZANTES": ["Neurología II"], "NEUROLOGIA II MOVIMIENTOS ANORMALES": ["Neurología II"], "NEUROLOGIA II PERIFERICOS": ["Neurología II"], "NEUROLOGIA II EPILEPSIA": ["Neurofisiología Clínica y Epilepsia I"], "NEUROLOGIA II NEURORADIO": ["Imagenología Neurológica I"], "UCI": ["Cuidados Intensivos Neurológicos {C}"], "HOSPITALIZACION NEUROLOGIA": ["Neurología III"], "IMAGENOLOGIA NEUROLOGICA": ["Imagenología Neurológica II"], "NEUROCIRUGIA SUENO": ["Neurocirugía", "Sueño"], "NEUROFISIOLOGIA CLINICA Y EPILEPSIA": ["Neurofisiología Clínica y Epilepsia II"], "NEUROREHABILITACION NEUROFTALMO": ["Rehabilitación Neurológica", "Neuroftalmología"], "URGENCIAS": ["Urgencias Neurológicas"]},
+  "OFTALMOLOGIA": {"CORNEA I OFTALMOLOGIA GENERAL I CIRUGIA OFTALMOLOGICA GENERAL OPTOMETRIA": ["Córnea I", "Oftalmología general I", "Cirugía oftalmológica general", "Optometría"], "RETINA I OFTALMOLOGIA GENERAL I CIRUGIA OFTALMOLOGICA GENERAL OPTOMETRIA": ["Retina I", "Oftalmología general I", "Cirugía oftalmológica general", "Optometría"], "OFTALMOLOGIA PEDIATRICA Y ESTRABISMO GLAUCOMA I UVEITIS OFTALMOLOGIA GENERAL II": ["Oftalmología pediátrica y estrabismo", "Glaucoma I", "Uveítis", "Oftalmología general II"], "SEGMENTO ANTERIOR I RETINA II ECOGRAFIA OCULAR CORNEA II": ["Segmento anterior I", "Retina II", "Ecografía ocular", "Córnea II"], "AYUDAS DIAGNOSTICAS OFTALMOLOGICAS GLAUCOMA II OCULOPLASTICA RETINA III CORNEA III": ["Ayudas diagnósticas oftalmológicas", "Glaucoma II", "Oculoplástica - Tumores", "Retina III", "Córnea III"], "FACOEMULSIFICACION NEUROOFTALMOLOGIA OFTALMOLOGIA GENERAL III ELECTIVA": ["Facoemulsificación", "Neuroftalmología", "Oftalmología general III", "Electiva"]},
+  "ORTOPEDIA": {"RADIOLOGIA OSTEOMUSCULAR": ["Radiología"], "TRAUMA II ELECTIVA": ["Trauma II"]},
+  "PEDIATRIA": {"PEDIATRIA COMUNITARIA": ["Pediatría Comunitaria"], "DERMATOLOGIA PEDIATRICA": ["Dermatología"], "NEONATOS UCIN": ["Neonatos"], "NEONATOS PERINATOS": ["Neonatos"]},
+  "RADIOLOGIA": {"INTERVENCIONISMO CARDIO Y NEURO": ["Intervencionismo Cardiovascular y Neurológico"], "NEURORADIOLOGIA I": ["Neurorradiología I"], "NEURORADIOLOGIA II": ["Neurorradiología II"], "ECO GINECOLOGICA Y OBSTETRICA": ["Ecografía Ginecológica y Obstétrica"], "RM I TECNICA DE RESONANCIA": ["Resonancia Magnética I"], "RM II NEURO Y OSTEOMUSCULAR": ["Resonancia Magnética II"], "RM III": ["Resonancia Magnética III"], "RM III DEBEN INDICAR SI HARAN OSTEO NEURO CARDIO CUERPO": ["Resonancia Magnética III"], "CABEZA Y CUELLO": ["Imágenes de Cabeza y Cuello"], "CABEZAY CUELLO": ["Imágenes de Cabeza y Cuello"]},
+  "REUMATOLOGIA": {"FUNDAMENTOS BASICOS DE BIOLOGIA MOLECULAR E INMUNOLOGIA I": ["Fundamentos Básicos de Biología Molecular", "Inmunología I"], "INMUNOLOGIA II CAPILAROSCOPIA": ["Inmunología II"], "PEDIATRIA": ["Reumatología Pediátrica"], "DOLOR Y CUIDADO PALIATIVO": ["Dolor y Cuidados Paliativos"]},
+  "UCI ADULTOS": {"UCI CARDIOVASCULAR": ["UCI IV - Cardiovascular"], "UCI I": ["UCI I - Conceptos Generales y Trauma"], "UCI II": ["UCI II - Conceptos Generales"], "UCI NEUROLOGIA": ["UCI VI - Neurología"], "NEFROLOGIA HEPATOLOGIA Y TRASPLANTES EN UCI": ["UCI V - Nefrología, Hepatología y Trasplantes"]},
+  "UCI PEDIATRICA": {"NEFROLOGIA": ["Nefrología Pediátrica"], "NEUMOLOGIA": ["Neumología Pediátrica"], "UCI CARDIOVASCULAR I": ["UCI Cardiovascular Pediátrica"], "UCI CARDIOVASCULAR II": ["UCI Cardiovascular Pediátrica"], "NEUROLOGIA PEDIATRICA NEUROINTENSIVOS": ["Neurología Pediátrica"]},
+  "UROLOGIA": {"UROLOGIA I": ["Urología General I"], "UROLOGIA II CLINICA CES": ["Urología General II"], "UROLOGIA FUNCIONAL Y GINECOLOGICA": ["Urología Ginecológica y Funcional"], "ANDROLOGIA": ["Andrología e Infertilidad"]}
+};
+const PROGRAMAS_ANA_CIERRE = ['CIRUGIA PLASTICA', 'DERMATOLOGIA', 'DERMATOPATOLOGIA', 'MEDICINA DE URGENCIAS', 'OFTALMOLOGIA', 'UROLOGIA', 'RADIOLOGIA',
+  'ANESTESIA CARDIOVASCULAR', 'CIRUGIA CARDIOVASCULAR', 'NEUROLOGIA', 'ORTOPEDIA', 'PSIQUIATRIA', 'CARDIOLOGIA', 'HEMODINAMIA', 'ELECTROFISIOLOGIA'];
+
+const CI = { marcas: {}, equiv: {}, residentes: [], anio: '', quien: '', prog: '', vista: 'cuadro', filtro: '', modo: 'Ingresada', servidor: null, cola: {}, deshacer: null, guardando: 0 };
+const ESTADO_CIERRE = { ing: 'Ingresada', lista: 'Lista', pend: 'Pendiente', curso: 'En curso', na: 'No aplica' };
+
+function nomCierre_(t) {
+  return String(t || '').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Z0-9]+/g, ' ').replace(/ DRA? .*$/, '').trim();
+}
+function mallaDe_(prog) {
+  const crudo = MALLAS_CIERRE[nomCierre_(prog)];
+  if (!crudo) return null;
+  if (!mallaDe_.lista) mallaDe_.lista = {};
+  const k = nomCierre_(prog);
+  if (!mallaDe_.lista[k]) {
+    mallaDe_.lista[k] = crudo.map(anio => anio.map(x => {
+      const i = x.lastIndexOf(':'), propia = x[0] === '*';
+      return { a: x.slice(propia ? 1 : 0, i), cred: Number(x.slice(i + 1)), propia };
+    }));
+  }
+  return mallaDe_.lista[k];
+}
+const claveEquivCierre_ = (prog, nombre) => nomCierre_(prog) + '|' + nomCierre_(nombre);
+
+// A qué asignaturas de la malla corresponde lo escrito en el cuadro. null = nadie lo ha emparejado.
+function asignaturasDe_(prog, texto, nivel, anioRes) {
+  const n = nomCierre_(texto), malla = mallaDe_(prog), rom = ['', 'I', 'II', 'III', 'IV'];
+  const guardada = CI.equiv[claveEquivCierre_(prog, texto)];
+  if (guardada && guardada.length) return guardada;
+  if (!malla || !n) return null;
+  const todas = malla.flat();
+  const igual = todas.find(x => nomCierre_(x.a) === n);
+  if (igual) return [igual.a];
+  const eq = (EQUIV_CIERRE[nomCierre_(prog)] || {})[n];
+  if (eq) return eq.map(a => a.replace('{N}', rom[nivel] || 'I').replace('{C}', nivel > 1 ? 'II' : 'I'));
+  if (n.indexOf('ELECTIVA') === 0) {
+    const esElec = x => /^Electiva/.test(x.a);
+    const e = (malla[anioRes - 1] || []).find(esElec) || todas.find(esElec);
+    return [e ? e.a : 'Electiva'];
+  }
+  return null;
+}
+
+// Mes en que arranca el año 1 del residente. Manda la fecha de inicio de la base; si falta, o si con ella ya
+// habría terminado la carrera (por ejemplo, tras una suspensión), se usa el nivel que trae hoy el cuadro.
+function inicioResidente_(b, filas, dur, hoy) {
+  const f = absFechaG_(b.FechaInicio);
+  if (f !== null) {
+    const m = f % 12, y = f - m;
+    const ini = m >= 5 && m <= 8 ? y + 6 : m === 11 ? y + 12 : m <= 2 ? y : f;   // cohortes de julio y de enero
+    if (hoy < ini + dur * 12) return ini;
+  }
+  const p = filas.filter(x => x.abs <= hoy).pop() || filas[0];
+  if (!p) return null;
+  const julio = p.abs - ((p.abs % 12) + 6) % 12;
+  return julio - (Math.max(1, p.nivel) - 1) * 12;
+}
+// El año académico (julio a junio) en el que CIERRA un mes dado
+function anioAcadDe_(abs) { const y = Math.floor(abs / 12); return abs % 12 >= 6 ? y + '-' + (y + 1) : (y - 1) + '-' + y; }
+
+// Notas subidas por mes: cada residente tiene una sola rotación por mes, así que basta el mes de la carpeta
+// (el nombre del campo a veces está escrito distinto en Drive y en el cuadro).
+function soportesPorId_(drive) {
+  const idx = {};
+  Object.keys(drive || {}).forEach(prog => Object.keys(drive[prog] || {}).forEach(res => {
+    const d = idx[idKeyG_(res.split('_').pop())] = idx[idKeyG_(res.split('_').pop())] || {};
+    Object.keys(drive[prog][res] || {}).forEach(k => {
+      const m = k.match(/^(\d{4})-(\d{2})_/), c = drive[prog][res][k] || {};
+      if (m && c.nota) (d[Number(m[1]) * 12 + Number(m[2]) - 1] = d[Number(m[1]) * 12 + Number(m[2]) - 1] || []).push({ programa: prog, residente: res, rotacion: k, coord: !!c.notaCoord });
+    });
+  }));
+  return idx;
+}
+
+function armarCierre_(filasCuadro, base, drive, hoy) {
+  const idx = soportesPorId_(drive), porId = {}, corte = absG_(SEMESTRE_CORTE_NOTAS_G, 'JULIO') + (SEMESTRE_CORTE_NOTAS_G.slice(-1) === '1' ? -6 : 0);
+  filasCuadro.forEach(r => {
+    if (String(r['Tipo'] || '').toUpperCase().trim() !== 'RESIDENTE CES' || esMovilidadG_(r['Nivel / Origen'])) return;
+    const abs = absG_(r['Semestre'], r['Mes']), camp = String(r['Campo de rotacion'] || '').trim();
+    if (abs === null || !camp || camp === 'VACACIONES' || /VACACION/i.test(r['Mes'])) return;
+    (porId[idKeyG_(r['ID'])] = porId[idKeyG_(r['ID'])] || []).push({ abs, camp, rot: String(r['Rotacion'] || r['Detalle original'] || '').trim(), prog: String(r['Programa'] || '').trim(),
+      nivel: Number((String(r['Nivel / Origen'] || '').match(/\d/) || [1])[0]), pide: String(r['Aplica nota'] || 'Si').trim() !== 'No' });
+  });
+  const salida = [];
+  (base || []).forEach(b => {
+    if (b.Estado !== 'Activo' && b.Estado !== 'Suspendido') return;
+    const id = idKeyG_(b.ResidenteID), filas = (porId[id] || []).sort((x, y) => x.abs - y.abs), prog = (filas[0] || {}).prog || String(b.Programa || '').trim();
+    const malla = mallaDe_(prog), dur = malla ? malla.length : 5, ini = inicioResidente_(b, filas, dur, hoy), fin = absFechaG_(b.FechaFinalizacion || b.FechaGradoProbable);
+    if (ini === null || !prog) return;
+    const anios = {};
+    const anio = n => anios[n] = anios[n] || { n, desde: ini + (n - 1) * 12, notas: {}, meses: 0, avisos: [] };
+    // Un nivel que no cambia en más de 12 meses quedó escrito fijo en el cuadro y no sirve para saber el año.
+    const cuenta = {}; filas.forEach(f => { cuenta[f.nivel] = (cuenta[f.nivel] || 0) + 1; });
+    const nDe = abs => Math.floor((abs - ini) / 12) + 1;
+    const total = {}, compartida = {};
+    filas.forEach(f => {
+      const n = nDe(f.abs);
+      if (n < 1 || nomCierre_(f.rot) === 'GRADO') return;
+      const y = anio(n), as = asignaturasDe_(prog, f.rot, cuenta[f.nivel] > 12 ? n : f.nivel, n);
+      y.meses++;
+      (as || ['?' + (f.rot || 'Sin nombre de rotación')]).forEach(a => {
+        const k = a + '|' + nomCierre_(f.camp);
+        const g = y.notas[k] = y.notas[k] || { a, inst: f.camp, meses: [], pide: false, sop: [] };
+        g.meses.push(f.abs); g.pide = g.pide || f.pide;
+        (((idx[id] || {})[f.abs]) || []).forEach(s => g.sop.push(s));
+        total[a] = (total[a] || 0) + 1;
+        if (as && as.length > 1) compartida[a] = true;
+      });
+    });
+    const cred = {}; (malla || []).flat().forEach(x => { cred[x.a] = x; });
+    // Una rotación partida por el cambio de año (junio y julio) es una sola nota y cierra en el año en que termina.
+    Object.keys(anios).forEach(n => {
+      const y = anios[n], sig = anios[Number(n) + 1];
+      if (!sig) return;
+      Object.keys(y.notas).forEach(k => {
+        const g = y.notas[k], h = sig.notas[k];
+        if (h && cred[g.a] && Math.max(...g.meses) === sig.desde - 1 && Math.min(...h.meses) === sig.desde && g.meses.length + h.meses.length <= cred[g.a].cred / 5) {
+          h.meses = g.meses.concat(h.meses); h.sop = g.sop.concat(h.sop); h.pide = h.pide || g.pide; delete y.notas[k];
+        }
+      });
+    });
+    const actual = nDe(hoy);
+    if (actual >= 1 && actual <= dur && (fin === null || fin >= hoy)) anio(actual);
+    Object.values(anios).forEach(y => {
+      const hasta = fin !== null && fin >= y.desde && fin < y.desde + 11 ? fin : y.desde + 11;
+      ((malla || [])[y.n - 1] || []).forEach(x => { if (x.propia) y.notas[x.a + '|'] = { a: x.a, inst: '', meses: [], sop: [], propia: true, pide: true }; });
+      const notas = Object.values(y.notas).map(g => {
+        const clave = [id, nomCierre_(prog), y.n, nomCierre_(g.a), nomCierre_(g.inst)].join('|');
+        return { ...g, clave, ult: g.meses.length ? Math.max(...g.meses) : null, dudosa: g.a[0] === '?' };
+      });
+      if (!notas.length) return;
+      const nombre = a => a.replace(/^\?/, '');
+      notas.forEach(g => {
+        if (!g.propia && !g.pide && g.ult >= corte) y.avisos.push(nombre(g.a) + ' en ' + g.inst + ': el cuadro dice que no aplica nota, así que el portal no se la pide al residente.');
+      });
+      const completo = filas.length && filas[0].abs <= ini;
+      [...new Set(notas.filter(g => !g.propia && !g.dudosa).map(g => g.a))].forEach(a => {
+        const c = cred[a]; if (!c || compartida[a] || /^Electiva/.test(a)) return;
+        const pide = c.cred / 5, hay = total[a];
+        if (hay - pide >= 0.9 || (completo && pide - hay >= 0.9 && y.meses >= 11)) y.avisos.push(a + ': la malla pide ' + mesesTxt_(pide) + ' y el cuadro tiene ' + mesesTxt_(hay) + '.');
+      });
+      if (completo && y.meses >= 11) ((malla || [])[y.n - 1] || []).forEach(x => {
+        if (!x.propia && !total[x.a] && !notas.some(g => g.dudosa)) y.avisos.push(x.a + ': está en la malla del año ' + y.n + ' y no aparece en su cuadro.');
+      });
+      salida.push({ id: String(b.ResidenteID), nombre: String(b.NombreCompleto || '').trim(), prog, n: y.n, hasta, acad: anioAcadDe_(hasta), notas, avisos: y.avisos });
+    });
+  });
+  return salida;
+}
+function mesesTxt_(n) { const t = String(Math.round(n * 10) / 10).replace('.', ','); return t + (n === 1 ? ' mes' : ' meses'); }
+
+function estadoCierre_(g, hoy) {
+  const m = CI.marcas[g.clave];
+  if (m && m.estado === 'Ingresada') return 'ing';
+  if (m && m.estado === 'No aplica') return 'na';
+  if (g.propia) return 'pend';
+  if (g.ult > hoy) return 'curso';
+  return g.sop.length ? 'lista' : 'pend';
+}
+
+async function cargarCierre(forzar) {
+  if (!NT.filasCsv || !NT.drive || forzar) await cargarNotasGrado(forzar);
+  if (!NT.filasCsv || !NT.drive) { document.getElementById('ci-cont').innerHTML = '<p class="ci-pie">No se pudo consultar el cuadro o Drive. <button class="btn-secundario" onclick="cargarCierre(true)">Reintentar</button></p>'; return; }
+  if (!CI.servidor || forzar) {
+    const r = await leerBackend('listarNotasCierre');
+    if (r.ok) {
+      CI.servidor = 'ok'; CI.marcas = {}; CI.equiv = {};
+      r.marcas.forEach(m => { CI.marcas[m.clave] = m; });
+      r.equivalencias.forEach(e => { CI.equiv[claveEquivCierre_(e.programa, e.nombre)] = e.asignaturas; });
+      Object.values(CI.cola).forEach(q => { CI.marcas[q.g.clave] = { estado: q.estado }; });
+    } else CI.servidor = /no reconocida/i.test(r.error || '') ? 'viejo' : 'error';
+  }
+  rearmarCierre_();
+}
+function rearmarCierre_() {
+  CI.residentes = armarCierre_(NT.filasCsv, cacheResidentes, NT.drive, hoyAbsG_());
+  const anios = [...new Set(CI.residentes.map(r => r.acad))].filter(a => a >= anioAcadDe_(absG_(SEMESTRE_CORTE_NOTAS_G, 'JULIO'))).sort();
+  if (!anios.includes(CI.anio)) CI.anio = anios.includes(anioAcadDe_(hoyAbsG_())) ? anioAcadDe_(hoyAbsG_()) : anios[0] || '';
+  document.getElementById('ci-anio').innerHTML = anios.map(a => `<option ${a === CI.anio ? 'selected' : ''}>${a}</option>`).join('');
+  if (!CI.quien) CI.quien = usuarioActual.usuarioCorto === 'Ana' ? 'ana' : usuarioActual.usuarioCorto === 'Sara' ? 'sara' : 'todos';
+  pintarCierre();
+}
+
+const esDeAnaCierre_ = p => PROGRAMAS_ANA_CIERRE.includes(nomCierre_(p)) || /HEMODINAMIA/.test(nomCierre_(p));
+function contarCierre_(rs) {
+  const c = { ing: 0, lista: 0, pend: 0, prop: 0, curso: 0, na: 0, total: 0 }, hoy = hoyAbsG_();
+  rs.forEach(r => r.notas.forEach(g => { const e = estadoCierre_(g, hoy); c[e === 'pend' && g.propia ? 'prop' : e]++; if (e !== 'na') c.total++; }));
+  c.falta = c.total - c.ing;
+  return c;
+}
+const NOMBRES_PROG_CIERRE = {};
+function progBonito_(p) {
+  if (!NOMBRES_PROG_CIERRE[p]) {
+    const t = String(p).toLowerCase().replace(/ int y /, ' intervencionista y ').replace(/logia\b/g, 'logía').replace(/iatria\b/g, 'iatría').replace(/cirugia/g, 'cirugía').replace(/plastica/g, 'plástica').replace(/pediatrica/g, 'pediátrica').replace(/\buci\b/g, 'UCI');
+    NOMBRES_PROG_CIERRE[p] = t.charAt(0).toUpperCase() + t.slice(1);
+  }
+  return NOMBRES_PROG_CIERRE[p];
+}
+const segCierre_ = (ops, val, fn) => '<span class="ci-seg">' + ops.map(([v, t]) => `<button aria-pressed="${v === val}" onclick="${fn}('${v}')">${t}</button>`).join('') + '</span>';
+const rangoMeses_ = g => { const m = g.meses.slice().sort((a, b) => a - b); return m.map(x => textoMesG_(x).slice(0, 3)).join(', ') + (m.length ? ' ' + Math.floor(m[m.length - 1] / 12) : ''); };
+const nomAsig_ = a => a.replace(/^\?/, '');
+
+function pintarCierre() {
+  const hoy = hoyAbsG_(), delAnio = CI.residentes.filter(r => r.acad === CI.anio);
+  const mios = delAnio.filter(r => CI.quien === 'todos' || esDeAnaCierre_(r.prog) === (CI.quien === 'ana'));
+  const progs = [...new Set(mios.map(r => r.prog))].sort((a, b) => a.localeCompare(b, 'es'));
+  if (!progs.includes(CI.prog)) CI.prog = progs[0] || '';
+  const t = contarCierre_(mios), $ = i => document.getElementById(i);
+  $('ci-aviso').innerHTML = CI.servidor === 'ok' ? '' : `<div class="nt-falta">${CI.servidor === 'viejo'
+    ? '<b>Todavía no se puede guardar.</b> Falta pegar NotasCierre y Code en Apps Script y publicar la versión nueva. Mientras tanto puedes ver qué está listo y qué está pendiente.'
+    : '<b>No se pudo leer lo que ya ingresaron.</b> <button class="btn-secundario btn-pequeno" onclick="cargarCierre(true)">Reintentar</button>'}</div>`;
+  $('ci-kpis').innerHTML = [['lista', t.lista, 'listas para ingresar'], ['pend', t.pend, 'pendientes del residente'], ['prop', t.prop, 'de humanidades e investigación'], ['ing', t.ing + ' de ' + t.total, 'ya ingresadas']]
+    .map(([k, n, x]) => `<button aria-pressed="${CI.vista === 'lista' && CI.filtro === k}" onclick="filtrarCierre_('${k}')"><b>${n}</b><span>${x}</span></button>`).join('');
+  $('ci-quien').innerHTML = segCierre_([['ana', 'De Ana'], ['sara', 'De Sara'], ['todos', 'Todos']], CI.quien, 'quienCierre_');
+  const y = $('ci-progs').scrollTop;
+  $('ci-progs').innerHTML = progs.map((p, i) => { const c = contarCierre_(mios.filter(r => r.prog === p)); return `<button aria-current="${p === CI.prog}" onclick="progCierre_(${i})"><span class="ci-l"><span>${esc(progBonito_(p))}</span><i>${c.falta ? 'faltan ' + c.falta : 'completo'}</i></span>
+    <span class="ci-bar"><u style="width:${100 * c.ing / (c.total || 1)}%"></u><s style="width:${100 * c.lista / (c.total || 1)}%"></s><em style="width:${100 * (c.pend + c.prop) / (c.total || 1)}%"></em></span></button>`; }).join('');
+  $('ci-progs').scrollTop = y;
+  $('ci-psel').innerHTML = progs.map((p, i) => `<option value="${i}" ${p === CI.prog ? 'selected' : ''}>${esc(progBonito_(p))} (faltan ${contarCierre_(mios.filter(r => r.prog === p)).falta})</option>`).join('');
+  CI.progs = progs;
+  const rs = mios.filter(r => r.prog === CI.prog), av = rs.reduce((a, r) => a + r.avisos.length + r.notas.filter(g => g.dudosa).length, 0);
+  $('ci-vista').innerHTML = segCierre_([['cuadro', 'Cuadro'], ['lista', 'Lista'], ['rev', 'Por revisar' + (av ? ' (' + av + ')' : '')]], CI.vista, 'vistaCierre_');
+  $('ci-tit').textContent = CI.vista === 'lista' ? (CI.quien === 'todos' ? 'Todos los programas' : CI.quien === 'ana' ? 'Programas de Ana' : 'Programas de Sara') : progBonito_(CI.prog);
+  const guarda = [...document.querySelectorAll('#ci-cont .ci-scroll')].map(e => e.scrollLeft);
+  if (!rs.length) $('ci-cont').innerHTML = '<p class="ci-pie">No hay residentes que cierren en este año.</p>';
+  else if (CI.vista === 'cuadro') pintarCuadroCierre_(rs, hoy);
+  else if (CI.vista === 'lista') pintarListaCierre_(mios, hoy);
+  else pintarRevisarCierre_(rs);
+  document.querySelectorAll('#ci-cont .ci-scroll').forEach((e, i) => { e.scrollLeft = guarda[i] || 0; });
+}
+
+function pintarCuadroCierre_(rs, hoy) {
+  const puede = CI.servidor === 'ok', listas = rs.flatMap(r => r.notas).filter(g => estadoCierre_(g, hoy) === 'lista').length;
+  CI.celdas = []; CI.cols = [];
+  const bloques = [...new Set(rs.map(r => r.n))].sort().map(n => {
+    const gr = rs.filter(r => r.n === n).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+    const peso = a => a[0] === '?' ? 1 : gr.some(r => r.notas.some(g => g.a === a && g.propia)) ? 2 : 0;
+    const as = [...new Set(gr.flatMap(r => r.notas.map(g => g.a)))].sort((a, b) => peso(a) - peso(b) || a.localeCompare(b, 'es'));
+    return `<h3>Año ${n} · ${gr.length} residente${gr.length === 1 ? '' : 's'}</h3><div class="ci-scroll"><table class="ci-m"><thead><tr><th class="ci-nom">Residente</th>${as.map(a => {
+      const gs = gr.flatMap(r => r.notas.filter(g => g.a === a).map(g => ({ r, g }))), prop = peso(a) === 2, ap = gs.filter(({ g }) => estadoCierre_(g, hoy) === (prop ? 'pend' : 'lista'));
+      CI.cols.push(ap);
+      return `<th class="${prop ? 'ci-prop' : a[0] === '?' ? 'ci-dud' : ''}">${esc(nomAsig_(a))}${a[0] === '?' ? '<small>sin emparejar con la malla</small>' : ''}${ap.length && puede ? `<button onclick="colCierre_(${CI.cols.length - 1})">${prop ? 'Todo el grupo' : 'Marcar ' + ap.length}</button>` : ''}</th>`;
+    }).join('')}</tr></thead><tbody>${gr.map(r => `<tr><th class="ci-nom">${esc(nombrePropioDb_(r.nombre))}${r.hasta % 12 !== 5 ? `<small>cierra en ${textoMesG_(r.hasta)}</small>` : ''}</th>${as.map(a => {
+      const gs = r.notas.filter(g => g.a === a);
+      return gs.length ? '<td>' + gs.map(g => chipCierre_(r, g, hoy, puede)).join('') + '</td>' : '<td class="ci-vac">·</td>';
+    }).join('')}</tr>`).join('')}</tbody></table></div>`;
+  });
+  document.getElementById('ci-cont').innerHTML = (puede ? `<div class="ci-tools"><span>Al tocar una casilla:</span>${segCierre_([['Ingresada', 'Marcar ingresada'], ['No aplica', 'No aplica']], CI.modo, 'modoCierre_')}${listas ? `<button class="btn-primario" onclick="todasCierre_()">Marcar las ${listas} listas</button>` : ''}</div>` : '') +
+    bloques.join('') + `<p class="ci-pie">Cada casilla es una nota. Si la asignatura se hace en dos instituciones salen dos. <b>Lista</b>: el residente ya subió la nota. <b>Pendiente</b>: ya terminó la rotación y no hay nota. <b>En curso</b>: todavía no termina. En morado van humanidades e investigación, que ingresan ustedes sin soporte.</p>`;
+}
+function chipCierre_(r, g, hoy, puede) {
+  const e = estadoCierre_(g, hoy), m = CI.marcas[g.clave] || {}, i = CI.celdas.push({ r, g }) - 1;
+  const titulo = [nomAsig_(g.a), g.inst, rangoMeses_(g), m.usuario ? ESTADO_CIERRE[e] + ' por ' + m.usuario + ', ' + String(m.fecha || '').slice(0, 10) : ''].filter(Boolean).join(' · ');
+  return `<div class="ci-chip ci-${e}"><button ${puede ? '' : 'disabled'} title="${esc(titulo)}" onclick="celdaCierre_(${i})"><b>${ESTADO_CIERRE[e]}</b>${g.inst ? `<small>${esc(g.inst)}</small>` : ''}</button>${g.sop.length ? `<button class="ci-ver" onclick="verNotaCierre_(${i})" aria-label="Ver la nota de ${esc(nomAsig_(g.a))}">Ver nota</button>` : ''}</div>`;
+}
+
+function filasListaCierre_(mios, hoy) {
+  const orden = { lista: 0, pend: 1, curso: 2, ing: 3, na: 4 };
+  return mios.flatMap(r => r.notas.map(g => ({ r, g, e: estadoCierre_(g, hoy) }))).filter(({ g, e }) => {
+    if (CI.filtro === 'prop') return e === 'pend' && g.propia;
+    if (CI.filtro === 'pend') return e === 'pend' && !g.propia;
+    if (CI.filtro) return e === CI.filtro;
+    return e === 'lista' || e === 'pend';
+  }).sort((a, b) => a.r.prog.localeCompare(b.r.prog, 'es') || a.r.n - b.r.n || a.r.nombre.localeCompare(b.r.nombre, 'es') || orden[a.e] - orden[b.e] || a.g.a.localeCompare(b.g.a, 'es'));
+}
+function pintarListaCierre_(mios, hoy) {
+  const fs = filasListaCierre_(mios, hoy), ver = fs.slice(0, 300), puede = CI.servidor === 'ok';
+  const txt = { '': 'Todo lo que falta', lista: 'Listas para ingresar', pend: 'Pendientes del residente', prop: 'Humanidades e investigación', ing: 'Ya ingresadas' }[CI.filtro];
+  CI.celdas = []; CI.lista = fs;
+  document.getElementById('ci-cont').innerHTML = `<div class="ci-tools"><b>${txt}: ${fs.length}</b>${fs.length ? '<button class="btn-primario" onclick="excelCierre_()">Descargar Excel</button>' : ''}${CI.filtro ? '<button class="btn-secundario" onclick="filtrarCierre_(\'\')">Ver todo lo que falta</button>' : ''}</div>
+    <div class="ci-scroll"><table class="ci-lst"><thead><tr><th>Residente</th><th>Programa</th><th>Asignatura</th><th>Institución y meses</th><th>Estado</th></tr></thead><tbody>${ver.map(({ r, g }) => `<tr><td>${esc(nombrePropioDb_(r.nombre))}<small>${esc(r.id)}</small></td><td>${esc(progBonito_(r.prog))}<small>Año ${r.n}</small></td><td>${esc(nomAsig_(g.a))}</td><td>${esc(g.inst || 'La envía el asesor')}<small>${esc(rangoMeses_(g))}</small></td><td>${chipCierre_(r, { ...g, inst: '' }, hoy, puede)}</td></tr>`).join('')}</tbody></table></div>${fs.length > 300 ? `<p class="ci-pie">Se ven las primeras 300. El Excel trae las ${fs.length}.</p>` : ''}`;
+}
+function excelCierre_() {
+  const hoy = hoyAbsG_(), ws = XLSX.utils.json_to_sheet(CI.lista.map(({ r, g }) => ({ 'Programa': progBonito_(r.prog), 'Año': r.n, 'Documento': r.id, 'Residente': nombrePropioDb_(r.nombre), 'Asignatura': nomAsig_(g.a), 'Institución': g.inst, 'Meses': rangoMeses_(g), 'Estado': ESTADO_CIERRE[estadoCierre_(g, hoy)] })));
+  ws['!cols'] = [28, 6, 14, 36, 42, 34, 18, 12].map(wch => ({ wch }));
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Notas');
+  XLSX.writeFile(wb, 'Cierre_' + CI.anio + '.xlsx');
+}
+
+function pintarRevisarCierre_(rs) {
+  const malla = mallaDe_(rs[0].prog), dud = {}, puede = CI.servidor === 'ok';
+  rs.forEach(r => r.notas.filter(g => g.dudosa).forEach(g => { (dud[g.a] = dud[g.a] || []).push(r); }));
+  CI.dudosas = Object.keys(dud);
+  const ops = malla ? malla.map((y, i) => `<optgroup label="Año ${i + 1}">${y.filter(x => !x.propia).map(x => `<option>${esc(x.a)}</option>`).join('')}</optgroup>`).join('') : '';
+  const con = rs.filter(r => r.avisos.length).sort((a, b) => a.n - b.n || a.nombre.localeCompare(b.nombre, 'es'));
+  document.getElementById('ci-cont').innerHTML =
+    (CI.dudosas.length ? `<h3>Nombres del cuadro que no están en la malla</h3><p class="ci-pie">Elige a qué asignatura corresponde. Se guarda y no se vuelve a preguntar.</p>${CI.dudosas.map((a, i) => `<div class="ci-eq"><span><b>${esc(nomAsig_(a))}</b><small>${esc([...new Set(dud[a].map(r => nombrePropioDb_(r.nombre)))].join(', '))}</small></span>
+      <select id="ci-eq-${i}" ${puede && malla ? '' : 'disabled'} onchange="emparejarCierre_(${i})"><option value="">Elegir asignatura</option>${ops}</select></div>`).join('')}` : '') +
+    (con.length ? `<h3>Diferencias entre el cuadro y la malla</h3><p class="ci-pie">Son avisos para revisar, no cambian nada. Pueden ser correctos, por ejemplo una repetición o una homologación.</p>${con.map(r => `<div class="ci-dif"><b>${esc(nombrePropioDb_(r.nombre))}</b> <small>Año ${r.n}</small><ul>${r.avisos.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')}` : '') ||
+    '<p class="ci-pie">Nada por revisar en este programa: el cuadro coincide con la malla.</p>';
+}
+
+// ---------- Acciones ----------
+function filtrarCierre_(k) { if (CI.vista === 'lista' && CI.filtro === k && k) { CI.vista = 'cuadro'; CI.filtro = ''; } else { CI.vista = 'lista'; CI.filtro = k; } pintarCierre(); }
+function quienCierre_(v) { CI.quien = v; pintarCierre(); }
+function progCierre_(i) { CI.prog = CI.progs[i]; if (CI.vista === 'lista') { CI.vista = 'cuadro'; CI.filtro = ''; } pintarCierre(); }
+function vistaCierre_(v) { CI.vista = v; CI.filtro = ''; pintarCierre(); }
+function modoCierre_(v) { CI.modo = v; pintarCierre(); }
+function anioCierre_(v) { CI.anio = v; pintarCierre(); }
+function celdaCierre_(i) {
+  const c = CI.celdas[i], hay = (CI.marcas[c.g.clave] || {}).estado, modo = CI.vista === 'cuadro' ? CI.modo : 'Ingresada', nuevo = hay === modo || (hay && CI.vista !== 'cuadro') ? '' : modo;
+  marcarCierre_([c], nuevo, nombrePropioDb_(c.r.nombre) + ': ' + (nuevo ? nuevo.toLowerCase() : 'marca quitada'));
+}
+function colCierre_(i) { const cs = CI.cols[i]; marcarCierre_(cs, 'Ingresada', nomAsig_(cs[0].g.a) + ': ' + cs.length + (cs.length === 1 ? ' ingresada' : ' ingresadas')); }
+function todasCierre_() {
+  const hoy = hoyAbsG_(), cs = CI.celdas.filter(c => estadoCierre_(c.g, hoy) === 'lista');
+  marcarCierre_(cs, 'Ingresada', cs.length + ' notas marcadas como ingresadas');
+}
+function verNotaCierre_(i) {
+  const { r, g } = CI.celdas[i], s = g.sop[g.sop.length - 1], k = 'cierre_' + saneaG_(g.clave);
+  NT.meta[k] = { tipo: 'nota', programa: s.programa, residente: s.residente, rotacion: s.rotacion, id: r.id, nombreDescarga: 'Nota ' + nomAsig_(g.a) };
+  abrirArchivoNt_(k, false);
+}
+// Se marca de una vez en pantalla y se guarda en grupo un segundo después, para poder marcar seguido sin esperar.
+function marcarCierre_(celdas, estado, texto) {
+  if (!celdas.length) return;
+  CI.deshacer = celdas.map(c => ({ ...c, antes: CI.marcas[c.g.clave] }));
+  celdas.forEach(c => { CI.marcas[c.g.clave] = { estado, usuario: usuarioActual.usuarioCorto, fecha: '' }; encolarCierre_(c, estado); });
+  avisoCierre_(texto, true); pintarCierre();
+}
+function deshacerCierre_() {
+  (CI.deshacer || []).forEach(c => { CI.marcas[c.g.clave] = c.antes || { estado: '' }; encolarCierre_(c, (c.antes || {}).estado || ''); });
+  CI.deshacer = null; avisoCierre_('Listo, quedó como estaba', false); pintarCierre();
+}
+function encolarCierre_(c, estado) { CI.cola[c.g.clave] = { ...c, estado }; clearTimeout(CI.reloj); CI.reloj = setTimeout(guardarCierre_, 1000); }
+async function guardarCierre_() {
+  if (CI.guardando) { CI.reloj = setTimeout(guardarCierre_, 1000); return; }
+  const lote = Object.values(CI.cola).slice(0, 300); if (!lote.length) return;
+  lote.forEach(q => { delete CI.cola[q.g.clave]; });
+  CI.guardando = lote.length; estadoGuardadoCierre_('Guardando...');
+  const r = await llamarBackend('marcarNotasCierre', { marcas: lote.map(q => ({ clave: q.g.clave, estado: q.estado, residenteId: q.r.id, residente: q.r.nombre, programa: q.r.prog, anio: q.r.n, asignatura: nomAsig_(q.g.a), institucion: q.g.inst })) });
+  CI.guardando = 0;
+  if (r.ok) { estadoGuardadoCierre_('Todo guardado'); if (Object.keys(CI.cola).length) guardarCierre_(); return; }
+  // No se guardó: se vuelve a leer del servidor para no mostrar como ingresado algo que no quedó.
+  estadoGuardadoCierre_(''); mostrarMensaje('No se guardó: ' + r.error, 'error'); CI.servidor = null; CI.deshacer = null;
+  document.getElementById('ci-toast').hidden = true; cargarCierre();
+}
+function estadoGuardadoCierre_(t) { document.getElementById('ci-guardado').textContent = t; }
+window.addEventListener('beforeunload', e => { if (CI.guardando || Object.keys(CI.cola).length) { guardarCierre_(); e.preventDefault(); } });
+function avisoCierre_(texto, conDeshacer) {
+  const el = document.getElementById('ci-toast'); el.hidden = false; el.firstElementChild.textContent = texto; el.lastElementChild.hidden = !conDeshacer;
+  clearTimeout(CI.relojAviso); CI.relojAviso = setTimeout(() => { el.hidden = true; }, 7000);
+}
+async function emparejarCierre_(i) {
+  const sel = document.getElementById('ci-eq-' + i), nombre = nomAsig_(CI.dudosas[i]), asignatura = sel.value; if (!asignatura) return;
+  sel.disabled = true;
+  const r = await llamarBackend('emparejarNotaCierre', { programa: CI.prog, nombre, asignaturas: [asignatura] });
+  if (!r.ok) { sel.disabled = false; sel.value = ''; mostrarMensaje('No se guardó: ' + r.error, 'error'); return; }
+  CI.equiv[claveEquivCierre_(CI.prog, nombre)] = [asignatura]; mostrarMensaje('Guardado: ' + nombre + ' es ' + asignatura + '.', 'ok'); rearmarCierre_();
+}
+function subNotas_(v) {
+  document.getElementById('nt-sub-soportes').style.display = v === 'cierre' ? 'none' : 'block';
+  document.getElementById('nt-sub-cierre').style.display = v === 'cierre' ? 'block' : 'none';
+  document.getElementById('nt-st-soportes').setAttribute('aria-pressed', v !== 'cierre'); document.getElementById('nt-st-cierre').setAttribute('aria-pressed', v === 'cierre');
+  if (v === 'cierre') cargarCierre();
 }
 
 // ============================================================
