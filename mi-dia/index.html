@@ -614,7 +614,7 @@ function entrar_() {
 }
 
 // El navegador puede guardar la página unos minutos después de publicar otra: si hay una más nueva, lo avisa.
-const VERSION_PAGINA = 'dc18093db1';
+const VERSION_PAGINA = 'b10268894b';
 async function buscarVersion_() {
   try {
     const r = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' });
@@ -1591,7 +1591,12 @@ function pasosNuevos_() {
   const reparto = !$('reparto').hidden && MD.datos.version >= SERVIDOR_MI_DIA && { ver: '#reparto', titulo: 'Programas de cada coordinadora', texto: 'Los programas ya están repartidos entre ' + esc(listaNombres_(['ti'].concat(otrasCoordinadoras_().map(p => primerNombre(p.nombre))))) + '. En Mi día te llegan solo los campos negados y las cartas de los tuyos.', extra: lista('En Gestión Operativa <strong>sigues viendo todos</strong>.', 'Si un programa cambia de coordinadora, ábrelo aquí y elige de quién es.') };
   const v = versionGuia_();
   const uso = jefe && MD.datos.version >= SERVIDOR_MI_DIA && { ver: '#pestanas a[href="#tablero"]', titulo: 'Uso del portal de residentes', texto: 'En Mi tablero ves cuántas veces entran los residentes a consultar sus rotaciones, día por día, y cuántos lo usan.', extra: lista('Son solo cantidades de los <strong>últimos 30 días</strong>.') };
-  if (v >= 2) return [v < 3 && notas, v < 5 && reparto, uso].filter(Boolean);
+  const color = (c, t) => '<span class="chip ' + c + '">' + t + '</span>';
+  const cierre = usuarioActual.areas.includes('clinicos') && tieneConsejo_() && MD.datos.version >= SERVIDOR_MI_DIA && [
+    { ver: '#areas .area:first-child', titulo: 'Notas para el cierre de año', texto: 'En Posgrados Clínicos, el Dashboard muestra cuántas notas faltan para cerrar el año académico. Toca un indicador para ver la lista.', extra: '<div class="guia-colores">' + color('amarillo', 'Por ingresar') + color('rojo', 'Pendiente') + color('verde', 'Ingresada') + '</div>' + lista('<strong>Por ingresar</strong>: el residente ya subió la nota.', '<strong>Pendiente</strong>: terminó la rotación y no la ha subido.', '<strong>Ingresada</strong>: una coordinadora ya la pasó al sistema académico.') },
+    { ver: '#areas .area:first-child', titulo: 'Cómo marcar una nota ingresada', texto: 'En la pestaña Notas, entra a <strong>Cierre de año</strong>.', extra: lista('Elige el programa y el año, y abre el residente. Ves cada materia con su institución y sus meses.', 'Cuando la nota esté en el sistema académico, toca <strong>Marcar ingresada</strong>. Si te equivocas, toca Deshacer.', 'En <strong>Cuadro por meses</strong> ves lo mismo mes a mes, con el color de cada nota.', 'Humanidades e investigación se marcan en cada residente.', '<strong>Por revisar</strong> avisa lo que no coincide entre el cuadro y la malla.') }
+  ];
+  if (v >= 2) return [v < 3 && notas, v < 5 && reparto, v < 6 && uso].concat(v < 7 && cierre || []).filter(Boolean);
   return [
     { ver: '#form-linea', titulo: 'Agrega tareas en una línea', texto: 'Escribe como hablas: «' + esc(ejemploLinea_()) + '». La página entiende para quién y para cuándo, y te muestra cómo queda antes de guardar.', extra: lista('Si pegas una lista, se crea <strong>una tarea por renglón</strong>.', 'Entiende «mañana», «el lunes», «15 de febrero», «en 3 días» y «urgente».', 'El botón Nueva tarea sigue ahí para las que llevan más detalles.') },
     usuarioActual.areas.includes('clinicos') && !jefe && { ver: '#tareas', titulo: 'Tareas que salen solas de Gestión Operativa', texto: asistente ? 'Los campos por confirmar y la movilidad de tus programas te llegan aquí, una tarjeta por mes.' : 'Los campos negados por reasignar y las cartas de aval te llegan aquí, sin que nadie tenga que anotarlos.', extra: lista('Ábrela para ver el detalle' + (asistente ? ', centro por centro.' : '.'), 'No se completa a mano: <strong>desaparece sola</strong> cuando lo resuelves en Gestión Operativa.') },
@@ -1602,10 +1607,10 @@ function pasosNuevos_() {
     reparto, notas,
     MD.datos.carga && { ver: '#carga', titulo: 'Cómo va el equipo', texto: 'Ábrelo para ver cuántas tareas tiene cada persona, cuántas están vencidas y cuántas esperan respuesta. Son solo cantidades: no se ve cuáles son.' + (jefe ? '' : ' Cuando se active para todas, lo verá solo Laura.') },
     uso
-  ].filter(Boolean);
+  ].concat(cierre || []).filter(Boolean);
 }
-// Hasta qué versión de la guía vio esta persona: 0 ninguna, 1 la primera, 2 mejoras, 3 Para no olvidar, 4 y 5 programas, 6 uso del portal de residentes.
-const SERVIDOR_MI_DIA = 7;   // la VERSION_MI_DIA_ de MiDia.gs que esta página necesita
+// Hasta qué versión de la guía vio esta persona: 0 ninguna, 1 la primera, 2 mejoras, 3 Para no olvidar, 4 y 5 programas, 6 uso del portal de residentes, 7 notas para el cierre de año.
+const SERVIDOR_MI_DIA = 8;   // la VERSION_MI_DIA_ de MiDia.gs que esta página necesita
 const versionGuia_ = () => (MD.datos.guiaVersion !== undefined ? MD.datos.guiaVersion : MD.datos.guiaSoloNotas ? 2 : MD.datos.guiaSoloNuevo ? 1 : 0);
 // La guía completa lleva los pasos nuevos después del de crear tareas, y reemplaza el de tablero o semana.
 function pasosDeHoy_() {
