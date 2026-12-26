@@ -474,7 +474,7 @@
   .ci-m th.ci-nom { position:sticky; left:0; z-index:1; background:#fff; min-width:170px; max-width:200px; } .ci-m tbody th.ci-nom { vertical-align:middle; font-weight:500; color:#1c2433; }
   .ci-m td { padding:0; vertical-align:top; } .ci-m td.ci-vac { text-align:center; vertical-align:middle; color:#b3bccb; }
   .ci-chip { border-radius:7px; margin-bottom:3px; overflow:hidden; max-width:150px; } .ci-chip button { display:block; width:100%; background:none; color:inherit; border-radius:0; padding:5px 7px; text-align:left; font-size:12.5px; min-height:36px; }
-  .ci-chip button:disabled { cursor:default; } .ci-chip b { font-weight:600; } #ci-cont .ci-chip small { color:inherit; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .ci-chip button:disabled { cursor:default; } .ci-chip b { display:block; font-weight:600; line-height:1.2; } .ci-chip button > span { display:block; margin-top:2px; } #ci-cont .ci-chip small { color:inherit; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .ci-chip .ci-ver { min-height:26px; padding:2px 7px 5px; text-decoration:underline; }
   .ci-ing { background:var(--gestionado-bg); color:var(--gestionado-tx); } .ci-lista { background:var(--pendiente-bg); color:var(--pendiente-tx); } .ci-pend { background:var(--cambio-bg); color:var(--cambio-tx); }
   .ci-curso { background:var(--confirmado-bg,#BDD7EE); color:var(--confirmado-tx,#1F4E79); } .ci-prox, .ci-na { background:#f1f3f6; color:#55617a; }
@@ -965,7 +965,7 @@
       <div id="nt-lista"><div style="text-align:center; color:#888; padding:20px;">⏳ Cargando...</div></div>
       </div>
       <div id="nt-sub-cierre" style="display:none;">
-        <div class="ci-arriba"><label>Año académico <select id="ci-anio" onchange="anioCierre_(this.value)"></select></label><button class="btn-secundario btn-pequeno" onclick="cargarCierre(true)">🔄 Actualizar desde Drive</button><span id="ci-guardado" role="status"></span></div>
+        <div class="ci-arriba"><label>Año académico <select id="ci-anio" onchange="anioCierre_(this.value)"></select></label><button class="btn-secundario btn-pequeno" onclick="cargarCierre(true)">🔄 Actualizar cuadro y notas</button><span id="ci-guardado" role="status"></span></div>
         <div id="ci-aviso"></div>
         <div class="ci-kpis" id="ci-kpis"></div>
         <div class="ci-dos">
@@ -2819,7 +2819,7 @@ function soportesPorId_(drive) {
     const d = idx[idKeyG_(res.split('_').pop())] = idx[idKeyG_(res.split('_').pop())] || {};
     Object.keys(drive[prog][res] || {}).forEach(k => {
       const m = k.match(/^(\d{4})-(\d{2})_/), c = drive[prog][res][k] || {};
-      if (m && c.nota) (d[Number(m[1]) * 12 + Number(m[2]) - 1] = d[Number(m[1]) * 12 + Number(m[2]) - 1] || []).push({ programa: prog, residente: res, rotacion: k, coord: !!c.notaCoord });
+      if (m && c.nota) (d[Number(m[1]) * 12 + Number(m[2]) - 1] = d[Number(m[1]) * 12 + Number(m[2]) - 1] || []).push({ programa: prog, residente: res, rotacion: k, coord: !!c.notaCoord, camp: nomCierre_(k.slice(8)) });
     });
   }));
   return idx;
@@ -2855,11 +2855,16 @@ function armarCierre_(filasCuadro, base, drive, hoy) {
         const k = a + '|' + nomCierre_(f.camp);
         const g = y.notas[k] = y.notas[k] || { a, inst: f.camp, meses: [], pide: false, sop: [] };
         g.meses.push(f.abs); g.pide = g.pide || f.pide;
-        (((idx[id] || {})[f.abs]) || []).forEach(s => g.sop.push(s));
+        // La nota se reconoce por mes e institución, igual que en el portal: si el cuadro cambió de orden, no se le asigna a otra rotación.
+        (((idx[id] || {})[f.abs]) || []).filter(s => s.camp === nomCierre_(saneaG_(f.camp))).forEach(s => { s.usada = true; g.sop.push(s); });
         total[a] = (total[a] || 0) + 1;
         if (as && as.length > 1) compartida[a] = true;
       });
     });
+    Object.keys(idx[id] || {}).forEach(abs => idx[id][abs].forEach(s => {
+      const y = anios[nDe(Number(abs))];
+      if (!s.usada && y) y.avisos.push('Hay una nota subida de ' + s.camp + ' en ' + textoMesG_(Number(abs)) + ', pero el cuadro ya no tiene esa institución en ese mes. Revisen a qué rotación corresponde.');
+    }));
     const cred = {}; (malla || []).flat().forEach(x => { cred[x.a] = x; });
     // Una rotación partida por el cambio de año (junio y julio) es una sola nota y cierra en el año en que termina.
     Object.keys(anios).forEach(n => {
@@ -2913,6 +2918,7 @@ function estadoCierre_(g, hoy) {
 }
 
 async function cargarCierre(forzar) {
+  if (forzar) cacheHistoricoCompleto = [];   // vuelve a leer también el cuadro, no solo Drive
   if (!NT.filasCsv || !NT.drive || forzar) await cargarNotasGrado(forzar);
   if (!NT.filasCsv || !NT.drive) { document.getElementById('ci-cont').innerHTML = '<p class="ci-pie">No se pudo consultar el cuadro o Drive. <button class="btn-secundario" onclick="cargarCierre(true)">Reintentar</button></p>'; return; }
   if (!CI.servidor || forzar) {
@@ -2954,6 +2960,15 @@ const segCierre_ = (ops, val, fn) => '<span class="ci-seg">' + ops.map(([v, t]) 
 const rangoMeses_ = g => { const m = g.meses.slice().sort((a, b) => a - b); return m.map(x => textoMesG_(x).slice(0, 3)).join(', ') + (m.length ? ' ' + Math.floor(m[m.length - 1] / 12) : ''); };
 const nomAsig_ = a => a.replace(/^\?/, '');
 
+// Lo que ya se marcó como ingresado y salió del cuadro (otra institución u otra materia) no se pierde: queda por revisar.
+function avisosDe_(r) {
+  const k = [idKeyG_(r.id), nomCierre_(r.prog), r.n, ''].join('|'), hay = {};
+  r.notas.forEach(g => { hay[g.clave] = true; });
+  return r.avisos.concat(Object.keys(CI.marcas).filter(c => c.indexOf(k) === 0 && !hay[c] && CI.marcas[c].estado === 'Ingresada').map(c => {
+    const p = c.split('|'); return p[3] + (p[4] ? ' en ' + p[4] : '') + ': la marcaron como ingresada, pero ya no está así en el cuadro.';
+  }));
+}
+
 function pintarCierre() {
   const hoy = hoyAbsG_(), delAnio = CI.residentes.filter(r => r.acad === CI.anio);
   const mios = delAnio.filter(r => CI.quien === 'todos' || esDeAnaCierre_(r.prog) === (CI.quien === 'ana'));
@@ -2972,7 +2987,7 @@ function pintarCierre() {
   $('ci-progs').scrollTop = y;
   $('ci-psel').innerHTML = progs.map((p, i) => `<option value="${i}" ${p === CI.prog ? 'selected' : ''}>${esc(progBonito_(p))} (faltan ${contarCierre_(mios.filter(r => r.prog === p)).falta})</option>`).join('');
   CI.progs = progs;
-  const rs = mios.filter(r => r.prog === CI.prog), av = rs.reduce((a, r) => a + r.avisos.length + r.notas.filter(g => g.dudosa).length, 0);
+  const rs = mios.filter(r => r.prog === CI.prog), av = rs.reduce((a, r) => a + avisosDe_(r).length + r.notas.filter(g => g.dudosa).length, 0);
   $('ci-vista').innerHTML = segCierre_([['cuadro', 'Cuadro'], ['lista', 'Lista'], ['rev', 'Por revisar' + (av ? ' (' + av + ')' : '')]], CI.vista, 'vistaCierre_');
   $('ci-tit').textContent = CI.vista === 'lista' ? (CI.quien === 'todos' ? 'Todos los programas' : CI.quien === 'ana' ? 'Programas de Ana' : 'Programas de Sara') : progBonito_(CI.prog);
   const guarda = [...document.querySelectorAll('#ci-cont .ci-scroll')].map(e => e.scrollLeft);
@@ -3005,7 +3020,8 @@ function pintarCuadroCierre_(rs, hoy) {
 function chipCierre_(r, g, hoy, puede) {
   const e = estadoCierre_(g, hoy), m = CI.marcas[g.clave] || {}, i = CI.celdas.push({ r, g }) - 1;
   const titulo = [nomAsig_(g.a), g.inst, rangoMeses_(g), m.usuario ? ESTADO_CIERRE[e] + ' por ' + m.usuario + ', ' + String(m.fecha || '').slice(0, 10) : ''].filter(Boolean).join(' · ');
-  return `<div class="ci-chip ci-${e}"><button ${puede ? '' : 'disabled'} title="${esc(titulo)}" onclick="celdaCierre_(${i})"><b>${ESTADO_CIERRE[e]}</b>${g.inst ? `<small>${esc(g.inst)}</small><small>${esc(rangoMeses_(g))}</small>` : ''}</button>${g.sop.length ? `<button class="ci-ver" onclick="verNotaCierre_(${i})" aria-label="Ver la nota de ${esc(nomAsig_(g.a))}">Ver nota</button>` : ''}</div>`;
+  const materia = CI.vista === 'cuadro' ? `<b>${esc(nomAsig_(g.a))}</b><span>${ESTADO_CIERRE[e]}</span>` : `<b>${ESTADO_CIERRE[e]}</b>`;
+  return `<div class="ci-chip ci-${e}"><button ${puede ? '' : 'disabled'} title="${esc(titulo)}" onclick="celdaCierre_(${i})">${materia}${g.inst ? `<small>${esc(g.inst)}</small><small>${esc(rangoMeses_(g))}</small>` : ''}</button>${g.sop.length ? `<button class="ci-ver" onclick="verNotaCierre_(${i})" aria-label="Ver la nota de ${esc(nomAsig_(g.a))}">Ver nota</button>` : ''}</div>`;
 }
 
 function filasListaCierre_(mios, hoy) {
@@ -3036,7 +3052,7 @@ function pintarRevisarCierre_(rs) {
   rs.forEach(r => r.notas.filter(g => g.dudosa).forEach(g => { (dud[g.a] = dud[g.a] || []).push(r); }));
   CI.dudosas = Object.keys(dud);
   const ops = malla ? malla.map((y, i) => `<optgroup label="Año ${i + 1}">${y.filter(x => !x.propia).map(x => `<option>${esc(x.a)}</option>`).join('')}</optgroup>`).join('') : '';
-  const con = rs.filter(r => r.avisos.length).sort((a, b) => a.n - b.n || a.nombre.localeCompare(b.nombre, 'es'));
+  const con = rs.map(r => ({ ...r, avisos: avisosDe_(r) })).filter(r => r.avisos.length).sort((a, b) => a.n - b.n || a.nombre.localeCompare(b.nombre, 'es'));
   document.getElementById('ci-cont').innerHTML =
     (CI.dudosas.length ? `<h3>Nombres del cuadro que no están en la malla</h3><p class="ci-pie">Elige a qué asignatura corresponde. Se guarda y no se vuelve a preguntar.</p>${CI.dudosas.map((a, i) => `<div class="ci-eq"><span><b>${esc(nomAsig_(a))}</b><small>${esc([...new Set(dud[a].map(r => nombrePropioDb_(r.nombre)))].join(', '))}</small></span>
       <select id="ci-eq-${i}" ${puede && malla ? '' : 'disabled'} onchange="emparejarCierre_(${i})"><option value="">Elegir asignatura</option>${ops}</select></div>`).join('')}` : '') +
