@@ -43,6 +43,9 @@ const LAMINAS_SARA = [
   { cap: 2, titulo: 'El cuadro de un programa', texto: 'Letra <b>roja</b>: pendiente o con cambio. <b>Negra</b>: confirmada. <b>Morada</b>: negada.', foto: 'cuadro',
     pasos: [['Escribe el programa.', 1], ['Escribe el año en que empieza. Para julio de 2026 a junio de 2027 es 2026.', 2], ['Carga la cuadrícula.', 3], ['Haz clic en un mes para verlo o cambiarlo.', 4], ['El lápiz es para corregir los datos del residente.', 5]],
     mas: 'También puedes copiar rotaciones, dejar notas del programa y bajar o subir el cuadro en Excel.' },
+  { cap: 2, tipo: 'piezas', titulo: 'Si es electiva, escribe ELECTIVA primero', texto: 'En el nombre de la rotación, la palabra <b>ELECTIVA</b> va siempre antes. Así el sistema sabe qué nota es cuando cierras el año.', piezas: [
+    ['Así sí', 1, 'ELECTIVA CIRUGIA VASCULAR', 'Se reconoce como la electiva del residente.'], ['Así no', 0, 'CIRUGIA VASCULAR', 'Parece otra asignatura, y la electiva queda como si faltara.'],
+    ['Cuándo', 1, 'Desde que la programas', 'Si corriges el nombre cuando ya está confirmada, a la asistente y al residente les llega como un cambio.']] },
   { cap: 2, titulo: 'Cambiar una rotación ya confirmada', texto: 'Haz clic en el mes, dentro del cuadro.', foto: 'celda',
     pasos: [['Quita el centro con la X y busca el nuevo.', 1], ['Cambia el nombre solo si también es otra rotación.', 2], ['Aquí escribes lo que solo ve el equipo.', 3], ['Esto <b>sí lo lee el residente</b> en su portal.', 4], ['Guarda los cambios.', 5]],
     solo: 'Le avisa a la asistente que cancele en un centro y pida en el otro, y le escribe al residente.' },

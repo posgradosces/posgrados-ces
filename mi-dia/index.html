@@ -634,7 +634,7 @@ function entrar_() {
 }
 
 // El navegador puede guardar la página unos minutos después de publicar otra: si hay una más nueva, lo avisa.
-const VERSION_PAGINA = 'd81f3c60b4';
+const VERSION_PAGINA = 'e2a7095bc6';
 async function buscarVersion_() {
   try {
     const r = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' });
@@ -1722,7 +1722,20 @@ function pasosDeHoy_() {
 // hasta que la termine; "Seguir después" la cierra por esa sesión y la próxima vez abre donde iba. En PRESENTACION_MENU está quien la puede abrir cuando quiera, y cuál ve.
 const PRESENTACION_PARA = ['Sara', 'Laura'], PRESENTACION_MENU = { Sara: 'Sara', Laura: 'Laura', Ana: 'Sara' }, PRESENTACION_VERSION = '1';
 const clavePresentacion_ = () => 'presentacionMiDia' + PRESENTACION_VERSION + '_' + usuarioActual.usuarioCorto;
-const vaPresentacion_ = () => { try { return localStorage.getItem(clavePresentacion_()) || '0'; } catch (e) { return 'lista'; } };   // número de lámina, o "lista"
+// Lámina agregada después: a quien ya la había pasado, o ya había terminado, la presentación le abre ahí una sola vez.
+const LAMINA_NUEVA_ = { Sara: { id: 'electiva', i: 13 } };
+const vaPresentacion_ = () => {   // número de lámina, o "lista"
+  try {
+    const v = localStorage.getItem(clavePresentacion_()) || '0', nueva = LAMINA_NUEVA_[usuarioActual.usuarioCorto];
+    if (!nueva) return v;
+    const vista = 'presentacionNueva_' + nueva.id + '_' + usuarioActual.usuarioCorto;
+    if (localStorage.getItem(vista)) return v;
+    localStorage.setItem(vista, 'si');
+    if (v !== 'lista' && Number(v) < nueva.i) return v;
+    guardarPresentacion_(String(nueva.i));
+    return String(nueva.i);
+  } catch (e) { return 'lista'; }
+};
 const guardarPresentacion_ = v => { try { localStorage.setItem(clavePresentacion_(), v); } catch (e) {} };
 const faltaPresentacion_ = () => PRESENTACION_PARA.includes(usuarioActual.usuarioCorto) && vaPresentacion_() !== 'lista';
 function abrirPresentacion_(repaso) {
@@ -1739,7 +1752,7 @@ function abrirPresentacion_(repaso) {
   };
   if (window.PresentacionSistema) { abrir(); return; }
   const e = document.createElement('script');
-  e.src = 'presentacion.js?v=' + PRESENTACION_VERSION + '.3'; e.onload = abrir;
+  e.src = 'presentacion.js?v=' + PRESENTACION_VERSION + '.4'; e.onload = abrir;
   e.onerror = () => { e.remove(); if (repaso) mostrarMensaje('No se pudo abrir. Revisa tu conexión e inténtalo de nuevo.'); };
   document.head.append(e);
 }
