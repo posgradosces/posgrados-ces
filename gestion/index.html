@@ -4554,16 +4554,23 @@ function normalizarTextoPrograma(texto) {
   return String(texto || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
 }
 
+// El cuadro usa nombres cortos ("CIRUGIA PLASTICA") y la lista, los largos ("Cirugía plástica, Reconstructiva
+// y Estética"): basta con que el nombre largo empiece por el corto, en palabras completas.
+function esProgramaDeEliana(programa) {
+  const limpio = t => normalizarTextoPrograma(t).replace(/,/g, ' ').replace(/\s+/g, ' ').trim();
+  const corto = limpio(programa);
+  return !!corto && PROGRAMAS_ELIANA.some(x => (limpio(x) + ' ').startsWith(corto + ' '));
+}
+
 function aplicarFiltroAsistente() {
   const valor = document.getElementById('go-filtro-asistente').value;
-  const elianaNorm = PROGRAMAS_ELIANA.map(normalizarTextoPrograma);
 
   if (!valor) {
     seleccionesMulti['go-filtro-programa'] = [];
   } else if (valor === 'Eliana') {
-    seleccionesMulti['go-filtro-programa'] = listaProgramasConocidos.filter(p => elianaNorm.includes(normalizarTextoPrograma(p)));
+    seleccionesMulti['go-filtro-programa'] = listaProgramasConocidos.filter(p => esProgramaDeEliana(p));
   } else if (valor === 'Jeimy') {
-    seleccionesMulti['go-filtro-programa'] = listaProgramasConocidos.filter(p => !elianaNorm.includes(normalizarTextoPrograma(p)));
+    seleccionesMulti['go-filtro-programa'] = listaProgramasConocidos.filter(p => !esProgramaDeEliana(p));
   }
   renderizarChips('go-filtro-programa');
   aplicarFiltrosGestion();
