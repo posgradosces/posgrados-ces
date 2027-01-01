@@ -2780,7 +2780,7 @@ const ESTADO_CIERRE = { ing: 'Ingresada', lista: 'Por ingresar', pend: 'Pendient
 function nomCierre_(t) {
   return String(t || '').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Z0-9]+/g, ' ').replace(/ DRA? .*$/, '').trim();
 }
-// Asignaturas que hoy se ingresan como UNA sola nota aunque se hagan en varias instituciones (Ana, 1 ene 2027).
+// Asignaturas con nombres distintos en la malla que hoy se ingresan como UNA sola nota (Ana, 1 ene 2027).
 // Cirugía plástica: cirugía general son 30 créditos. Con el nuevo registro calificado serán tres notas: ahí se quita esta línea.
 const CONSOLIDA_CIERRE = { 'CIRUGIA PLASTICA': { 'Cirugía General': ['Cirugía General I', 'Cirugía General II', 'Cirugía General III'] } };
 function consolidada_(prog, a) {
@@ -2892,14 +2892,14 @@ function armarCierre_(filasCuadro, base, drive, hoy) {
       const cancelada = /\bCANCELAD[OA]\b/.test(nomCierre_(f.rot));
       y.meses++;
       (as || ['?' + (f.rot || 'Sin nombre de rotación')]).forEach(a => {
-        const una = !!consolidada_(prog, a), k = a + '|' + (una ? '' : nomCierre_(inst));
+        const una = a[0] !== '?', k = a + '|' + (una ? '' : nomCierre_(inst));   // una asignatura de la malla es una sola nota
         const g = y.notas[k] = y.notas[k] || { a, inst: una ? '' : inst, antes: [], cancelada: true, meses: [], pide: false, sop: [], partes: una ? [] : null };
         g.meses.push(f.abs); g.pide = g.pide || f.pide; g.cancelada = g.cancelada && cancelada; g.antes.push(as && as.length === 1 ? antes : []);
         let p = null;
         if (una) {
-          p = g.partes.find(x => nomCierre_(x.inst) === nomCierre_(f.camp));
-          if (!p) g.partes.push(p = { a, inst: f.camp, meses: [], pide: false, sop: [] });
-          p.meses.push(f.abs); p.pide = p.pide || f.pide;
+          p = g.partes.find(x => nomCierre_(x.inst) === nomCierre_(inst));
+          if (!p) g.partes.push(p = { a, inst, meses: [], pide: false, sop: [], antes: [] });
+          p.meses.push(f.abs); p.antes.push(as.length === 1 ? antes : []); p.pide = p.pide || f.pide;
         }
         // La nota se reconoce por mes e institución, igual que en el portal: si el cuadro cambió de orden, no se le asigna a otra rotación.
         (((idx[id] || {})[f.abs]) || []).filter(s => s.camp === nomCierre_(saneaG_(f.camp))).forEach(s => { s.usada = true; g.sop.push(s); if (p) p.sop.push(s); });
@@ -2920,7 +2920,7 @@ function armarCierre_(filasCuadro, base, drive, hoy) {
         const g = y.notas[k], h = sig.notas[k];
         if (h && cred[g.a] && Math.max(...g.meses) === sig.desde - 1 && Math.min(...h.meses) === sig.desde && g.meses.length + h.meses.length <= cred[g.a].cred / 5) {
           h.meses = g.meses.concat(h.meses); h.antes = g.antes.concat(h.antes); h.cancelada = h.cancelada && g.cancelada; h.sop = g.sop.concat(h.sop); h.pide = h.pide || g.pide;
-          if (g.partes) h.partes = g.partes.filter(p => !h.partes.some(q => { const es = nomCierre_(q.inst) === nomCierre_(p.inst); if (es) { q.meses = p.meses.concat(q.meses); q.sop = p.sop.concat(q.sop); q.pide = q.pide || p.pide; } return es; })).concat(h.partes);
+          if (g.partes) h.partes = g.partes.filter(p => !h.partes.some(q => { const es = nomCierre_(q.inst) === nomCierre_(p.inst); if (es) { q.meses = p.meses.concat(q.meses); q.antes = p.antes.concat(q.antes); q.sop = p.sop.concat(q.sop); q.pide = q.pide || p.pide; } return es; })).concat(h.partes);
           delete y.notas[k];
         }
       });
@@ -2932,6 +2932,8 @@ function armarCierre_(filasCuadro, base, drive, hoy) {
       ((malla || [])[y.n - 1] || []).forEach(x => { if (x.propia) y.notas[x.a + '|'] = { a: x.a, inst: '', meses: [], sop: [], propia: true, pide: true }; });
       const notas = Object.values(y.notas).map(g => {
         const pre = [id, nomCierre_(prog), y.n].join('|') + '|', est = k => (CI.marcas[k] || {}).estado;
+        // Con una sola institución se muestra como una nota corriente. Si la habían marcado cuando eran varias, sigue marcada.
+        if (g.partes && g.partes.length === 1) { const p = g.partes[0]; g = { ...g, inst: p.inst, antes: p.antes.map(c => [...c, nomCierre_(g.a) + '|']), partes: null }; }
         let clave = pre + nomCierre_(g.a) + '|' + nomCierre_(g.inst);
         // Si la marcaron cuando el cuadro aún no estaba emparejado con la malla, esa marca sigue valiendo.
         if (!g.partes && !g.propia && !est(clave)) {
@@ -2940,8 +2942,11 @@ function armarCierre_(filasCuadro, base, drive, hoy) {
         }
         if (g.partes) {
           // viejas: claves con las que se pudo marcar antes de unirla, para no perder esas marcas
-          const nombres = [g.a, ...CONSOLIDA_CIERRE[nomCierre_(prog)][g.a]];
-          g.partes.forEach(p => { p.ult = Math.max(...p.meses); p.clave = clave + nomCierre_(p.inst); p.viejas = nombres.map(a => [id, nomCierre_(prog), y.n, nomCierre_(a), nomCierre_(p.inst)].join('|')); });
+          const nombres = [g.a, ...((CONSOLIDA_CIERRE[nomCierre_(prog)] || {})[g.a] || [])];
+          g.partes.forEach(p => {
+            p.ult = Math.max(...p.meses); p.clave = clave + nomCierre_(p.inst);
+            p.viejas = [...new Set([...nombres.map(a => nomCierre_(a) + '|' + nomCierre_(p.inst)), ...p.antes.flat()])].map(x => pre + x);
+          });
           g.partes.sort((a, b) => a.ult - b.ult); g.inst = g.partes.map(p => p.inst).join(', ');
         }
         return { ...g, clave, ult: g.meses.length ? Math.max(...g.meses) : null, dudosa: g.a[0] === '?' };
@@ -2974,9 +2979,12 @@ function estadoCierre_(g, hoy) {
   if (m && m.estado === 'No aplica') return 'na';
   if (g.propia) return 'pend';
   if (g.partes) {   // una sola nota de varias instituciones: está lista cuando subieron la de cada una
-    if (g.partes.every(marcadaAntes_)) return 'ing';
-    const es = g.partes.map(p => estadoCierre_(p, hoy));
-    return ['pend', 'curso', 'prox', 'lista'].find(e => es.includes(e));
+    const es = g.partes.map(p => marcadaAntes_(p) ? 'ing' : estadoCierre_(p, hoy));
+    if (es.every(e => e === 'na')) return 'na';
+    if (es.every(e => e === 'ing' || e === 'na')) return 'ing';
+    if (es.includes('pend')) return 'pend';
+    if (es.includes('curso') || es.includes('prox')) return Math.min(...g.meses) <= hoy ? 'curso' : 'prox';
+    return 'lista';
   }
   if (g.cancelada && !g.sop.length) return 'prox';
   if (g.ult > hoy) return g.meses.includes(hoy) ? 'curso' : 'prox';
@@ -3130,10 +3138,12 @@ function pintarMesesCierre_(rs, hoy) {
   document.getElementById('ci-cont').innerHTML = cabeceraCierre_(ns, listas, puede) + cuadros.join('') + `<p class="ci-pie">Toca una casilla para ver la nota o marcarla.</p>` + leyendaCierre_();
 }
 function elegirCierre_(k) { CI.sel = CI.sel === k ? '' : k; pintarCierre(); }
+const credCierre_ = (r, a) => ((mallaDe_(r.prog) || []).flat().find(x => x.a === a) || {}).cred || 0;
+const detalleCierre_ = (r, g) => { const c = credCierre_(r, g.a); return [c ? c + (c === 1 ? ' crédito' : ' créditos') + (g.propia || c < 5 ? '' : ', ' + mesesTxt_(c / 5)) : '', g.partes ? 'una sola nota de ' + g.partes.length + ' instituciones' : ''].filter(Boolean).join(' · '); };
 function notaCierre_(r, g, hoy, puede) {
   const e = estadoVisto_(g, hoy), m = CI.marcas[g.clave] || {}, i = CI.celdas.push({ r, g }) - 1, marcada = e === 'ing' || e === 'na';
   const quien = marcada && m.usuario ? ESTADO_CIERRE[e] + ' por ' + m.usuario + (m.fecha ? ', ' + String(m.fecha).slice(0, 10) : '') : '';
-  return `<div class="ci-n"><span class="ci-mes">${g.propia ? 'Todo el año' : esc(rangoMeses_(g))}</span><span><b>${esc(nomAsig_(g.a))}</b>${g.partes ? partesCierre_(r, g, hoy) : ''}<small>${esc(g.propia ? 'La envía el asesor' : g.partes ? 'Una sola nota por los ' + mesesTxt_(g.meses.length) : g.inst)}${g.dudosa ? ' · sin emparejar con la malla' : ''}${g.cancelada ? ' · cancelada, falta la nueva fecha en el cuadro' : ''}</small></span><span class="ci-est ci-${e}" title="${esc(quien)}">${TXT_CIERRE[e]}</span><span>${verCierre_(g, i)}</span>
+  return `<div class="ci-n"><span class="ci-mes">${g.propia ? 'Todo el año' : g.partes ? `${textoMesG_(Math.min(...g.meses))} a ${textoMesG_(g.ult)}` : esc(rangoMeses_(g))}</span><span><b>${esc(nomAsig_(g.a))}</b><small>${esc([g.propia ? 'La envía el asesor' : g.partes ? '' : g.inst, detalleCierre_(r, g)].filter(Boolean).join(' · '))}${g.dudosa ? ' · sin emparejar con la malla' : ''}${g.cancelada ? ' · cancelada, falta la nueva fecha en el cuadro' : ''}</small>${g.partes ? partesCierre_(r, g, hoy) : ''}</span><span class="ci-est ci-${e}" title="${esc(quien)}">${TXT_CIERRE[e]}</span><span>${verCierre_(g, i)}</span>
     <span class="ci-acc">${!puede ? '' : marcada ? `<button class="ci-plano ci-leve" onclick="celdaCierre_(${i}, '')">Quitar marca</button>` : `<button class="ci-plano ci-leve" onclick="celdaCierre_(${i}, 'No aplica')">No aplica</button>${e === 'prox' ? '' : `<button class="btn-secundario" onclick="celdaCierre_(${i}, 'Ingresada')">Marcar ingresada</button>`}`}</span></div>`;
 }
 // Las instituciones de una nota unida, cada una con su soporte
@@ -3162,11 +3172,11 @@ function pintarListaCierre_(mios, hoy) {
   const grupoMes = g => g.propia ? 'Humanidades e investigación, todo el año' : mesLargoCierre_(g.ult), porMes = {};
   fs.forEach(({ g }) => { porMes[grupoMes(g)] = (porMes[grupoMes(g)] || 0) + 1; });
   document.getElementById('ci-cont').innerHTML = `<div class="ci-tools ci-izq"><b>${txt}: ${fs.length}</b>${fs.length ? '<button class="btn-primario" onclick="excelCierre_()">Descargar Excel</button>' : ''}${CI.filtro ? '<button class="btn-secundario" onclick="filtrarCierre_(\'\')">Ver todo lo que falta</button>' : ''}</div>
-    <div class="ci-scroll"><table class="ci-lst"><thead><tr><th>Residente</th><th>Programa</th><th>Asignatura</th><th>Institución y meses</th><th>Estado</th><th></th></tr></thead><tbody>${ver.map(({ r, g, e }, i) => { const k = CI.celdas.push({ r, g }) - 1, v = estadoVisto_(g, hoy), mes = grupoMes(g), nuevo = !i || grupoMes(ver[i - 1].g) !== mes; return `${nuevo ? `<tr class="ci-gm"><th colspan="6">${esc(mes)} <span>${porMes[mes]} nota${porMes[mes] === 1 ? '' : 's'}</span></th></tr>` : ''}<tr><td>${esc(nombrePropioDb_(r.nombre))}${docCierre_(r.id)}</td><td>${esc(progBonito_(r.prog))}<small>Año ${r.n}</small></td><td>${esc(nomAsig_(g.a))}</td><td>${g.partes ? partesCierre_(r, g, hoy) : `${esc(g.inst || 'La envía el asesor')}<small>${esc(rangoMeses_(g))}</small>`}</td><td><span class="ci-est ci-${v}">${TXT_CIERRE[v]}</span></td><td>${verCierre_(g, k)}${puede ? `<button class="ci-plano" onclick="celdaCierre_(${k}, '${e === 'ing' ? '' : 'Ingresada'}')">${e === 'ing' ? 'Quitar marca' : 'Marcar ingresada'}</button>` : ''}</td></tr>`; }).join('')}</tbody></table></div>${fs.length > 300 ? `<p class="ci-pie">Se ven las primeras 300. El Excel trae las ${fs.length}.</p>` : ''}`;
+    <div class="ci-scroll"><table class="ci-lst"><thead><tr><th>Residente</th><th>Programa</th><th>Asignatura</th><th>Institución y meses</th><th>Estado</th><th></th></tr></thead><tbody>${ver.map(({ r, g, e }, i) => { const k = CI.celdas.push({ r, g }) - 1, v = estadoVisto_(g, hoy), mes = grupoMes(g), nuevo = !i || grupoMes(ver[i - 1].g) !== mes; return `${nuevo ? `<tr class="ci-gm"><th colspan="6">${esc(mes)} <span>${porMes[mes]} nota${porMes[mes] === 1 ? '' : 's'}</span></th></tr>` : ''}<tr><td>${esc(nombrePropioDb_(r.nombre))}${docCierre_(r.id)}</td><td>${esc(progBonito_(r.prog))}<small>Año ${r.n}</small></td><td>${esc(nomAsig_(g.a))}<small>${esc(detalleCierre_(r, g))}</small></td><td>${g.partes ? partesCierre_(r, g, hoy) : `${esc(g.inst || 'La envía el asesor')}<small>${esc(rangoMeses_(g))}</small>`}</td><td><span class="ci-est ci-${v}">${TXT_CIERRE[v]}</span></td><td>${verCierre_(g, k)}${puede ? `<button class="ci-plano" onclick="celdaCierre_(${k}, '${e === 'ing' ? '' : 'Ingresada'}')">${e === 'ing' ? 'Quitar marca' : 'Marcar ingresada'}</button>` : ''}</td></tr>`; }).join('')}</tbody></table></div>${fs.length > 300 ? `<p class="ci-pie">Se ven las primeras 300. El Excel trae las ${fs.length}.</p>` : ''}`;
 }
 function excelCierre_() {
-  const hoy = hoyAbsG_(), ws = XLSX.utils.json_to_sheet(CI.lista.map(({ r, g }) => ({ 'Programa': progBonito_(r.prog), 'Año': r.n, 'Documento': r.id, 'Residente': nombrePropioDb_(r.nombre), 'Asignatura': nomAsig_(g.a), 'Institución': g.inst, 'Meses': rangoMeses_(g), 'Estado': ESTADO_CIERRE[estadoCierre_(g, hoy)] })));
-  ws['!cols'] = [28, 6, 14, 36, 42, 34, 18, 12].map(wch => ({ wch }));
+  const hoy = hoyAbsG_(), ws = XLSX.utils.json_to_sheet(CI.lista.map(({ r, g }) => ({ 'Programa': progBonito_(r.prog), 'Año': r.n, 'Documento': r.id, 'Residente': nombrePropioDb_(r.nombre), 'Asignatura': nomAsig_(g.a), 'Créditos': credCierre_(r, g.a) || '', 'Institución': g.inst, 'Meses': rangoMeses_(g), 'Estado': ESTADO_CIERRE[estadoCierre_(g, hoy)] })));
+  ws['!cols'] = [28, 6, 14, 36, 42, 9, 34, 18, 12].map(wch => ({ wch }));
   const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Notas');
   XLSX.writeFile(wb, 'Cierre_' + CI.anio + '.xlsx');
 }
