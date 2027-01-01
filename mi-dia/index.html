@@ -628,7 +628,7 @@ function entrar_() {
   $('app').hidden = false;
   $('franja-prueba').hidden = !usuarioActual.prueba;
   $('nombre-usuario').innerHTML = esc(usuarioActual.nombre) + '<small>' + esc(usuarioActual.perfilTexto) + '</small>';
-  $('btn-presentacion').hidden = !PRESENTACION_MENU.includes(usuarioActual.usuarioCorto);
+  $('btn-presentacion').hidden = !PRESENTACION_MENU[usuarioActual.usuarioCorto];
   mostrarVista();
   abrirPresentacion_(false);
 }
@@ -1719,8 +1719,8 @@ function pasosDeHoy_() {
 }
 
 // Presentación de todo lo que puede hacer en rotaciones (presentacion.js). A quien está en PRESENTACION_PARA le sale al ingresar
-// hasta que la termine; "Seguir después" la cierra por esa sesión y la próxima vez abre donde iba. En PRESENTACION_MENU está quien la puede abrir cuando quiera.
-const PRESENTACION_PARA = ['Sara'], PRESENTACION_MENU = ['Sara', 'Ana'], PRESENTACION_VERSION = '1';
+// hasta que la termine; "Seguir después" la cierra por esa sesión y la próxima vez abre donde iba. En PRESENTACION_MENU está quien la puede abrir cuando quiera, y cuál ve.
+const PRESENTACION_PARA = ['Sara', 'Laura'], PRESENTACION_MENU = { Sara: 'Sara', Laura: 'Laura', Ana: 'Sara' }, PRESENTACION_VERSION = '1';
 const clavePresentacion_ = () => 'presentacionMiDia' + PRESENTACION_VERSION + '_' + usuarioActual.usuarioCorto;
 const vaPresentacion_ = () => { try { return localStorage.getItem(clavePresentacion_()) || '0'; } catch (e) { return 'lista'; } };   // número de lámina, o "lista"
 const guardarPresentacion_ = v => { try { localStorage.setItem(clavePresentacion_(), v); } catch (e) {} };
@@ -1732,7 +1732,7 @@ function abrirPresentacion_(repaso) {
     if (!usuarioActual || usuarioActual.usuarioCorto !== quien) return;
     $('app').inert = true;
     window.PresentacionSistema.abrir({
-      nombre: primerNombre(usuarioActual.nombre), repaso: !falta, i: falta ? Number(vaPresentacion_()) || 0 : 0,
+      quien: PRESENTACION_MENU[quien], nombre: primerNombre(usuarioActual.nombre), repaso: !falta, i: falta ? Number(vaPresentacion_()) || 0 : 0,
       alMover: i => { if (falta) guardarPresentacion_(String(i)); },
       alCerrar: fin => { $('app').inert = false; if (falta) GU.vista = quien; if (fin && falta) guardarPresentacion_('lista'); else if (falta) sessionStorage.setItem('presentacionLuego', 'si'); window.scrollTo(0, 0); }
     });
