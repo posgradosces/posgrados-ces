@@ -704,6 +704,10 @@ div.hoy{cursor:default}
 .sap a{display:inline-flex;align-items:center;gap:7px;min-height:40px;font-size:14px;font-weight:700;color:var(--az-med)}
 #tour-res .globo{animation:none}
 .vr-hoja .sap{margin-top:12px}
+
+/* coordinación */
+.coord .n{display:block;font-size:14.5px;font-weight:400;line-height:1.35}.coord.ppal .n,.coord.ppal small,.coord.ppal a{font-weight:800;color:var(--az)}
+.coord a{display:inline-flex;align-items:center;min-height:40px;font-size:14px;color:var(--az-med);overflow-wrap:anywhere}
 /* == FIN REDISENO == */
 </style>
 </head>
@@ -1451,7 +1455,7 @@ function renderCrono(cedula) {
       <div id="vr-novedades"></div>
       <div class="cols">
         <div class="col"><div id="vr-hoy"></div><div id="vr-tareas"></div><div id="vr-sigue"></div>
-          <div class="tit"><h2>Accesos rápidos</h2></div><div class="accs">${accesosR_()}</div></div>
+          <div class="tit"><h2>Accesos rápidos</h2></div><div class="accs">${accesosR_()}</div>${coordinacionR_()}</div>
         <div class="col" id="vr-notas-inicio"></div>
       </div>
       <div style="text-align:center"><button class="link-sec" onclick="iniciarTourR_(true)">Ver el recorrido otra vez</button><br><button class="link-sec" onclick="olvidarDispositivo(true)">Olvidar mi documento en este dispositivo</button></div>
@@ -1675,6 +1679,14 @@ const EQUIV_CIERRE = {
   "UCI PEDIATRICA": {"NEFROLOGIA": ["Nefrología Pediátrica"], "NEUMOLOGIA": ["Neumología Pediátrica"], "UCI CARDIOVASCULAR I": ["UCI Cardiovascular Pediátrica"], "UCI CARDIOVASCULAR II": ["UCI Cardiovascular Pediátrica"], "NEUROLOGIA PEDIATRICA NEUROINTENSIVOS": ["Neurología Pediátrica"]},
   "UROLOGIA": {"UROLOGIA GENERAL#4": ["Electiva"], "UROLOGIA I": ["Urología General I"], "UROLOGIA II CLINICA CES": ["Urología General II"], "UROLOGIA FUNCIONAL Y GINECOLOGICA": ["Urología Ginecológica y Funcional"], "ANDROLOGIA": ["Andrología e Infertilidad"]}
 };
+const PROGRAMAS_ANA_CIERRE = ['CIRUGIA PLASTICA', 'DERMATOLOGIA', 'DERMATOPATOLOGIA', 'MEDICINA DE URGENCIAS', 'OFTALMOLOGIA', 'UROLOGIA', 'RADIOLOGIA',
+  'ANESTESIA CARDIOVASCULAR', 'CIRUGIA CARDIOVASCULAR', 'NEUROLOGIA', 'ORTOPEDIA', 'PSIQUIATRIA', 'CARDIOLOGIA', 'HEMODINAMIA', 'ELECTROFISIOLOGIA'];
+const PROGRAMAS_ELIANA = [
+  'Anestesia', 'Anestesia Cardiovascular y Torácica', 'Cirugía general', 'Cirugía Cardiovascular',
+  'Cirugía plástica, Reconstructiva y Estética', 'Dermatología', 'Dermatopatología',
+  'Dolor y Cuidado Paliativo', 'Ginecología y Obstetricia', 'Gastroenterología',
+  'Medicina de urgencias', 'Oftalmología', 'Radiología', 'Urología'
+];
 const CONSOLIDA_CIERRE = { 'CIRUGIA PLASTICA': { 'Cirugía General': ['Cirugía General I', 'Cirugía General II', 'Cirugía General III'] } };
 function nomR_(t) {
   return String(t || '').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Z0-9]+/g, ' ').replace(/ DRA? .*$/, '').trim();
@@ -1898,6 +1910,25 @@ const ACCESOS_R_ = [
   ['carta', 'Carta de presentación', 'Descárgala para tu rotación', 'button', 'abrirCartasR_()']
 ];
 const accesosR_ = () => ACCESOS_R_.map(([i, t, s, tipo, v]) => `<${tipo} class="acc" ${tipo === 'a' ? `href="${escR_(v)}" target="_blank" rel="noopener"` : `onclick="${v}"`}><i>${icR_(i)}</i><span><b>${t}</b><small>${s}</small></span>${icR_(tipo === 'a' ? 'fuera' : 'ir', 17)}</${tipo}>`).join('');
+
+// Coordinadoras y asistentes, con la encargada del programa primero y en negrilla (Ana, 1 ene 2027).
+// PROGRAMAS_ANA_CIERRE y PROGRAMAS_ELIANA se copian de gestion/index.html; los demás son de Sara y de Jeimy.
+const EQUIPO_R_ = {
+  ana: ['Ana María Palacio', 'ampalacior@ces.edu.co'], sara: ['Sara Bedoya', 'sbedoya@ces.edu.co'],
+  eliana: ['Eliana Ramirez', 'earamirez@ces.edu.co'], jeimy: ['Jeimy Saldarriaga', 'jsaldarriagaa@ces.edu.co']
+};
+const esDeAnaR_ = prog => PROGRAMAS_ANA_CIERRE.includes(nomR_(prog)) || /HEMODINAMIA/.test(nomR_(prog));
+// La lista de Eliana trae nombres largos ("Cirugía plástica, Reconstructiva y Estética") y el cuadro, cortos
+const esDeElianaR_ = prog => { const p = nomR_(prog); return !!p && PROGRAMAS_ELIANA.some(x => (nomR_(x) + ' ').replace(',', ' ').startsWith(p + ' ')); };
+function coordinacionR_() {
+  const grupo = (orden, cargo, otra) => orden.map((k, i) => {
+    const [n, c] = EQUIPO_R_[k];
+    return `<div class="lin coord ${i ? '' : 'ppal'}"><span class="tx"><span class="n">${n}</span><small>${i ? otra : cargo}</small><a href="mailto:${c}">${c}</a></span></div>`;
+  }).join('');
+  return '<div class="tit"><h2>Tu coordinación</h2></div><div class="tarj">'
+    + grupo(esDeAnaR_(VR.prog) ? ['ana', 'sara'] : ['sara', 'ana'], 'Tu coordinadora principal', 'Coordinadora')
+    + grupo(esDeElianaR_(VR.prog) ? ['eliana', 'jeimy'] : ['jeimy', 'eliana'], 'Tu asistente encargada', 'Asistente') + '</div>';
+}
 
 function hojaR_(titulo, sub, cuerpo) {
   VR.hojaAbierta = null;
