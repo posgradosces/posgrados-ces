@@ -573,6 +573,142 @@ body::after{content:'';display:block;height:6px;background:linear-gradient(90deg
 .aviso-docs-centro{border-color:var(--cielo)}
 .aviso-docs-centro .ad-ico{background:var(--az)}
 .saludo-b{border-color:#b7d3ee}
+/* == REDISENO RESIDENTES == */
+/* ===== PORTAL CON CUATRO SECCIONES (Ana, 1 ene 2027) ===== */
+.crono-wrap{max-width:1160px;padding:20px 24px 40px}
+.btn-salir{font-size:13px;font-weight:600;color:#fff;border-radius:99px;min-height:40px;padding:0 16px;font-family:inherit}
+.ico{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;display:block}
+#crono-contenido button,#crono-contenido label{font-family:inherit}
+#crono-contenido button:focus-visible,#crono-contenido a:focus-visible,.bt-subir:focus-within{outline:3px solid var(--cielo);outline-offset:2px}
+.vr-sec{display:none}.vr-sec.on{display:flex;flex-direction:column;gap:16px}
+#vr-cumple:empty,#vr-novedades:empty,#vr-hoy:empty,#vr-sigue:empty,#vr-progreso:empty{display:none}
+#vr-tareas,#vr-notas,#vr-meses,#vr-requisitos{display:flex;flex-direction:column;gap:12px}
+.nov{margin:0}#datos-hdr{display:none!important}
+.vr-sec h1{font-size:24px;letter-spacing:-.02em;color:var(--az);line-height:1.2}
+.vr-sec .intro{font-size:14px;line-height:1.5;color:var(--sec);margin-top:5px}
+.tit{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13.5px;color:var(--sec)}
+.tit h2{font-size:16px;color:var(--az)}
+.lnk{background:none;border:0;color:var(--az-med);font-size:13.5px;font-weight:700;text-decoration:underline;cursor:pointer;padding:10px 0 10px 10px;white-space:nowrap}
+.tarj{background:#fff;border:1px solid var(--borde);border-radius:18px;overflow:hidden}
+.tarj .vacio{display:flex;gap:9px;align-items:flex-start;padding:16px;font-size:14px;line-height:1.5;color:var(--sec)}
+.nota-pie{font-size:13px;line-height:1.55;color:var(--sec);margin:0 2px}
+.chip{border:0;font-size:12px;font-weight:700;line-height:1.3;padding:5px 11px;border-radius:99px;white-space:nowrap;flex-shrink:0;background:#e8edf3;color:#4b5768}
+button.chip{cursor:pointer;min-height:36px}
+.chip.ok,.ct.ok{background:#e9f2a8;color:#3d4700}.chip.inc,.ct.inc{background:#ffe2a6;color:#6b3500}
+.chip.sub,.ct.sub{background:#ffd3bf;color:#8a2c05}.chip.cur{background:#cfe3f6;color:#00406f}
+.chip.neg{background:var(--morado);color:#5c2385}
+.tx{flex:1;min-width:0;text-align:left;background:none;border:0;padding:0;color:var(--texto);overflow-wrap:anywhere}
+button.tx{cursor:pointer}
+.tx b{display:block;font-size:14.5px;font-weight:600;line-height:1.35}
+.tx small{display:block;font-size:13px;line-height:1.45;color:var(--sec);margin-top:3px}
+.bt-subir{background:var(--az);color:#fff;border-radius:99px;min-height:44px;padding:0 16px;font-size:14px;font-weight:700;display:flex;align-items:center;gap:7px;flex-shrink:0;cursor:pointer}
+.bt-subir:hover{background:var(--az-med)}
+.bt-subir input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.bt-subir.claro{background:#fff;color:var(--az);border:1px solid var(--borde)}.bt-subir.ocupado{opacity:.6;pointer-events:none}
+.bt-ok{background:none;border:0;min-height:44px;display:flex;align-items:center;gap:7px;font-size:13px;font-weight:700;color:#3d4700;cursor:pointer;flex-shrink:0;padding:0}
+.bt-ok i{background:var(--lima);color:var(--az);border-radius:50%;padding:4px}.bt-ok .ico{stroke-width:3.2}
+.lin{display:flex;align-items:center;gap:12px;padding:12px 16px;border-top:1px solid #e6edf5}
+.tarj>.lin:first-child{border-top:0}
+
+/* saludo sencillo */
+.saludo-b,.saludo-b.madrugada,.saludo-b.manana,.saludo-b.tarde,.saludo-b.noche{background:none;border:0;box-shadow:none;padding:0;margin:0;gap:14px}
+.saludo-b .buho{width:70px;height:72px}
+.saludo-b .hola{font-size:22px;letter-spacing:-.02em}.saludo-b .msg{font-size:14.5px;margin-top:4px}
+.saludo-b.fiesta{padding:16px;margin:0}
+
+.hoy{display:block;width:100%;text-align:left;border:0;background:var(--az);color:#fff;border-radius:20px;padding:20px;cursor:pointer}
+div.hoy{cursor:default}
+.hoy .k{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600;color:var(--lima)}
+.hoy .c{display:block;font-size:26px;font-weight:800;letter-spacing:-.02em;line-height:1.2;margin-top:10px;overflow-wrap:anywhere}
+.hoy .c.largo{font-size:17px}.hoy.vacia .c{font-size:19px}
+.hoy .r{display:block;font-size:15px;line-height:1.45;color:#dbe6f3;margin-top:4px}.hoy .r.ch{font-size:13px;margin-top:8px}
+.hoy .pasos{display:flex;gap:5px;margin-top:16px}.hoy .pasos i{flex:1;height:6px;border-radius:9px;background:#3c5078}.hoy .pasos i.on{background:var(--lima)}
+.hoy .obs{display:block;background:rgba(255,255,255,.12);border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.5;margin-top:12px}
+.fila-sig,.acc{background:#fff;border:1px solid var(--borde);border-radius:18px;padding:14px 16px;display:flex;align-items:center;gap:13px;width:100%;text-align:left;cursor:pointer;color:var(--az);text-decoration:none}
+.fila-sig:hover,.acc:hover{border-color:var(--az-med)}
+.fila-sig>span,.acc>span{flex:1;min-width:0}.fila-sig b,.acc b{display:block;font-size:14px;line-height:1.35}
+.fila-sig small,.acc small{display:block;font-size:13px;line-height:1.4;color:var(--sec);margin-top:2px}
+.fila-sig .ico,.acc>.ico{color:var(--az-med)}
+.acc i{background:var(--az-suave);color:var(--az-med);border-radius:12px;width:40px;height:40px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.accs{display:grid!important;gap:10px!important}
+
+/* notas */
+.vr-anio{display:flex;gap:8px;flex-wrap:wrap}
+.vr-anio button{min-height:44px;padding:0 18px;border-radius:99px;font-size:14px;font-weight:700;border:1px solid var(--borde);background:#fff;color:var(--sec);cursor:pointer}
+.vr-anio button[aria-pressed=true]{background:var(--az);border-color:var(--az);color:#fff}
+.cts{display:flex;gap:8px}.ct{flex:1;min-width:0;border-radius:16px;padding:11px 3px;text-align:center}
+.ct b{display:block;font-size:23px;font-weight:800}.ct span{font-size:11.5px;font-weight:600}.ct.fut{background:#e8edf3;color:#4b5768}
+.asig{padding:15px 16px}.asig h3{font-size:15.5px;line-height:1.3;color:var(--az)}
+.asig .cab{display:flex;align-items:center;gap:12px}.asig>p{font-size:13px;line-height:1.5;color:var(--sec);margin-top:8px}
+.asig .lin{padding:10px 0}.asig .tramos+.lin{border-top:0}
+.tramos{display:flex;gap:5px;margin:13px 0 4px}.tramos i{flex:1;height:8px;border-radius:9px;background:var(--borde)}
+.tramos i.ok{background:#a9bd12}.tramos i.sub{background:#f0a05a}.tramos i.cur{background:#8fbbe0}
+
+/* rotaciones */
+.mes{display:flex;align-items:center;gap:12px;width:100%;padding:12px 16px;background:#fff;border:0;border-bottom:1px solid #e6edf5;text-align:left;color:var(--texto);cursor:pointer}
+.mes:last-child{border-bottom:0}.mes:hover{background:var(--fondo)}
+.mes .m{width:34px;flex-shrink:0;font-size:14px;font-weight:800;color:var(--az-med)}
+.mes .ob{color:#6b3500}
+.mes.hoy{display:flex;border-radius:0;background:var(--az);padding:15px 16px}.mes.hoy .m{color:var(--lima)}.mes.hoy .tx{color:#fff}.mes.hoy small{color:#dbe6f3}
+.mes.vacia{cursor:default;background:#fbfcfe}.mes.vacia .tx b{font-weight:500;color:var(--sec)}
+
+/* grado */
+.avance{background:var(--az);color:#fff;border-radius:20px;padding:20px;font-size:14px}
+.avance>span{color:#dbe6f3}.avance .c{font-size:23px;font-weight:800;letter-spacing:-.02em;line-height:1.25;margin-top:4px}
+.avance .as{display:flex;gap:6px;margin-top:18px;font-size:13px;color:#b9c8dd}.avance .as .on{color:#fff;font-weight:700}
+.avance .as i{display:block;height:10px;border-radius:9px;background:#3c5078;overflow:hidden;margin-bottom:7px}.avance .as s{display:block;height:10px;background:var(--lima)}
+.avance .fe{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 14px;font-size:13px;color:#dbe6f3;border-top:1px solid #3c5078;margin-top:16px;padding-top:13px}
+.req{display:flex;align-items:center;gap:13px;padding:14px 16px}
+.req>i{width:32px;height:32px;border-radius:50%;border:2px solid #9fb0c6;display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--az)}
+.req.ok>i{background:var(--lima);border-color:var(--lima)}.req>i .ico{stroke-width:3}.req small.err{color:#9c0006}
+
+/* ventana de detalle */
+.hj-sub{font-size:13.5px;line-height:1.5;color:var(--sec);margin-top:4px}.hj-mes{font-size:15px;color:var(--az)}
+.paso-p{display:flex;gap:14px;padding:18px;border-bottom:1px solid #eef2f6}
+.paso-p>i{width:34px;height:34px;border-radius:50%;background:var(--lima);color:var(--az);font-style:normal;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.paso-p>div{flex:1}.paso-p b{font-size:15px;color:var(--az)}.paso-p p{font-size:13.5px;line-height:1.5;color:var(--sec);margin:5px 0 12px}
+.paso-p a{background:var(--az);color:#fff;text-decoration:none;border-radius:99px;min-height:46px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:700}
+.eval-status{font-size:13px!important}.hint-nota{font-size:12.5px}.vr-cerrar{width:40px;height:40px}
+
+/* navegación: abajo en el celular, arriba en el computador */
+#vr-nav{position:sticky;top:68px;z-index:90;background:var(--az);display:flex;gap:4px;padding:0 max(24px,calc((100vw - 1112px)/2)) 12px;border-bottom:5px solid var(--lima);margin-top:-1px}
+.hdr.conv{box-shadow:none;border-bottom-color:var(--az)}
+#vr-nav button{display:flex;align-items:center;gap:8px;background:none;border:0;color:#fff;font-family:inherit;font-size:14px;font-weight:600;padding:11px 18px;border-radius:99px;cursor:pointer}
+#vr-nav button:hover{background:rgba(255,255,255,.1)}#vr-nav button[aria-current]{background:var(--lima);color:var(--az)}
+#vr-nav button:focus-visible{outline:3px solid var(--cielo);outline-offset:2px}
+.cols{display:grid;grid-template-columns:minmax(300px,5fr) 8fr;gap:22px;align-items:start}
+.col{display:flex;flex-direction:column;gap:16px;min-width:0}
+@media(min-width:901px){#vr-tareas{display:none!important}.vr-sec[data-tab=notas],.vr-sec[data-tab=rotaciones],.vr-sec[data-tab=grado]{max-width:760px;margin:0 auto;width:100%}}
+@media(max-width:900px){
+  .hdr.conv{border-bottom-color:var(--lima)}
+  .crono-wrap{padding:20px 18px 110px}
+  .cols{display:flex;flex-direction:column;gap:16px;align-items:stretch}
+  #vr-notas-inicio{display:none!important}
+  #vr-nav{position:fixed;top:auto;bottom:0;left:0;right:0;background:#fff;border:0;border-top:1px solid var(--borde);padding:6px 6px calc(8px + env(safe-area-inset-bottom));gap:0;margin:0}
+  #vr-nav button{flex:1;flex-direction:column;gap:3px;padding:5px 0;font-size:12px;font-weight:500;color:#5a6679;border-radius:12px}
+  #vr-nav button .ico{box-sizing:content-box;padding:4px 17px;border-radius:99px}
+  #vr-nav button:hover{background:none}#vr-nav button[aria-current]{background:none;color:var(--az);font-weight:700}#vr-nav button[aria-current] .ico{background:var(--lima)}
+  body.dentro::after{display:none}
+  #toast-res{bottom:96px}
+}
+@media(max-width:360px){.ct span{font-size:10.5px}.bt-subir{padding:0 13px}}
+
+/* ingreso */
+.form label.rec-box{text-transform:none;letter-spacing:0;display:flex;font-weight:500}
+.form .rec-box input{width:19px;padding:0;flex-shrink:0}
+.rec-box span{font-size:13.5px}.rec-box small{font-size:12.5px;font-weight:400}
+
+/* recordatorio de SAP */
+.sap{background:#fff8e6;border:1px solid #f0cf85;border-radius:18px;padding:15px 16px;color:#4f2c00}
+.sap b{font-size:14.5px}.sap p{font-size:13.5px;line-height:1.55;margin:5px 0 4px}
+.sap a{display:inline-flex;align-items:center;gap:7px;min-height:40px;font-size:14px;font-weight:700;color:var(--az-med)}
+#tour-res .globo{animation:none}
+.vr-hoja .sap{margin-top:12px}
+
+/* coordinación */
+.coord .n{display:block;font-size:14.5px;font-weight:400;line-height:1.35}.coord.ppal .n,.coord.ppal small,.coord.ppal a{font-weight:800;color:var(--az)}
+.coord a{display:inline-flex;align-items:center;min-height:40px;font-size:14px;color:var(--az-med);overflow-wrap:anywhere}
+/* == FIN REDISENO == */
 </style>
 </head>
 <body>
@@ -646,7 +782,7 @@ body::after{content:'';display:block;height:6px;background:linear-gradient(90deg
           </div>
         </div>
 
-        <button class="btn-ppal" id="btn-res" onclick="entrarRes()">Ver mi cronograma</button>
+        <button class="btn-ppal" id="btn-res" onclick="entrarRes()">Entrar</button>
         <div class="err" id="e-res">Cédula no encontrada. Verifica el número ingresado.</div>
       </div>
 
@@ -684,11 +820,8 @@ body::after{content:'';display:block;height:6px;background:linear-gradient(90deg
 
 <!-- CRONOGRAMA -->
 <div class="pant" id="p-crono">
+  <nav id="vr-nav" aria-label="Secciones"></nav>
   <div class="crono-wrap">
-    <button class="back-btn" onclick="cerrar()">
-      <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
-      Volver
-    </button>
     <div id="crono-contenido"></div>
   </div>
 </div>
@@ -869,6 +1002,8 @@ function setBadge(txt) {
 }
 
 function ir(p) {
+  document.body.classList.toggle('dentro', p === 'crono');
+  document.querySelector('.hdr').classList.toggle('conv', p === 'crono');
   document.querySelectorAll('.pant').forEach(x=>x.classList.remove('on'));
   document.getElementById('p-'+p).classList.add('on');
   window.scrollTo(0,0);
@@ -990,13 +1125,14 @@ function claveCarpetaRotacion(camp, mes, sem) {
   return saneaTexto(`${anio}_${mes}_${camp}`);
 }
 
-async function sincronizarConDrive(programa, residente, mapaRotaciones, checklistItems) {
-  if(!APPS_SCRIPT_URL || APPS_SCRIPT_URL.indexOf('PEGA_AQUI') !== -1) return;
+async function sincronizarConDrive(programa, residente, mapaRotaciones) {
+  if(!APPS_SCRIPT_URL || APPS_SCRIPT_URL.indexOf('PEGA_AQUI') !== -1) return false;
   try {
     const url = APPS_SCRIPT_URL + '?accion=consultar&programa=' + encodeURIComponent(programa) + '&residente=' + encodeURIComponent(residente);
-    const resp = await fetch(url);
+    const controlador = new AbortController(), t = setTimeout(() => controlador.abort(), 25000);
+    const resp = await fetch(url, { signal: controlador.signal }).finally(() => clearTimeout(t));
     const data = await resp.json();
-    if(!data.ok || !data.rotaciones) return;
+    if(!data.ok || !data.rotaciones) return false;
 
     const estados = leerEvalDocs();
     Object.keys(mapaRotaciones).forEach(rotSan => {
@@ -1025,43 +1161,11 @@ async function sincronizarConDrive(programa, residente, mapaRotaciones, checklis
       guardarLocal_(REQ_KEY + VR.cedula, JSON.stringify(VR.requisitos));
     }
     Object.values(mapaRotaciones).forEach(actualizarUIEval);
-    actualizarResumenEval(Object.values(mapaRotaciones));
-    if(checklistItems) renderChecklistResidente(checklistItems);
+    return true;
   } catch(e) {
     // Si falla la consulta (sin conexión, etc.) se queda con lo que haya en este dispositivo
+    return false;
   }
-}
-
-// Pinta el checklist de notas del residente (todas las rotaciones que
-// requieren nota, con su estado real segun localStorage/Drive) y actualiza
-// el contador de pendientes en el encabezado del checklist.
-function renderChecklistResidente(checklistItems) {
-  const body = document.getElementById('checklist-residente-body');
-  const badge = document.getElementById('chk-res-count');
-  if(!body) return;
-  const estados = leerEvalDocs();
-  let pend = 0;
-  body.innerHTML = (checklistItems||[]).map(it=>{
-    const tieneNota = !!(estados[it.claveRot] && estados[it.claveRot].nota);
-    if(!tieneNota) pend++;
-    return `<tr>
-      <td>${it.mes} · ${it.sem}</td>
-      <td>${it.camp}</td>
-      <td>${it.rot}</td>
-      <td>${tieneNota?'<span class="ok-estado">✅ Cargada</span>':'<span class="pend-badge">⚠ Pendiente</span>'}</td>
-    </tr>`;
-  }).join('') || '<tr><td colspan="4" class="dash-cell">Sin rotaciones que requieran nota.</td></tr>';
-  if(badge) badge.textContent = pend;
-  window._checklistResidenteItems = checklistItems||[];
-  repintarVistaResidente_();
-}
-
-function toggleChecklistResidente() {
-  const det = document.getElementById('checklist-residente-detalle');
-  const arr = document.getElementById('chk-res-arr');
-  if(!det) return;
-  const abierto = det.classList.toggle('open');
-  if(arr) arr.textContent = abierto ? 'Ocultar la lista ▴' : 'Ver las rotaciones que requieren nota ▾';
 }
 
 // Fuerza una nueva consulta a Drive sin esperar a que el residente recargue
@@ -1074,19 +1178,8 @@ function actualizarEstadoManual() {
   renderCrono(cedulaActiva);
   setTimeout(()=>{
     const btn2 = document.getElementById('btn-actualizar-estado');
-    if(btn2) { btn2.disabled = false; btn2.textContent = '🔄 Actualizar estado'; }
+    if(btn2) { btn2.disabled = false; btn2.textContent = 'Actualizar'; }
   }, 1200);
-}
-
-function actualizarResumenEval(claves) {
-  const estados = leerEvalDocs();
-  let pendientes = 0;
-  claves.forEach(c => {
-    const e = estados[c]||{};
-    if(!e.nota) pendientes++;
-  });
-  const el = document.getElementById('eval-pend-n');
-  if(el) el.textContent = pendientes;
 }
 
 function comprimirImagen(file) {
@@ -1224,13 +1317,12 @@ async function subirArchivo(inputEl, clave, tipoDocumento, programa, residente, 
       guardarEvalDocs(estados);
       actualizarUIEval(clave);
       status.textContent = tipoDocumento === 'certificado' ? 'Certificado cargado correctamente.'
-        : (reemplaza ? 'Listo, se agregó el archivo a esta rotación.' : 'Nota cargada correctamente.');
+        : (reemplaza ? 'Listo, se agregó el archivo a esta rotación.' : 'Nota subida. Recuerda revisar que quede en SAP.');
       status.className = 'eval-status ok';
-      actualizarResumenEval((VR && VR.clavesEval) || []);
-      if (window._checklistResidenteItems) renderChecklistResidente(window._checklistResidenteItems);
+      repintarVistaResidente_();
       const caja = status.getBoundingClientRect();
       confetiR_(caja.left + 40, caja.top);
-      toastR_(reemplaza ? 'Archivo agregado' : 'Nota cargada');
+      toastR_(reemplaza ? 'Archivo agregado' : 'Nota subida. Recuerda revisarla en SAP');
       if (SESION_USO && !reemplaza) SESION_USO.notas++;
       setTimeout(refrescarHojaVR_, 900);
     } else {
@@ -1242,11 +1334,6 @@ async function subirArchivo(inputEl, clave, tipoDocumento, programa, residente, 
     status.className = 'eval-status err';
   }
   inputEl.value = '';
-}
-
-function toggleSemestre(id) {
-  const bloque = document.getElementById(id);
-  if(bloque) bloque.classList.toggle('abierto');
 }
 
 // Dado un renglon "No" (mes intermedio de un bloque), busca hacia adelante en
@@ -1311,7 +1398,9 @@ const estaCargadaR_ = clave => !!((leerEvalDocs()[clave] || {}).nota);
 
 let VR = null;   // estado de la vista del residente abierta
 
+
 function renderCrono(cedula) {
+  const tabAntes = VR && VR.cedula === cedula && VR.tab || 'inicio', anioAntes = VR && VR.cedula === cedula ? VR.anioSel : undefined;
   const mis = datos.filter(r => String(r['ID'] || '').trim() === cedula);
   if (!mis.length) {
     document.getElementById('crono-contenido').innerHTML = '<div class="sin">No se encontraron rotaciones para esta cédula.</div>';
@@ -1350,65 +1439,44 @@ function renderCrono(cedula) {
       checklistItems.push({ claveRot, mes, sem, camp, rot });
       ev = { tipo: 'nota', claveRot, args: `'${claveRot}','nota','${progId}','${residenteId}','${rotacionId}','${nombreRotId}'` };
     }
-    return { i, mes, camp, rot, est, obs, sem, abs: mesAbsR_(sem, mes), ev };
+    return { i, mes, camp, rot, est, obs, sem, abs: mesAbsR_(sem, mes), ev, nivel: Number((String(r['Nivel / Origen'] || '').match(/\d/) || [1])[0]) };
   });
 
-  const semsDatos = [...new Set(filas.map(f => f.sem))];
-  const hoySem = semDeAbsR_(hoyAbsR_());
-  VR = { cedula, nombre, prog, nivel, filas, clavesEval, mapaRotaciones, checklistItems, perfil: null,
-    semSel: semsDatos.includes(hoySem) ? hoySem : semsDatos[semsDatos.length - 1], listaNotasAbierta: false, cumpleCerrado: false, confetiCumple: false,
+  // revisado: false mientras se consulta qué notas hay en Drive, para no decirle que le faltan notas que ya están
+  VR = { cedula, nombre, prog, nivel, filas, clavesEval, mapaRotaciones, checklistItems, perfil: null, anioSel: anioAntes, revisado: false, sinConexion: false,
+    esCes: mis.some(r => String(r['Tipo'] || '').toUpperCase().trim() === 'RESIDENTE CES' && !/MOVILIDAD/i.test(r['Nivel / Origen'] || '')), cumpleCerrado: false, confetiCumple: false,
     requisitos: leerRequisitosLocalR_(cedula), reqSubiendo: {}, reqMsg: {}, cartas: null };
   VR.novedades = (modo === 'residente') ? calcularNovedadesR_(cedula, mis) : null;
 
+  document.getElementById('vr-nav').innerHTML = TABS_R_.map(([t, n]) => `<button data-ir="${t}" onclick="irTabR_('${t}')">${icR_(t, 21)}${n}</button>`).join('');
   document.getElementById('crono-contenido').innerHTML = `
-    <div id="vr-cumple"></div>
-    <div class="vr-card" id="vr-avance">
-      <div class="vr-ident">
-        <div class="av">${escR_(ini)}</div>
-        <div style="min-width:0">
-          <b>${escR_(nombre)}</b>
-          <span>${escR_(prog)}${nivel ? ' · ' + escR_(nivel) : ''}</span>
-        </div>
-        <span class="buho-chico" id="vr-buho-chico"></span>
+    <section class="vr-sec" data-tab="inicio">
+      <div id="vr-cumple"></div>
+      <div id="vr-novedades"></div>
+      <div class="cols">
+        <div class="col"><div id="vr-hoy"></div><div id="vr-tareas"></div><div id="vr-sigue"></div>
+          <div class="tit"><h2>Accesos rápidos</h2></div><div class="accs">${accesosR_()}</div>${coordinacionR_()}</div>
+        <div class="col" id="vr-notas-inicio"></div>
       </div>
-      <div class="vr-progreso" id="vr-progreso"></div>
+      <div style="text-align:center"><button class="link-sec" onclick="iniciarTourR_(true)">Ver el recorrido otra vez</button><br><button class="link-sec" onclick="olvidarDispositivo(true)">Olvidar mi documento en este dispositivo</button></div>
+    </section>
+    <section class="vr-sec" data-tab="notas">
+      <div class="tit"><div><h1>Mis notas</h1><p class="intro">${VR.esCes ? 'Por asignatura, igual que en tu malla curricular.' : 'Una por cada rotación.'}</p></div>
+        <button class="lnk" id="btn-actualizar-estado" onclick="actualizarEstadoManual()">Actualizar</button></div>
+      <div id="vr-notas"></div>
+      <p class="nota-pie">¿Tu nota tiene varias hojas? Al tocar "Subir" selecciona todas las fotos a la vez, una por hoja: se unen solas en un PDF.</p>
+    </section>
+    <section class="vr-sec" data-tab="rotaciones">
+      <div><h1>Mis rotaciones</h1><p class="intro">Toca un mes para ver el detalle, la carta y la nota.</p></div>
+      <div id="vr-meses"></div>
+    </section>
+    <section class="vr-sec" data-tab="grado">
+      <div><h1>Camino al grado</h1><p class="intro">Lo que necesitas para graduarte, en un solo lugar.</p></div>
+      <div id="vr-progreso"></div>
       <div id="vr-requisitos"></div>
-    </div>
-    <div class="aviso-docs-centro">
-      <div class="ad-ico" aria-hidden="true">📂</div>
-      <div>
-        <div class="ad-tit">Recuerda enviar los documentos del centro de práctica a tiempo</div>
-        <div class="ad-txt"><a href="https://virtual.ces.edu.co/course/view.php?id=39&section=2" target="_blank" rel="noopener">Revísalos aquí</a>, en la Comunidad de Residentes CES.</div>
-      </div>
-    </div>
-    <div id="vr-novedades"></div>
-    <div class="vr-card" id="vr-tareas"></div>
-    <div id="vr-calendario">
-      <div class="vr-titulo">📅 Tu residencia mes a mes</div>
-      <p class="vr-como">La tarjeta azul es el mes en el que estás rotando. Toca cualquier mes para ver el detalle y subir tu nota; los semestres que aún no tienen rotaciones se irán llenando a medida que coordinación los programe.</p>
-      <div class="vr-tabs" id="vr-tabs"></div>
-      <div class="vr-meses" id="vr-meses"></div>
-      <div class="vr-leyenda-est"><span><i style="background:var(--az-claro)"></i>Confirmado</span><span><i style="background:var(--naranja)"></i>Pendiente</span><span><i style="background:var(--morado)"></i>Negado</span><span><i style="background:#FFC7CE"></i>Cambio</span><span><i style="background:var(--teal-bg);border:1px solid var(--teal)"></i>Vacaciones</span><span><i style="background:#fff;border:1px dashed #b8c4d0"></i>Por programar</span></div>
-    </div>
-    <div class="vr-card" style="margin-top:1.2rem">
-      <div class="vr-top"><h3>📋 Tus notas de rotación <span style="font-size:12px;color:var(--nar-txt);font-weight:600"><span id="eval-pend-n">—</span> por subir</span></h3>
-        <button class="btn-actualizar-claro" id="btn-actualizar-estado" onclick="actualizarEstadoManual()">🔄 Actualizar estado</button></div>
-      <div class="vr-contadores" id="vr-contadores"></div>
-      <button class="vr-ver" id="chk-res-arr" onclick="toggleChecklistResidente()">Ver las rotaciones que requieren nota ▾</button>
-      <div class="acord-detalle" id="checklist-residente-detalle" style="margin-top:6px;border-radius:10px">
-        <div style="max-height:280px;overflow-y:auto">
-          <table class="log-tbl"><thead><tr><th>Mes / Semestre</th><th>Campo</th><th>Rotación</th><th>Estado</th></tr></thead><tbody id="checklist-residente-body"></tbody></table>
-        </div>
-      </div>
-      <span class="log-count-badge" id="chk-res-count" style="display:none">0</span>
-    </div>
-    <details class="vr-tips"><summary><span>💡 Antes de subir tus notas (2 recordatorios)</span><span class="flecha">▶</span></summary>
-      <div style="margin:0 12px 10px;padding:11px 14px;background:var(--az-suave);border:1px solid var(--az-claro);border-radius:10px;font-size:12px;color:var(--az);line-height:1.6">
-        <strong>ℹ Nota sobre cargue de notas:</strong> Los campos de rotación en <strong>HPTU</strong>, <strong>HGM</strong> y <strong>SOMA</strong> entregan las notas directamente a la coordinación, y coordinación las sube por ti. Si la tienes en tus manos, también puedes subirla tú: todas las notas cuentan para tu grado.
-      </div>
-      <div class="aviso-multihoja">💡 <strong>¿Tu nota tiene varias hojas?</strong> Al presionar el botón "Nota" puedes seleccionar varias fotos a la vez (una por hoja): el sistema las combina automáticamente en un solo PDF antes de subirlas.</div>
-    </details>
-    ${modo === 'residente' ? '<div style="text-align:center;padding:.3rem 0 1.5rem"><button class="link-sec" onclick="olvidarDispositivo(true)">Olvidar mi documento en este dispositivo</button></div>' : ''}`;
+    </section>`;
+  armarAsignaturasR_();
+  irTabR_(tabAntes);
 
   if (!document.getElementById('vr-velo')) {
     const velo = document.createElement('div');
@@ -1419,17 +1487,22 @@ function renderCrono(cedula) {
     document.addEventListener('keydown', e => { if (e.key === 'Escape') { cerrarHojaVR(); cerrarTourR_(); } });
   }
   clavesEval.forEach(actualizarUIEval);
-  actualizarResumenEval(clavesEval);
-  renderChecklistResidente(checklistItems);
-  sincronizarConDrive(prog, nombre + '_' + cedula, mapaRotaciones, checklistItems);
+  repintarVistaResidente_();
+  const estaVista = VR;
+  sincronizarConDrive(prog, nombre + '_' + cedula, mapaRotaciones).then(ok => {
+    estaVista.revisado = true; estaVista.sinConexion = !ok;
+    if (VR !== estaVista) return;
+    repintarVistaResidente_();
+    if (modo === 'residente' && !leerLocal_(TOUR_KEY)) setTimeout(() => { if (VR === estaVista && !document.getElementById('vr-velo').classList.contains('on')) iniciarTourR_(); }, 500);
+  });
   cargarPerfilResidente_(cedula);
   cargarCartasR_(cedula);
-  if (modo === 'residente' && !leerLocal_(TOUR_KEY)) setTimeout(iniciarTourR_, 700);
 }
 
 // Fechas del programa y "¿hoy cumple?" desde la base de Residentes (el servidor nunca manda la fecha de nacimiento)
 async function cargarPerfilResidente_(cedula) {
   if (!URL_BACKEND_GESTION) return;
+  const anioAuto = VR.anioSel;
   const controlador = new AbortController();
   const t = setTimeout(() => controlador.abort(), 9000);
   try {
@@ -1437,9 +1510,7 @@ async function cargarPerfilResidente_(cedula) {
     const data = await resp.json();
     if (data && data.ok && data.encontrado && VR && VR.cedula === cedula) {
       VR.perfil = data;
-      const plan = planResidenciaR_();
-      const hoySem = semDeAbsR_(hoyAbsR_());
-      if (plan && !VR.filas.some(f => f.sem === VR.semSel) && semestresProgramaR_(plan).includes(hoySem)) VR.semSel = hoySem;
+      if (VR.anioSel === anioAuto) VR.anioSel = undefined;   // con la fecha de inicio exacta, el año actual puede ser otro
       repintarVistaResidente_();
     }
   } catch (e) {
@@ -1458,41 +1529,10 @@ function planResidenciaR_() {
   if (!abs.length) return null;
   return { inicio: Math.min(...abs), fin: Math.max(...abs), grado: null, exacto: false };
 }
-function semestresProgramaR_(plan) {
-  const lista = [];
-  if (plan) for (let a = plan.inicio; a <= plan.fin; a++) { const s = semDeAbsR_(a); if (!lista.includes(s)) lista.push(s); }
-  return lista;
-}
-
 function repintarVistaResidente_() {
   if (!VR || !document.getElementById('vr-progreso')) return;
-  pintarSaludoR_(); pintarNovedadesR_(); pintarProgresoR_(); pintarRequisitosR_(); pintarTareasR_(); pintarContadoresR_(); pintarMesesR_();
-}
-
-function pintarProgresoR_() {
-  const cont = document.getElementById('vr-progreso');
-  const plan = planResidenciaR_();
-  if (!plan) { cont.innerHTML = ''; return; }
-  const total = plan.fin - plan.inicio + 1, hoy = hoyAbsR_();
-  const transcurridos = Math.min(total, Math.max(0, hoy - plan.inicio + 0.5));   // el mes en curso cuenta como medio mes
-  const pct = Math.round(transcurridos / total * 100);
-  const faltan = Math.max(0, plan.fin - hoy);
-  const absCargados = VR.filas.map(f => f.abs).filter(a => a !== null);
-  const hasta = absCargados.length ? Math.max(...absCargados) : plan.inicio - 1;
-  const pctCargado = Math.round(Math.min(total, Math.max(0, hasta - plan.inicio + 1)) / total * 100);
-  const anios = Math.ceil(total / 12);
-  const nivelNum = Number((/(\d)/.exec(VR.nivel || '') || [])[1]) || Math.min(anios, Math.floor(Math.max(0, hoy - plan.inicio) / 12) + 1);
-  const anchos = Array.from({ length: anios }, (_, k) => Math.min(12, total - k * 12) / total * 100);
-  let acumulado = 0;
-  const cortes = anchos.slice(0, -1).map(a => { acumulado += a; return `<span class="corte" style="left:${acumulado}%"></span>`; }).join('');
-  cont.innerHTML = `
-    <div class="vr-prog-txt"><span>🎓 Tu residencia: llevas <b>${duracionR_(Math.floor(transcurridos))}</b> de ${duracionR_(total)}</span><span><b>${pct}%</b> · faltan ${duracionR_(faltan)}</span></div>
-    <div class="vr-barra"><i class="hecho" style="width:${pct}%"></i><i class="cargado" style="left:${pct}%;width:${Math.max(0, pctCargado - pct)}%"></i>
-      ${cortes}<span class="vr-marca" style="left:${Math.min(100, pct)}%"><span>📍 ${capR_(MESES_CAL_[hoy % 12]).slice(0, 3)} ${Math.floor(hoy / 12)}</span></span></div>
-    <div class="vr-anios">${anchos.map((a, k) => `<span style="width:${a}%" class="${k + 1 < nivelNum ? 'hecho' : k + 1 === nivelNum ? 'actual' : ''}">R${k + 1}${k + 1 === nivelNum ? ' · estás aquí' : k + 1 < nivelNum ? ' ✓' : ''}</span>`).join('')}</div>
-    <div class="vr-leyenda"><span><i style="background:var(--teal)"></i>Recorrido</span><span><i style="background:#9fd3c9"></i>Rotaciones ya programadas</span><span><i style="background:#e6edf4"></i>Por programar</span>
-      <span style="margin-left:auto">Inicio ${textoAbsR_(plan.inicio)} · Finalización 🏁 ${textoAbsR_(plan.fin)}${plan.grado !== null ? ' · 🎓 Grado probable: ' + textoAbsR_(plan.grado) : ''}</span></div>
-    ${plan.exacto ? '' : '<div style="font-size:11px;color:var(--sec);margin-top:4px">Avance aproximado con las rotaciones cargadas.</div>'}`;
+  armarAsignaturasR_();
+  pintarSaludoR_(); pintarNovedadesR_(); pintarHoyR_(); pintarProgresoR_(); pintarRequisitosR_(); pintarTareasR_(); pintarNotasR_(); pintarMesesR_();
 }
 
 // ============================================================
@@ -1519,46 +1559,6 @@ function estadoRequisitosR_() {
   const notasCumple = notasOk === notas.length;
   const cumplidos = certs.filter(c => c.ok).length + (notasCumple ? 1 : 0);
   return { certs, notasTotal: notas.length, notasOk, notasCumple, cumplidos, total: certs.length + 1 };
-}
-
-function pintarRequisitosR_() {
-  const cont = document.getElementById('vr-requisitos');
-  if (!cont || !VR) return;
-  const e = estadoRequisitosR_();
-  const listo = e.cumplidos === e.total;
-  const seg = Array.from({ length: e.total }, (_, k) => `<i class="${k < e.cumplidos ? 'ok' : ''}"></i>`).join('');
-  const chipCert = c => {
-    const sub = VR.reqSubiendo[c.cod];
-    const msg = VR.reqMsg[c.cod];
-    const detalle = msg ? `<small class="${msg.err ? 'err' : ''}">${escR_(msg.txt)}</small>`
-      : `<small>${c.ok ? (c.ayudaOk || 'Certificado cargado') : (c.ayudaPend || 'Pendiente de subir')}</small>`;
-    const boton = `<label class="vr-req-sub ${sub ? 'ocupado' : ''}" title="${c.ok ? 'Subir otra versi\u00f3n' : 'Subir certificado'}">${sub ? 'Subiendo...' : (c.ok ? 'Cambiar' : '\u2b06 Subir')}
-        <input type="file" accept="image/*,application/pdf" multiple onchange="subirRequisitoR_(this,'${c.cod}')"></label>`;
-    return `<div class="vr-req-it ${c.ok ? 'ok' : 'pend'}"><span class="ic">${c.ok ? '\u2713' : '!'}</span>
-      <span class="tx">${escR_(c.nombre)}${detalle}</span>${boton}</div>`;
-  };
-  const chipNotas = `<div class="vr-req-it ${e.notasCumple ? 'ok' : 'pend'}" style="cursor:pointer" onclick="irANotasR_()" title="Ver tus notas de rotaci\u00f3n">
-      <span class="ic">${e.notasCumple ? '\u2713' : '!'}</span>
-      <span class="tx">Notas de rotaci\u00f3n<small>${e.notasTotal ? e.notasOk + ' de ' + e.notasTotal + ' cargadas' : 'Sin rotaciones que la requieran'}</small></span></div>`;
-  cont.innerHTML = `<div class="vr-req">
-    <div class="vr-req-cab"><b>\ud83c\udf93 Requisitos de grado</b><span class="vr-req-seg">${seg}</span>
-      <span class="vr-req-n">${e.cumplidos} de ${e.total}</span>
-      ${listo ? '<span class="vr-req-sello">\u2705 Listo para grado</span>' : ''}</div>
-    <div class="vr-req-grid">${e.certs.map(chipCert).join('')}${chipNotas}</div>
-    <div class="vr-req-nota">Sube cada certificado en PDF o foto (si tiene varias hojas, selecci\u00f3nalas juntas). Las notas cuentan todas tus rotaciones, incluidas las que entregan HPTU, HGM y SOMA a coordinaci\u00f3n.</div>
-  </div>`;
-}
-
-function irARequisitosR_() {
-  const c = document.getElementById('vr-requisitos');
-  if (c) c.scrollIntoView({ behavior: 'smooth', block: 'center' });
-}
-
-function irANotasR_() {
-  const det = document.getElementById('checklist-residente-detalle');
-  if (det && !det.classList.contains('open')) toggleChecklistResidente();
-  const destino = document.getElementById('chk-res-arr');
-  if (destino) destino.scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 
 async function subirRequisitoR_(inputEl, cod) {
@@ -1612,118 +1612,435 @@ async function subirRequisitoR_(inputEl, cod) {
   }
 }
 
-function pintarTareasR_() {
-  const cont = document.getElementById('vr-tareas');
-  const hoy = hoyAbsR_();
-  const tareas = [];
-  VR.filas.filter(f => f.ev.tipo === 'nota').forEach(f => {
-    const cargada = estaCargadaR_(f.ev.claveRot);
-    if (!cargada && (f.abs === null || f.abs <= hoy)) tareas.push({ txt: 'Subir la nota de ' + f.rot.toLowerCase(), sub: `${f.camp} · ${f.mes} ${f.sem}`, i: f.i });
-    else if (cargada && f.abs !== null && f.abs >= hoy - 2 && f.abs <= hoy) tareas.push({ hecha: true, txt: 'Nota de ' + f.rot.toLowerCase() + ' cargada', sub: `${f.camp} · ${f.mes} ${f.sem}`, i: f.i });
-  });
-  VR.filas.filter(f => f.est === 'Negado' && (f.abs === null || f.abs >= hoy)).forEach(f =>
-    tareas.push({ info: true, txt: `${f.mes}: estamos reasignando tu campo`, sub: `${f.camp} fue negado · no tienes que hacer nada, te avisaremos`, i: f.i }));
-  const faltanCert = REQUISITOS_GRADO_R.filter(q => !(VR.requisitos || {})[q.cod]);
-  const planReq = planResidenciaR_();
-  if (faltanCert.length && planReq && planReq.fin - hoy <= 12)
-    tareas.push({ info: true, req: true, txt: 'Sube tus certificados de grado', sub: 'Faltan: ' + faltanCert.map(q => q.nombre).join(', ') });
-  const actual = VR.filas.find(f => f.abs === hoy);
-  const prox = VR.filas.find(f => f.abs !== null && f.abs > hoy && f.camp !== 'VACACIONES' && (!actual || f.camp !== actual.camp || f.rot !== actual.rot));
-  if (prox) tareas.push({ info: true, txt: `Prepárate: en ${prox.mes} empiezas en ${prox.camp}`, sub: prox.rot + (prox.obs ? ' · ' + prox.obs : ''), i: prox.i });
-  cont.innerHTML = '<h3 style="margin-bottom:6px">✅ Tus tareas de hoy</h3>' + (tareas.length ? tareas.map(t =>
-    `<button class="vr-tarea ${t.hecha ? 'hecha' : ''}" onclick="${t.req ? 'irARequisitosR_()' : 'abrirHojaVR([' + t.i + '])'}"><span class="caja" style="${t.info ? 'border-color:var(--az-claro);color:var(--az)' : ''}">${t.hecha ? '✓' : t.info ? 'i' : ''}</span><span class="txt">${escR_(t.txt)}<small>${escR_(t.sub)}</small></span></button>`).join('')
-    : '<div style="font-size:13px;color:var(--teal);padding:6px">🎉 ¡Estás al día! No tienes tareas pendientes.</div>');
+/* == REDISENO RESIDENTES == */
+// ============================================================
+// NOTAS POR ASIGNATURA
+// Agrupa las rotaciones del residente según la malla curricular, igual que "Cierre de año" en Gestión
+// Operativa: una asignatura es UNA sola nota aunque tenga varias instituciones (Ana, 1 ene 2027).
+// Las mallas y equivalencias se copian de gestion/index.html con portal-residentes/fuentes/armar.py.
+// ============================================================
+const MALLAS_CIERRE = {
+  "ANESTESIA": [["Anestesia General I:10", "Anestesia General II:10", "Anestesia General III:10", "Anestesia General IV:10", "Anestesia Obstétrica I:10", "Anestesia Obstétrica II:10", "*Seminario de investigación e innovación I:5", "*Apreciación artística:2"], ["Neuroanestesia:10", "Anestesia Pediátrica I:10", "Dolor y Cuidados Paliativos:10", "Anestesia General V:10", "Trauma:5", "Anestesia Obstétrica III:5", "Anestesia Regional:10", "*Seminario de investigación e innovación II:5"], ["Anestesia Cardiovascular:15", "Anestesia Pediátrica II:10", "Anestesia Oftalmológica:5", "Anestesia General VI:10", "UCI:10", "Electiva:10", "*Trabajo de grado:5"]],
+  "ANESTESIA CARDIOVASCULAR": [["Electrofisiología y arritmias:5", "Hemodinamia:5", "Perfusión:5", "UCI cardiovascular:5", "Anestesia cardiovascular I:5", "Anestesia cardiovascular pediátrica I:5", "Ecocardiografía intraoperatoria - laboratorio:30", "*Seminario de investigación:5", "*Apreciación artística:2"], ["Anestesia cardiovascular II:10", "Anestesia cardiovascular pediátrica II:10", "Ecocardiografía intraoperatoria - quirófano:30", "Electiva:10", "*Trabajo de grado:5"]],
+  "CIRUGIA CARDIOVASCULAR": [["Cirugía Cardiovascular I:30", "Diagnóstico Cardiovascular Invasivo:10", "Anestesia Cardiovascular y Ecocardiografía Intraoperatoria:5", "UCI Cardiovascular:5", "Ecocardiografía:5", "Imagenología Cardiovascular:5", "*Seminario de investigación e innovación I:5", "*Apreciación artística:2"], ["Cirugía Cardiovascular II:30", "Enfermedad Estructural Transcatéter I:10", "Cardiopatías Congénitas:15", "Cardiología Clínica y Electrofisiología:5", "*Seminario de investigación e innovación II:5"], ["Cirugía Cardiovascular III:40", "Enfermedad Estructural Transcatéter II:10", "Electiva:10", "*Trabajo de grado:5"]],
+  "CARDIOLOGIA INT Y HEMODINAMIA": [["Diagnóstico Cardiovascular Invasivo:30", "Intervencionismo Cardiovascular I:30", "*Seminario de investigación e innovación:5", "*Apreciación artística:2"], ["Intervencionismo Cardiovascular II:30", "Intervencionismo Cardiovascular III:15", "Electiva:15", "*Trabajo de grado:5"]],
+  "CARDIOLOGIA": [["Cardiología Clínica de Adultos I:15", "Ecocardiografía:15", "Cardiología No Invasiva:10", "Cirugía Cardiovascular:5", "Rehabilitación Cardíaca:5", "Medicina Nuclear:5", "Imagenología Cardíaca:5", "*Seminario de investigación e innovación:5", "*Apreciación artística:2"], ["Cardiología Clínica de Adultos II:10", "Electrofisiología, Arritmias y Marcapasos:15", "Cardiología Pediátrica:5", "Cardiología Intervencionista y Hemodinamia:15", "Cuidados Coronarios:5", "Falla Cardíaca:5", "Electiva:5", "*Trabajo de grado:5"]],
+  "CIRUGIA GENERAL": [["Cirugía General I:10", "Cirugía General II:10", "Cirugía General III:10", "Cirugía General IV:10", "Cirugía Plástica:5", "Radiología:5", "Patología:3", "Nutrición:2", "*Seminario de investigación e innovación I:5", "*Apreciación artística:2"], ["Cirugía General V:10", "Cirugía General VI:10", "Cirugía General VII:10", "UCI:10", "Urología:5", "Gastrohepatología:5", "Coloproctología:5", "*Seminario de investigación e innovación II:5"], ["Cirugía General VIII:5", "Cirugía Vascular Periférica:10", "Cirugía de Tórax:10", "Laparoscopia:10", "Cirugía Ginecológica:5", "Cirugía Oncológica:15", "*Seminario de investigación e innovación III:5"], ["Cirugía General IX:10", "Trauma:20", "Cirugía Infantil:10", "Electiva:15", "*Trabajo de grado:5"]],
+  "CIRUGIA PLASTICA": [["Cirugía General I:10", "Cirugía General II:10", "Cirugía General III:10", "Cirugía Plástica y Reconstructiva I:5", "Dermatología:5", "Dermatopatología:5", "Clínica de Heridas:5", "Cirugía Vascular:5", "Ortopedia:5", "*Seminario de investigación e innovación I:5", "*Apreciación artística:2", "*Bioética Clínica I:1"], ["Cirugía Plástica y Reconstructiva II:10", "Cirugía Plástica y Reconstructiva III:10", "Cirugía de Mano I:10", "Quemados I:10", "Cirugía Cráneo-maxilofacial I:10", "Mastología I:10", "*Seminario de investigación e innovación II:5", "*Bioética Clínica II:1"], ["Microcirugía:5", "Cirugía Plástica y Reconstructiva IV:15", "Cirugía de Mano II:10", "Quemados II:10", "Cirugía Craneofacial y de Labio y Paladar Hendido:15", "Electiva I:5", "*Seminario de investigación e innovación III:5", "*Bioética Clínica III:1"], ["Cirugía Plástica y Reconstructiva V:15", "Cirugía Estética I:10", "Cirugía Estética II:10", "Medicina Estética y Aparatología:5", "Mastología II:5", "Electiva II:15", "*Trabajo de grado:5", "*Bioética Clínica IV:1"]],
+  "DERMATOPATOLOGIA": [["Dermatología básica / Patología básica:10", "Dermatopatología I:20", "Dermatopatología II:15", "Dermatopatología III:15", "*Seminario de investigación:5", "*Apreciación artística:2"], ["Dermatopatología IV:15", "Electiva:15", "*Trabajo de grado:5"]],
+  "DERMATOLOGIA": [["Patología I:5", "Inmunología:10", "Dermatología general I:30", "Cirugía dermatológica I:5", "Fototerapia:5", "*Seminario de investigación I:5", "*Apreciación artística:2"], ["Patología II:5", "Micología:5", "Dermatología general II:25", "Cirugía dermatológica II:5", "Estomatología:5", "Enfermedades infecciosas:5", "Reumatología:5", "*Seminario de investigación II:5"], ["Patología III:5", "Dermatología general III:20", "Cirugía dermatológica III:10", "Oncología:5", "Electiva:15", "*Trabajo de grado:5"]],
+  "INFECTOLOGIA PEDIATRICA": [["Infectología pediátrica I:25", "Microbiología clínica y biología molecular:10", "Micología:7", "Micobacterias:3", "Enfermedades tropicales - Parasitología:10", "Programa de optimización de antimicrobianos PROA:5", "*Seminario de investigación e innovación:5", "*Apreciación artística:2"], ["Infectología pediátrica II:10", "Infectología pediátrica III:10", "Comité de infecciones:5", "Inmunología clínica:10", "Infectología pediátrica en neonatos:5", "Electiva:20", "*Trabajo de grado:5"]],
+  "ELECTROFISIOLOGIA": [["Electrofisiología I:30", "Electrofisiología II:30", "*Seminario de investigación:5", "*Apreciación artística:2"], ["Electrofisiología III:30", "Electrofisiología IV:15", "Electiva:15", "*Trabajo de grado:5"]],
+  "GASTROENTEROLOGIA": [["Gastroenterología Clínica I:20", "Endoscopia Digestiva I:20", "Ingeniería Biomédica:3", "Enfermería:2", "Imágenes Diagnósticas:5", "Patología e Inmunología:5", "Psiquiatría:5", "*Seminario de investigación e innovación:5", "*Apreciación artística:2"], ["Gastroenterología Clínica II:10", "Endoscopia Digestiva II:10", "Oncología Gastrointestinal:10", "Fisiología Digestiva:10", "Ultrasonido Endoscópico y Endoscopia Avanzada:5", "Hepatología:5", "Electiva:10", "*Trabajo de grado:5"]],
+  "GINECOLOGIA Y OBSTETRICIA": [["Urgencias I:20", "Alto riesgo obstétrico I:10", "Ginecología y obstetricia I:10", "Urología:5", "Medicina fetal y ecografía I:5", "Cirugía ginecológica:5", "Patología tracto genital inferior:5", "*Seminario de investigación I:5", "*Apreciación artística:2"], ["Urgencias II:10", "Alto riesgo obstétrico II:5", "Ginecología y obstetricia II:10", "Ginecología oncológica:10", "Medicina fetal y ecografía II:5", "Laparoscopia:10", "Endocrinología:10", "*Seminario de investigación II:5"], ["Urgencias III:10", "Alto riesgo obstétrico III:10", "Ginecología y obstetricia III:10", "Ginecología y obstetricia IV:15", "Reproducción humana:5", "Electiva:10", "*Trabajo de grado:5"]],
+  "MASTOLOGIA": [["Cirugía de mama I:30", "Anatomía patológica:5", "Imagenología mamaria:10", "Oncología clínica:15", "*Seminario de investigación e innovación:5", "*Apreciación artística:2"], ["Cirugía de mama II:30", "Cirugía plástica:5", "Medicina paliativa:2", "Medicina física y rehabilitación:3", "Radioterapia:5", "Electiva:15", "*Trabajo de grado:5"]],
+  "OFTALMOLOGIA": [["Oftalmología general I:30", "Cirugía oftalmológica general:15", "Córnea I:3", "Retina I:4", "Optometría:2", "*Seminario de investigación e innovación I:5", "*Apreciación artística:2"], ["Oftalmología general II:6", "Ecografía ocular:2", "Córnea II:6", "Retina II:7", "Glaucoma I:5", "Oftalmología pediátrica y estrabismo:15", "Segmento anterior I:5", "Uveítis:7", "Ayudas diagnósticas oftalmológicas:2", "*Seminario de investigación e innovación II:5"], ["Oftalmología general III:5", "Oculoplástica - Tumores:5", "Córnea III:3", "Retina III:7", "Glaucoma II:5", "Facoemulsificación:10", "Segmento anterior II:10", "Neuroftalmología:1", "Electiva:10", "*Trabajo de grado:5"]],
+  "ORTOPEDIA": [["Ortopedia General I:15", "Trauma I:15", "Trauma II:15", "Radiología:5", "Enfermedades Infecciosas:5", "Fisiatría:5", "*Seminario de investigación e innovación I:5", "*Apreciación artística:2"], ["Cirugía de Cadera:15", "Cirugía de Rodilla:15", "Cirugía de Pie y Tobillo:15", "Cirugía de Hombro y Codo:15", "*Seminario de investigación e innovación II:5"], ["Cirugía de Mano:15", "Cirugía de Columna:10", "Ortopedia Pediátrica:25", "Dolor:5", "Electiva I:5", "*Seminario de investigación e innovación III:5"], ["Ortopedia General II:10", "Ortopedia General III:10", "Trauma III:10", "Cirugía Reconstructiva:10", "Oncología:10", "Electiva II:10", "*Trabajo de grado:5"]],
+  "PEDIATRIA": [["Neonatos:15", "Lactantes:15", "Preescolares:15", "Urgencias Pediátricas I:10", "Consulta Externa I:5", "*Puericultura I:2", "*Seminario de investigación e innovación I:5", "*Apreciación artística:2"], ["Neumología:10", "Cardiología:5", "Neurología:5", "Pediatría Comunitaria:5", "Gastroenterología:5", "Endocrinología:5", "Infectología:10", "Reumatología:5", "Hematología:5", "Oncología:5", "*Puericultura II:2", "*Seminario de investigación e innovación II:5"], ["UCI Neonatal:5", "UCI Pediátrica:5", "Hospitalización Pediatría:5", "Urgencias Pediátricas II:5", "Consulta Externa II:5", "Adolescentes:5", "Nefrología:5", "Dermatología:5", "Electiva:20", "*Puericultura III:2", "*Trabajo de grado:5"]],
+  "RADIOLOGIA": [["Radiología Convencional y Fluoroscopia:5", "Tomografía General:10", "Tórax I:10", "Ecografía I:10", "Abdomen I:5", "Osteomuscular I:5", "Resonancia Magnética I:5", "Neurorradiología I:10", "*Seminario de investigación e innovación I:5", "*Apreciación artística:2"], ["Práctica General I:10", "Tomografía de Abdomen:5", "Tomografía de Tórax:5", "Radiología Pediátrica I:10", "Ecografía II:5", "Mamografía I:10", "Resonancia Magnética II:10", "Doppler:5", "*Seminario de investigación e innovación II:5"], ["Intervencionismo Cardiovascular y Neurológico:10", "Imagen Cardiotorácica:5", "Tórax II:5", "Radiología Pediátrica II:10", "Ecografía Ginecológica y Obstétrica:5", "Abdomen II:10", "Osteomuscular II:5", "Neurorradiología II:10", "*Seminario de investigación e innovación III:5"], ["Intervencionismo Corporal:10", "Práctica General II:10", "PET-CT:5", "Mamografía II:5", "Imágenes de Cabeza y Cuello:5", "Resonancia Magnética III:5", "Electiva:20", "*Trabajo de grado:5"]],
+  "PSIQUIATRIA": [["*Bioética I:1", "*Psicofarmacología I:1", "*Introducción a la Psicoterapia:1", "Psiquiatría General:30", "Medicina Interna:5", "Consulta Externa I:15", "Neuropsiquiatría:5", "Neurología:5", "*Seminario de Investigación I:5", "*Apreciación artística:2"], ["*Bioética II:1", "*Psicofarmacología II:1", "Psiquiatría de Enlace I:15", "Farmacodependencia:15", "Consulta Externa II:15", "Psiquiatría Comunitaria:10", "Psicoterapia I:5", "*Seminario de Investigación II:5"], ["*Bioética III:1", "Psiquiatría de Enlace II:15", "Psiquiatría Infantil:15", "Psiquiatría Forense:5", "Endocrinología:5", "Psicoterapia II:5", "Electiva:15", "*Trabajo de grado:5"]],
+  "UROLOGIA": [["Urología General I:30", "Urología General II:30", "*Seminario de investigación e innovación I:5", "*Apreciación artística:2"], ["*Patología:1", "Urología General III:15", "Cirugía General:15", "Urología Ginecológica y Funcional:15", "Andrología e Infertilidad:10", "Radiología:5", "*Seminario de investigación e innovación II:5"], ["Urología General IV:5", "Urología Pediátrica:15", "Urología Reconstructiva:10", "Endourología:10", "Urología Oncológica:10", "Nefrología y Trasplantes:10", "*Seminario de investigación e innovación III:5"], ["Urología General V:20", "Laparoscopia:10", "Electiva:30", "*Trabajo de grado:5"]],
+  "REUMATOLOGIA": [["Fundamentos Básicos de Biología Molecular:2", "Inmunología I:3", "Reumatología Clínica Ambulatoria I:30", "Reumatología Clínica Hospitalaria I:10", "Ortopedia:5", "Rehabilitación y Fisiatría:5", "Laboratorio de Inmunología:5", "*Finanzas en salud:2", "*Seminario de investigación e innovación I:5", "*Apreciación artística:2"], ["Inmunología II:5", "Reumatología Clínica Ambulatoria II:30", "Reumatología Clínica Hospitalaria II:10", "Reumatología Pediátrica:5", "Dolor y Cuidados Paliativos:5", "Electiva:5", "*Planeación y Evaluación en Salud:4", "*Gestión y evaluación de tecnología en salud:2", "*Trabajo de grado:5"]],
+  "UCI ADULTOS": [["UCI I - Conceptos Generales y Trauma:15", "UCI II - Conceptos Generales:10", "UCI III - Neumología:15", "UCI IV - Cardiovascular:15", "Ecocardiografía en UCI:5", "*Seminario de investigación:5", "*Apreciación artística:2"], ["UCI V - Nefrología, Hepatología y Trasplantes:15", "UCI VI - Neurología:15", "Infectología:10", "Radiología:5", "Electiva:15", "*Trabajo de grado:5"]],
+  "UCI PEDIATRICA": [["UCI Pediátrica I:20", "Neumología Pediátrica:10", "Nefrología Pediátrica:5", "Infectología Pediátrica:10", "Anestesia Pediátrica:5", "Cirugía Pediátrica:5", "UCI Neonatal:5", "*Seminario de investigación e innovación:5", "*Apreciación artística:2"], ["UCI Pediátrica II:20", "UCI Cardiovascular Pediátrica:20", "Radiología Pediátrica:5", "Neurología Pediátrica:5", "Electiva:10", "*Trabajo de grado:5"]],
+  "MEDICINA DE URGENCIAS": [["Urgencias I:10", "Urgencias II:10", "Urgencias III:5", "Medicina Interna:10", "Cirugía General:10", "Urgencias Pediatría:10", "Urgencias Ginecobstetricia:5", "*Gerencia de IPS:10", "*Seminario de Investigación I:5", "*Apreciación artística:2"], ["Urgencias IV:10", "Ortopedia:5", "Radiología e Imágenes Diagnósticas:10", "UCI:10", "Urgencias Neurología:10", "Anestesia:10", "Psiquiatría:5", "*Seminario de Investigación II:5"], ["Urgencias V:10", "Urgencias VI:10", "Urgencias Cardiovasculares:10", "Toxicología:10", "UCI Cardiovascular:10", "Electiva:10", "*Trabajo de grado:5"]],
+  "DOLOR Y CUIDADO PALIATIVO": [["Dolor crónico oncológico y cuidados paliativos I:10", "Intervencionismo I:10", "Dolor no oncológico:10", "Dolor agudo:5", "Medicina física y rehabilitación:5", "Reumatología:5", "Imagenología:5", "Áreas neuropsicológicas:5", "Neurocirugía:5", "*Seminario de investigación e innovación:5", "*Apreciación artística:2", "*Bioética clínica:1"], ["Dolor crónico oncológico y cuidados paliativos II:10", "Intervencionismo II:10", "Electiva:10", "*Trabajo de grado:5"]],
+  "MEDICINA INTERNA": [["Medicina Interna I:10", "Medicina Interna II:10", "Medicina Interna III:10", "Neurología:10", "Urgencias Medicina Interna:10", "Imagenología:5", "Dermatología General:5", "*Seminario de Investigación I:5", "*Apreciación artística:2"], ["Neumología:10", "Cardiología:10", "Nefrología:10", "Gastrohepatología:10", "UCI:10", "Infectología:10", "*Seminario de Investigación II:5"], ["Medicina Interna IV:5", "Endocrinología:10", "Hematología:5", "Oncología:5", "Reumatología:10", "Psiquiatría de Enlace:5", "Toxicología:5", "Consulta Externa:5", "Electiva:10", "*Trabajo de grado:5"]],
+  "NEONATOLOGIA": [["UCI Neonatal I:20", "Infectología:10", "Cirugía Pediátrica:5", "Laboratorio Clínico y Genética:5", "Oftalmología:5", "Imágenes Diagnósticas - Ecografía:5", "Neurología:5", "Cardiología:5", "*Seminario de investigación e innovación:5", "*Apreciación artística:2"], ["UCI Neonatal II:20", "Perinatología:10", "Nefrología:5", "Endocrinología:5", "Programa Canguro:5", "Nutrición:5", "Electiva:10", "*Trabajo de grado:5"]],
+  "NEUMOLOGIA": [["Neumología I:20", "Cuidado Intensivo:15", "Enfermedades Infecciosas:10", "Laboratorio Pulmonar:10", "Imágenes Diagnósticas:5", "*Seminario de investigación e innovación I:5", "*Apreciación artística:2"], ["Neumología II:15", "Oncología:10", "Enfermedad Vascular Pulmonar:5", "Rehabilitación Pulmonar:5", "Broncoscopia:15", "Medicina del Sueño:5", "Electiva:5", "*Trabajo de grado:5"]],
+  "NEUROLOGIA": [["Neurología I:25", "Medicina Interna:30", "Cuidados Intensivos Neurológicos I:5", "*Seminario de Investigación I:5", "*Apreciación artística:2"], ["Neurología II:25", "Endocrinología:5", "Infectología:10", "Reumatología:10", "Neurofisiología Clínica y Epilepsia I:5", "Imagenología Neurológica I:5", "*Seminario de Investigación II:5"], ["Neurología III:10", "Urgencias Neurológicas:10", "Neuropediatría:10", "Consulta Externa:10", "Cuidados Intensivos Neurológicos II:5", "Imagenología Neurológica II:10", "Neurocirugía:2", "Sueño:2", "Neuroftalmología:1", "*Seminario de Investigación III:5"], ["Rehabilitación Neurológica:10", "Neuromuscular:5", "Psiquiatría:5", "Neurofisiología Clínica y Epilepsia II:15", "Electiva:25", "*Trabajo de grado:5"]]
+};
+// Nombre en el cuadro (como lo deja nomCierre_) -> asignaturas de la malla. {N} = I, II, III según el nivel; {C} = I en R1, II después.
+const EQUIV_CIERRE = {
+  "ANESTESIA": {"ANESTESIA GENERAL IV REPETICION CP": ["Anestesia General IV"], "ANESTESIA GENERAL IV REPETICION": ["Anestesia General IV"], "REGIONAL": ["Anestesia Regional"], "ANESTESIA PEDIATRICA II POR CP": ["Anestesia Pediátrica II"]},
+  "ANESTESIA CARDIOVASCULAR": {"ECOCARDIOGRAFIA ADULTOS#2": ["Ecocardiografía intraoperatoria - quirófano"], "ECOCARDIOGRAFIA INTRAOPERATORIO LABORATORIO": ["Ecocardiografía intraoperatoria - laboratorio"]},
+  "CARDIOLOGIA": {"ELECTROFISIOLOGIA": ["Electrofisiología, Arritmias y Marcapasos"], "HEMODINAMIA": ["Cardiología Intervencionista y Hemodinamia"], "FALLA CARDIACA TRASPLANTES UCI Y REHABILITACION": ["Falla Cardíaca", "Rehabilitación Cardíaca"]},
+  "CIRUGIA CARDIOVASCULAR": {"ANESTESIA CARDIOVASCULAR": ["Anestesia Cardiovascular y Ecocardiografía Intraoperatoria"]},
+  "CIRUGIA GENERAL": {"CIRUGIA GENERAL#4": ["Cirugía General IX"], "CIRUGIA CARDIOVASCULAR#4": ["Electiva"], "CIRUGIA GINEONCOLOGICA": ["Cirugía Ginecológica"], "CIRUGIA TORAX": ["Cirugía de Tórax"], "CIRUGIA TORAX HMUA": ["Cirugía de Tórax"]},
+  "CIRUGIA PLASTICA": {"CIRUGIA PLASTICA Y RECONTRUCTIVA I": ["Cirugía Plástica y Reconstructiva I"], "CIRUGIA PLASTICA Y RECONTRUCTIVA II": ["Cirugía Plástica y Reconstructiva II"], "CIRUGIA PLASTICA Y RECONTRUCTIVA III": ["Cirugía Plástica y Reconstructiva III"], "CIRUGIA PLASTICA Y RECONTRUCTIVA IV": ["Cirugía Plástica y Reconstructiva IV"], "CIRUGIA PLASTICA Y RECONTRUCTIVA V": ["Cirugía Plástica y Reconstructiva V"], "CURSO MICROCIRUGIA": ["Microcirugía"], "CIRUGIA CRANEOFACIAL Y DE LABIO PALADAR HENDIDO": ["Cirugía Craneofacial y de Labio y Paladar Hendido"], "CIRUGIA MAXILOFACIAL": ["Cirugía Cráneo-maxilofacial I"]},
+  "DERMATOLOGIA": {"DERMATOLOGIA ESTETICA#3": ["Electiva"], "BIOLOGIA MOLECULAR INMUNOLOGIA": ["Inmunología"], "CIRUGIA I CP": ["Cirugía dermatológica I"], "DERMA GENERAL": ["Dermatología general {N}"], "CIRUGIA I": ["Cirugía dermatológica I"], "CIRUGIA II": ["Cirugía dermatológica II"], "CIRUGIA III": ["Cirugía dermatológica III"], "INFECCIOSAS": ["Enfermedades infecciosas"], "BIOLOGIA MOLECULAR E INMUNOLOGIA": ["Inmunología"]},
+  "DOLOR Y CUIDADO PALIATIVO": {"DOLOR NO ONCOLOGICO AMBULATORIO": ["Dolor no oncológico"], "DOLOR CRONICO NO ONCOLOGICO Y DOLOR AGUDO HOSPITALARIO": ["Dolor no oncológico", "Dolor agudo"]},
+  "GASTROENTEROLOGIA": {"ENDOSCOPIA DIGESTIVA I Y GASTROENTEROLOGIA I": ["Endoscopia Digestiva I", "Gastroenterología Clínica I"], "INGENIERIA BIOMEDICA Y ENFERMERIA": ["Ingeniería Biomédica", "Enfermería"], "IMAGENES DIANOSTICAS GASTRO": ["Imágenes Diagnósticas"], "GASTROENTEROLOGIA CLINICA II Y ENDOSCOPIA DIGESTIVA II": ["Gastroenterología Clínica II", "Endoscopia Digestiva II"]},
+  "GINECOLOGIA Y OBSTETRICIA": {"MEDICINA FETAL Y ECOGRAFIA I REPROBO": ["Medicina fetal y ecografía I"], "GINECOLOGIA Y OBSTETRICIA I ECOGRAFIA": ["Medicina fetal y ecografía I"], "GINECOLOGIA Y OBSTETRICIA III CIRUGIA GINECOLOGICA": ["Ginecología y obstetricia III"], "UROLOGIA Y PISO PELVICO": ["Urología"], "PATOLOGIA DEL TRACTO GENITAL INFERIOR": ["Patología tracto genital inferior"], "ALTO RIESGO OBSTETRICO II ECOGRAFIA": ["Alto riesgo obstétrico II"], "GINECOLOGIA Y OBSTETRICIA IV PISO PELVICO": ["Ginecología y obstetricia IV"], "ALTO RIESGO OBSTETRICO III UCI": ["Alto riesgo obstétrico III"], "GINECOLOGIA Y OBSTETRICIA IV LAPAROSCOPIA": ["Ginecología y obstetricia IV"], "GINECOLOGIA Y OBSTETRICIA I CIRUGIA GENERAL": ["Ginecología y obstetricia I"]},
+  "INFECTOLOGIA PEDIATRICA": {"CURSO INDUCCION": [], "INFECTOLOGIA PEDIATRICA I PROA": ["Programa de optimización de antimicrobianos PROA"], "INFECTOLOGIA PEDIATRICA II UDEA INMUNOLOGIA": ["Inmunología clínica"], "MICROBIOLOGIA CLINICA": ["Microbiología clínica y biología molecular"], "ENFERMEDADES TROPICALES": ["Enfermedades tropicales - Parasitología"], "INFECTOLOGIA PEDIATRICA II COMITE DE INFECCIONES": ["Infectología pediátrica II", "Comité de infecciones"], "MICOLOGIA Y MICOBACTERIAS": ["Micología", "Micobacterias"], "INMUNOLOGIA": ["Inmunología clínica"]},
+  "MASTOLOGIA": {"IMAGENOLOGIA": ["Imagenología mamaria"], "ONCOLOGIA": ["Oncología clínica"], "REHABILITACION Y CUIDADOS PALIATIVOS": ["Medicina física y rehabilitación", "Medicina paliativa"]},
+  "MEDICINA DE URGENCIAS": {"TOXICOLOGIA POR CP": ["Toxicología"], "RADIOLOGIA": ["Radiología e Imágenes Diagnósticas"], "URGENCIAS PEDIATRICAS": ["Urgencias Pediatría"], "GINECOBSTETRICIA": ["Urgencias Ginecobstetricia"], "MED INTERNA": ["Medicina Interna"], "UCI CARDIOLOGIA": ["UCI Cardiovascular"], "NEUROLOGIA": ["Urgencias Neurología"]},
+  "MEDICINA INTERNA": {"URGENCIAS": ["Urgencias Medicina Interna"], "CONSULTA EXTERNA MEDICINA INTERNA": ["Consulta Externa"], "DERMATOLOGIA": ["Dermatología General"], "GASTROENTEROLOGIA": ["Gastrohepatología"], "HEPATOLOGIA": ["Gastrohepatología"], "4 SEM SALAS HEMODINAMIA Y E FISIOLOGIA": ["Cardiología"]},
+  "NEUMOLOGIA": {"HELPHARMA ASMA#2": ["Neumología II"]},
+  "DERMATOPATOLOGIA": {"DERMATOLOGIA BASICA": ["Dermatología básica / Patología básica"]},
+  "NEONATOLOGIA": {"IMAGENES DIAGNOSTICAS MEDICINA MATERNO FETAL": ["Imágenes Diagnósticas - Ecografía"], "GENETICA": ["Laboratorio Clínico y Genética"], "MADRE CANGURO": ["Programa Canguro"]},
+  "NEUROLOGIA": {"PERIFERICOS": ["Neurología II"], "CONSULTA EXTERNA Y PROCEDIMIENTOS": ["Consulta Externa"], "CARDIOLOGIA": ["Medicina Interna"], "MEDICINA INTERNA I": ["Medicina Interna"], "MEDICINA INTERNA II ENDOCRINO": ["Endocrinología"], "MEDICINA INTERNA II INFECTOLOGIA": ["Infectología"], "MEDICINA INTERNA II REUMATOLOGIA": ["Reumatología"], "NEUROLOGIA II CEFALEA": ["Neurología II"], "NEUROLOGIA II DEMENCIA": ["Neurología II"], "NEUROLOGIA II DEMENCIAS": ["Neurología II"], "NEUROLOGIA II DESMIELINIZANTES": ["Neurología II"], "NEUROLOGIA II MOVIMIENTOS ANORMALES": ["Neurología II"], "NEUROLOGIA II PERIFERICOS": ["Neurología II"], "NEUROLOGIA II EPILEPSIA": ["Neurofisiología Clínica y Epilepsia I"], "NEUROLOGIA II NEURORADIO": ["Imagenología Neurológica I"], "UCI": ["Cuidados Intensivos Neurológicos {C}"], "HOSPITALIZACION NEUROLOGIA": ["Neurología III"], "IMAGENOLOGIA NEUROLOGICA": ["Imagenología Neurológica II"], "NEUROCIRUGIA SUENO": ["Neurocirugía", "Sueño"], "NEUROFISIOLOGIA CLINICA Y EPILEPSIA": ["Neurofisiología Clínica y Epilepsia II"], "NEUROREHABILITACION NEUROFTALMO": ["Rehabilitación Neurológica", "Neuroftalmología"], "URGENCIAS": ["Urgencias Neurológicas"]},
+  "OFTALMOLOGIA": {"CORNEA I OFTALMOLOGIA GENERAL I CIRUGIA OFTALMOLOGICA GENERAL OPTOMETRIA": ["Córnea I", "Oftalmología general I", "Cirugía oftalmológica general", "Optometría"], "RETINA I OFTALMOLOGIA GENERAL I CIRUGIA OFTALMOLOGICA GENERAL OPTOMETRIA": ["Retina I", "Oftalmología general I", "Cirugía oftalmológica general", "Optometría"], "OFTALMOLOGIA PEDIATRICA Y ESTRABISMO GLAUCOMA I UVEITIS OFTALMOLOGIA GENERAL II": ["Oftalmología pediátrica y estrabismo", "Glaucoma I", "Uveítis", "Oftalmología general II"], "SEGMENTO ANTERIOR I RETINA II ECOGRAFIA OCULAR CORNEA II": ["Segmento anterior I", "Retina II", "Ecografía ocular", "Córnea II"], "AYUDAS DIAGNOSTICAS OFTALMOLOGICAS GLAUCOMA II OCULOPLASTICA RETINA III CORNEA III": ["Ayudas diagnósticas oftalmológicas", "Glaucoma II", "Oculoplástica - Tumores", "Retina III", "Córnea III"], "FACOEMULSIFICACION NEUROOFTALMOLOGIA OFTALMOLOGIA GENERAL III ELECTIVA": ["Facoemulsificación", "Neuroftalmología", "Oftalmología general III", "Electiva"]},
+  "ORTOPEDIA": {"RADIOLOGIA OSTEOMUSCULAR": ["Radiología"], "TRAUMA II ELECTIVA": ["Trauma II"]},
+  "PEDIATRIA": {"ADOLESCENTES VILLA DEL SOCORRO": ["Adolescentes"], "PEDIATRIA COMUNITARIA": ["Pediatría Comunitaria"], "DERMATOLOGIA PEDIATRICA": ["Dermatología"], "NEONATOS UCIN": ["Neonatos"], "NEONATOS PERINATOS": ["Neonatos"]},
+  "RADIOLOGIA": {"INTERVENCIONISMO CARDIO Y NEURO": ["Intervencionismo Cardiovascular y Neurológico"], "NEURORADIOLOGIA I": ["Neurorradiología I"], "NEURORADIOLOGIA II": ["Neurorradiología II"], "ECO GINECOLOGICA Y OBSTETRICA": ["Ecografía Ginecológica y Obstétrica"], "RM I TECNICA DE RESONANCIA": ["Resonancia Magnética I"], "RM II NEURO Y OSTEOMUSCULAR": ["Resonancia Magnética II"], "RM III": ["Resonancia Magnética III"], "RM III DEBEN INDICAR SI HARAN OSTEO NEURO CARDIO CUERPO": ["Resonancia Magnética III"], "CABEZA Y CUELLO": ["Imágenes de Cabeza y Cuello"], "CABEZAY CUELLO": ["Imágenes de Cabeza y Cuello"]},
+  "REUMATOLOGIA": {"IMAGEN NEUROMUSCULAR#2": ["Reumatología Clínica Hospitalaria II"], "FUNDAMENTOS BASICOS DE BIOLOGIA MOLECULAR E INMUNOLOGIA I": ["Fundamentos Básicos de Biología Molecular", "Inmunología I"], "INMUNOLOGIA II CAPILAROSCOPIA": ["Inmunología II"], "PEDIATRIA": ["Reumatología Pediátrica"], "DOLOR Y CUIDADO PALIATIVO": ["Dolor y Cuidados Paliativos"]},
+  "UCI ADULTOS": {"UCI CARDIOVASCULAR": ["UCI IV - Cardiovascular"], "UCI I": ["UCI I - Conceptos Generales y Trauma"], "UCI II": ["UCI II - Conceptos Generales"], "UCI NEUROLOGIA": ["UCI VI - Neurología"], "NEFROLOGIA HEPATOLOGIA Y TRASPLANTES EN UCI": ["UCI V - Nefrología, Hepatología y Trasplantes"]},
+  "UCI PEDIATRICA": {"NEFROLOGIA": ["Nefrología Pediátrica"], "NEUMOLOGIA": ["Neumología Pediátrica"], "UCI CARDIOVASCULAR I": ["UCI Cardiovascular Pediátrica"], "UCI CARDIOVASCULAR II": ["UCI Cardiovascular Pediátrica"], "NEUROLOGIA PEDIATRICA NEUROINTENSIVOS": ["Neurología Pediátrica"]},
+  "UROLOGIA": {"UROLOGIA GENERAL#4": ["Electiva"], "UROLOGIA I": ["Urología General I"], "UROLOGIA II CLINICA CES": ["Urología General II"], "UROLOGIA FUNCIONAL Y GINECOLOGICA": ["Urología Ginecológica y Funcional"], "ANDROLOGIA": ["Andrología e Infertilidad"]}
+};
+const PROGRAMAS_ANA_CIERRE = ['CIRUGIA PLASTICA', 'DERMATOLOGIA', 'DERMATOPATOLOGIA', 'MEDICINA DE URGENCIAS', 'OFTALMOLOGIA', 'UROLOGIA', 'RADIOLOGIA',
+  'ANESTESIA CARDIOVASCULAR', 'CIRUGIA CARDIOVASCULAR', 'NEUROLOGIA', 'ORTOPEDIA', 'PSIQUIATRIA', 'CARDIOLOGIA', 'HEMODINAMIA', 'ELECTROFISIOLOGIA'];
+const PROGRAMAS_ELIANA = [
+  'Anestesia', 'Anestesia Cardiovascular y Torácica', 'Cirugía general', 'Cirugía Cardiovascular',
+  'Cirugía plástica, Reconstructiva y Estética', 'Dermatología', 'Dermatopatología',
+  'Dolor y Cuidado Paliativo', 'Ginecología y Obstetricia', 'Gastroenterología',
+  'Medicina de urgencias', 'Oftalmología', 'Radiología', 'Urología'
+];
+const CONSOLIDA_CIERRE = { 'CIRUGIA PLASTICA': { 'Cirugía General': ['Cirugía General I', 'Cirugía General II', 'Cirugía General III'] } };
+function nomR_(t) {
+  return String(t || '').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Z0-9]+/g, ' ').replace(/ DRA? .*$/, '').trim();
+}
+function consolidadaR_(prog, a) {
+  const c = CONSOLIDA_CIERRE[nomR_(prog)] || {};
+  return Object.keys(c).find(k => k === a || c[k].includes(a)) || '';
+}
+function mallaR_(prog) {
+  const crudo = MALLAS_CIERRE[nomR_(prog)];
+  if (!crudo) return null;
+  return crudo.map(anio => anio.map(x => {
+    const i = x.lastIndexOf(':'), propia = x[0] === '*';
+    return { a: x.slice(propia ? 1 : 0, i), cred: Number(x.slice(i + 1)), propia };
+  }).reduce((l, x) => {
+    const a = consolidadaR_(prog, x.a) || x.a, ya = a !== x.a && l.find(y => y.a === a);
+    if (ya) ya.cred += x.cred; else l.push({ ...x, a });
+    return l;
+  }, []));
+}
+// Asignaturas de la malla a las que corresponde lo escrito en el cuadro. null = no se reconoce; lista vacía = no lleva nota.
+function asignaturasR_(prog, malla, texto, nivel, anio, camp) {
+  const n = nomR_(texto).replace(/ CANCELAD[OA]\b.*$/, ''), rom = ['', 'I', 'II', 'III', 'IV'];
+  const cons = Object.keys(CONSOLIDA_CIERRE[nomR_(prog)] || {}).find(k => [k, ...CONSOLIDA_CIERRE[nomR_(prog)][k]].some(x => nomR_(x) === n));
+  if (cons) return [cons];
+  const as = (() => {
+    if (!malla || !n) return null;
+    const todas = malla.flat(), esElec = x => /^Electiva/.test(x.a), delAnio = malla[anio - 1] || [];
+    const electiva = () => [(delAnio.find(esElec) || todas.find(esElec) || { a: 'Electiva' }).a];
+    if (/^ELECTIVA/.test(nomR_(camp)) && !delAnio.some(x => nomR_(x.a) === n)) return electiva();
+    const igual = todas.find(x => nomR_(x.a) === n);
+    if (igual) return [igual.a];
+    const eqs = EQUIV_CIERRE[nomR_(prog)] || {}, eq = eqs[n + '#' + anio] || eqs[n];
+    if (eq) return eq.map(a => a.replace('{N}', rom[nivel] || 'I').replace('{C}', nivel > 1 ? 'II' : 'I'));
+    return /\bELECTIVA\b/.test(n) ? electiva() : null;
+  })();
+  const c = as && as.length ? consolidadaR_(prog, as[0]) : '';
+  return c ? [c] : as;
 }
 
-function pintarContadoresR_() {
-  const cont = document.getElementById('vr-contadores');
-  const hoy = hoyAbsR_();
-  const conNota = VR.filas.filter(f => f.ev.tipo === 'nota');
-  const cargadas = conNota.filter(f => estaCargadaR_(f.ev.claveRot)).length;
-  const ya = conNota.filter(f => !estaCargadaR_(f.ev.claveRot) && (f.abs === null || f.abs <= hoy)).length;
-  cont.innerHTML = `<div class="vr-cont" style="background:var(--teal-bg);color:var(--teal)"><b>${cargadas}</b><span>✅ cargadas</span></div>
-    <div class="vr-cont" style="background:#fff3dc;color:var(--nar-txt)"><b>${ya}</b><span>📄 por subir ya</span></div>
-    <div class="vr-cont" style="background:var(--fondo);color:var(--sec)"><b>${conNota.length - cargadas - ya}</b><span>⏳ más adelante</span></div>`;
-}
-
-function colorEstadoR_(f) {
-  if (f.camp === 'VACACIONES') return ['var(--teal-bg)', 'var(--teal)'];
-  if (f.est === 'Pendiente') return ['var(--naranja)', 'var(--nar-txt)'];
-  if (f.est === 'Negado') return ['var(--morado)', 'var(--mor-txt)'];
-  if (f.est === 'Cambio') return ['#FFC7CE', '#9C0006'];
-  return ['var(--az-claro)', 'var(--az)'];
-}
-
-function pintarMesesR_() {
-  const plan = planResidenciaR_();
-  const hoy = hoyAbsR_(), hoySem = semDeAbsR_(hoy);
-  const semsPlan = VR.perfil ? semestresProgramaR_(plan) : [];
-  const semsDatos = [...new Set(VR.filas.map(f => f.sem))];
-  const ordenSem = s => { const m = /^(\d{4})-([12])/.exec(s); return m ? Number(m[1]) * 2 + Number(m[2]) : 99999; };
-  const sems = [...new Set(semsPlan.concat(semsDatos))].sort((a, b) => ordenSem(a) - ordenSem(b) || a.localeCompare(b));
-  if (!sems.includes(VR.semSel)) VR.semSel = sems.includes(hoySem) ? hoySem : sems[sems.length - 1];
-  document.getElementById('vr-tabs').innerHTML = sems.map(s => {
-    const sinCargar = !semsDatos.includes(s);
-    return `<button class="${s === VR.semSel ? 'on' : ''} ${s === hoySem ? 'activo' : ''} ${sinCargar ? 'vacio' : ''}" onclick="VR.semSel=${JSON.stringify(s).replace(/"/g, '&quot;')}; pintarMesesR_()">${escR_(s)}${s === hoySem ? ' · activo' : ''}${sinCargar ? ' · por programar' : ''}</button>`;
-  }).join('');
-
-  const delSem = VR.filas.filter(f => f.sem === VR.semSel);
-  const m = /^(\d{4})-([12])$/.exec(VR.semSel);
-  let tarjetas = [];
-  if (m) {
-    const primerMes = m[2] === '2' ? 6 : 0;
-    for (let k = 0; k < 6; k++) {
-      const abs = Number(m[1]) * 12 + primerMes + k;
-      const suyas = delSem.filter(f => f.abs === abs);
-      tarjetas.push({ abs, mes: capR_(MESES_CAL_[primerMes + k]), filas: suyas });
-    }
-    delSem.filter(f => f.abs === null).forEach(f => tarjetas.push({ abs: null, mes: f.mes, filas: [f] }));   // ej. "Vacaciones 1"
-  } else {
-    tarjetas = delSem.map(f => ({ abs: null, mes: f.mes, filas: [f] }));
+// Mes en que arranca el año 1. Manda la fecha de inicio de la base; si falta o ya no cuadra, el nivel del cuadro.
+function inicioAnioR_(dur) {
+  const hoy = hoyAbsR_(), f = VR.perfil ? ymAbsR_(VR.perfil.inicio) : null;
+  if (f !== null) {
+    const m = f % 12, y = f - m, ini = m >= 5 && m <= 8 ? y + 6 : m === 11 ? y + 12 : m <= 2 ? y : f;
+    if (hoy < ini + dur * 12) return ini;
   }
-  document.getElementById('vr-meses').innerHTML = tarjetas.map(t => {
-    const esHoy = t.abs === hoy;
-    if (!t.filas.length) {
-      const dentro = plan && VR.perfil && t.abs >= plan.inicio && t.abs <= plan.fin;
-      return `<div class="vr-mes vacio"><div class="cab"><span>${escR_(t.mes)}${esHoy ? ' · 📍 hoy' : ''}</span></div>
-        <div class="cuerpo"><b style="color:#9aa7b5">${dentro ? 'Por programar' : 'Sin rotación cargada'}</b><span>${dentro ? 'Coordinación cargará esta rotación más adelante.' : ''}</span></div>
-        <div class="pie">${dentro ? '⏳ Pronto verás aquí tu rotación' : '—'}</div></div>`;
-    }
-    const f = t.filas[0], c = colorEstadoR_(f), ev = f.ev;
-    const esVacas = f.camp === 'VACACIONES';
-    let pie;
-    if (ev.tipo === 'vacas') pie = '😎☀️ ¡Descansa!';
-    else if (ev.tipo === 'antes') pie = 'Nota: no aplica en el sistema';
-    else if (ev.tipo === 'consolidada') pie = 'ℹ️ Nota en ' + escR_(ev.destino.split(' (')[0]);
-    else if (estaCargadaR_(ev.claveRot)) pie = '<b style="color:var(--teal)">✅ Nota cargada</b>';
-    else pie = `<b style="color:${f.abs === null || f.abs <= hoy ? '#E8590C' : 'var(--sec)'}">📄 Nota pendiente</b>`;
-
-    // En vacaciones se muestra el detalle (fechas) directamente en la tarjeta,
-    // igual que el nombre de la rotación en los demás meses.
-    const detalleVacas = [f.rot, f.obs].filter(x => x && String(x).trim()).map(x => `<span>${escR_(x)}</span>`).join('');
-    const cuerpo = esVacas
-      ? `<b>😎 Vacaciones</b>${detalleVacas}`
-      : `<b>${escR_(f.camp)}</b><span>${escR_(f.rot)}</span>`;
-
-    if (esHoy) {
-      return `<button class="vr-mes hoy" onclick="abrirHojaVR([${t.filas.map(x => x.i).join(',')}])">
-        <div class="cab"><span>${escR_(t.mes)}</span><span class="aqui">📍 Estás aquí</span></div>
-        <div class="cuerpo">${cuerpo}
-          ${esVacas ? '' : `<span class="pill">${escR_(f.est || '—')}</span>`}
-          ${f.est === 'Negado' ? '<span class="recuerda">⚠ Estamos reasignando el campo. No tienes que hacer nada, te avisaremos.</span>' : ''}
-          ${(!esVacas && f.obs) ? `<span class="recuerda">📌 ${escR_(f.obs)}</span>` : ''}
-          ${t.filas.length > 1 ? `<span>+${t.filas.length - 1} registro(s) más este mes</span>` : ''}</div>
-        <div class="pie">${pie}</div></button>`;
-    }
-    return `<button class="vr-mes" onclick="abrirHojaVR([${t.filas.map(x => x.i).join(',')}])">
-      <div class="cab" style="background:${c[0]};color:${c[1]}"><span>${escR_(t.mes)}</span><span style="font-size:11px">${esVacas ? '☀️' : escR_(f.est || '—')}</span></div>
-      <div class="cuerpo">${cuerpo}
-        ${f.est === 'Negado' ? '<span style="color:var(--mor-txt);font-weight:600">⚠ Estamos reasignando el campo</span>' : ''}
-        ${(!esVacas && t.filas.some(x => x.obs)) ? '<span style="color:var(--nar-txt)">💬 Tiene observación</span>' : ''}
-        ${t.filas.length > 1 ? `<span style="color:var(--sec)">+${t.filas.length - 1} registro(s) más este mes</span>` : ''}</div>
-      <div class="pie">${pie}</div></button>`;
-  }).join('') || '<div class="sin">Sin rotaciones en este semestre.</div>';
+  const conMes = VR.filas.filter(x => x.abs !== null).sort((a, b) => a.abs - b.abs);
+  const p = conMes.filter(x => x.abs <= hoy).pop() || conMes[0];
+  if (!p) return null;
+  if (!VR.esCes) return conMes[0].abs;   // movilidad: cuenta desde su primer mes aquí
+  return p.abs - ((p.abs % 12) + 6) % 12 - (Math.max(1, p.nivel) - 1) * 12;
 }
+
+// Suelen entregarle la nota a coordinación. El residente también puede subirla si se la dieron o coordinación se la mandó (Ana, 1 ene 2027).
+const esHospitalR_ = camp => /^(HPTU|HGM|SOMA)$/.test(nomR_(camp));
+// Cuando en el cuadro la institución dice ELECTIVA, lo que la distingue es el nombre de la rotación
+const instR_ = u => /^ELECTIVA/.test(nomR_(u.camp)) ? nombreRotR_(u.fila) : u.camp;
+const nombreRotR_ = f => capR_(String(f.rot || f.camp || 'Rotación').toLowerCase());
+
+// Arma VR.anios (pestañas), VR.ini y VR.asigs: [{ a, n, unidades:[{ fila, meses, camp }] }]
+function armarAsignaturasR_() {
+  const malla = VR.esCes ? mallaR_(VR.prog) : null, dur = malla ? malla.length : 5;
+  const ini = VR.ini = inicioAnioR_(dur);
+  VR.malla = malla; VR.asigs = [];
+  if (ini === null) { VR.anios = []; return; }
+  const nDe = abs => Math.floor((abs - ini) / 12) + 1;
+  VR.nDe = nDe;
+  const cuenta = {}; VR.filas.forEach(f => { if (f.abs !== null && f.camp !== 'VACACIONES') cuenta[f.nivel] = (cuenta[f.nivel] || 0) + 1; });
+  const mapa = {}, vistas = VR.vistasMalla = {};
+  let corrida = [];
+  VR.filas.filter(f => f.camp !== 'VACACIONES').forEach(f => {
+    const n = f.abs === null ? 1 : Math.max(1, nDe(f.abs));
+    const as = asignaturasR_(VR.prog, malla, f.rot, cuenta[f.nivel] > 12 ? n : f.nivel, n, f.camp);
+    f.asig = as && as.length ? as.join(' y ') : '';
+    (as || []).forEach(a => { vistas[a] = true; });
+    if (!as && nomR_(f.rot) !== 'GRADO') VR.sinReconocer = true;
+    // El mes de grado y los cursos que la malla no califica (lista vacía) no piden nota
+    if (f.ev.tipo !== 'antes' && ((as && !as.length) || nomR_(f.rot) === 'GRADO')) f.ev = { tipo: 'sinnota' };
+    if (['antes', 'vacas', 'sinnota'].includes(f.ev.tipo)) { corrida = []; return; }
+    // Los meses intermedios de una rotación larga no piden nota: se suman a la nota del último mes.
+    const misma = corrida.length && corrida[0].camp === f.camp && corrida[0].rot === f.rot;
+    if (!misma) corrida = [];
+    corrida.push(f);
+    if (f.ev.tipo !== 'nota') return;
+    const u = { fila: f, filas: corrida, camp: f.camp, meses: corrida.map(x => x.abs).filter(x => x !== null) };
+    corrida = [];
+    (as && as.length ? as : [nombreRotR_(f)]).forEach(a => {
+      const k = n + '|' + nomR_(a);
+      if (!mapa[k]) VR.asigs.push(mapa[k] = { a, n, unidades: [], malla: !!(as && as.length) });
+      mapa[k].unidades.push(u);
+    });
+  });
+  // Partida por el cambio de año (junio y julio): es una sola nota y cierra en el año en que termina
+  const cred = {}; (malla || []).flat().forEach(x => { cred[x.a] = x.cred; });
+  VR.asigs.slice().forEach(g => {
+    const h = mapa[(g.n + 1) + '|' + nomR_(g.a)]; if (!h || !cred[g.a]) return;
+    const mg = g.unidades.flatMap(u => u.meses), mh = h.unidades.flatMap(u => u.meses), corte = ini + g.n * 12;
+    if (Math.max(...mg) === corte - 1 && Math.min(...mh) === corte && mg.length + mh.length <= cred[g.a] / 5) {
+      h.unidades = g.unidades.concat(h.unidades); VR.asigs.splice(VR.asigs.indexOf(g), 1);
+    }
+  });
+  const ns = new Set(VR.filas.filter(f => f.abs !== null).map(f => nDe(f.abs)));
+  if (VR.esCes) for (let n = 1; n <= (malla ? dur : Math.ceil(((planResidenciaR_() || {}).fin - ini + 1) / 12) || 1); n++) ns.add(n);
+  VR.anios = [...ns].sort((a, b) => a - b);
+  const actual = nDe(hoyAbsR_());
+  if (!VR.anios.includes(VR.anioSel)) VR.anioSel = VR.anios.includes(actual) ? actual : VR.anios[VR.anios.length - 1];
+}
+
+// Estado de cada entrega: ok, sub (por subir), cur, fut, neg
+function estadoUnidadR_(u) {
+  const f = u.fila, hoy = hoyAbsR_();
+  if (estaCargadaR_(f.ev.claveRot)) return 'ok';
+  if (/\bCANCELAD[OA]\b/.test(nomR_(f.rot))) return 'fut';
+  if (f.est === 'Negado' && (f.abs === null || f.abs >= hoy)) return 'neg';
+  if (f.abs !== null && f.abs >= hoy) return Math.min(...u.meses) <= hoy ? 'cur' : 'fut';   // se pide desde el mes siguiente al que termina
+  return 'sub';
+}
+function estadoAsigR_(g) {
+  const es = g.unidades.map(estadoUnidadR_), ok = es.filter(e => e === 'ok').length;
+  return { es, ok, total: es.length, e: ok === es.length ? 'ok' : ok ? 'inc' : es.includes('sub') ? 'sub' : es.includes('cur') ? 'cur' : es.includes('neg') ? 'neg' : 'fut' };
+}
+const porSubirR_ = () => [...new Set(VR.asigs.flatMap(g => g.unidades))].filter(u => estadoUnidadR_(u) === 'sub');
+
+// ---------- Piezas ----------
+const TRAZOS_R_ = {
+  inicio: '<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+  notas: '<path d="M6 2h9l5 5v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z"/><path d="M9 14l2 2 4-5"/>',
+  rotaciones: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+  grado: '<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.5V17c3 2.5 9 2.5 12 0v-5.5M22 9v6"/>',
+  subir: '<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>', ok: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', ir: '<path d="M9 5l7 7-7 7"/>',
+  carpeta: '<path d="M3 6a1 1 0 0 1 1-1h5l2 3h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/>',
+  carta: '<path d="M6 2h9l5 5v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z"/><path d="M9 12h7M9 16h5"/>',
+  permiso: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  aqui: '<path d="M12 22s7-7 7-12a7 7 0 0 0-14 0c0 5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/>',
+  fuera: '<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>'
+};
+const icR_ = (k, z) => `<svg aria-hidden="true" class="ico" width="${z || 20}" height="${z || 20}" viewBox="0 0 24 24">${TRAZOS_R_[k]}</svg>`;
+const CHIP_R_ = { ok: 'Subida', inc: 'Incompleta', sub: 'Por subir', cur: 'En curso', fut: 'Más adelante', neg: 'Reasignando' };
+const chipR_ = (e, t) => `<span class="chip ${e}">${escR_(t || CHIP_R_[e])}</span>`;
+const mesR_ = abs => MESES_CAL_[abs % 12];
+function mesesR_(ms) {
+  if (!ms.length) return '';
+  const m = ms.slice().sort((a, b) => a - b), seguidos = m[m.length - 1] - m[0] === m.length - 1;
+  if (m.length === 1) return mesR_(m[0]);
+  if (m.length === 2) return mesR_(m[0]) + ' y ' + mesR_(m[1]);
+  return seguidos ? mesR_(m[0]) + ' a ' + mesR_(m[m.length - 1]) : m.slice(0, -1).map(mesR_).join(', ') + ' y ' + mesR_(m[m.length - 1]);
+}
+const mesesUnidadR_ = u => u.meses.length ? mesesR_(u.meses) : String(u.fila.mes).toLowerCase();
+const botonSubirR_ = (u, a) => `<label class="bt-subir">${icR_('subir', 16)}Subir<input type="file" accept=".pdf,image/*" multiple aria-label="Subir la nota de ${escR_(a)}, ${escR_(u.camp)}" onchange="subirDirectoR_(this,${u.fila.i})"></label>`;
+const cargadaR_ = u => `<button class="bt-ok" onclick="abrirHojaVR([${u.fila.i}])" aria-label="Ver la nota subida"><i>${icR_('ok', 13)}</i>Subida</button>`;
+
+// Sube desde la lista: abre el detalle del mes (ahí se ve el avance del envío) y usa el cargue de siempre
+function subirDirectoR_(input, i) {
+  const f = VR && VR.filas[i];
+  if (!f || !(input.files || []).length) return;
+  abrirHojaVR([i]);
+  subirArchivo(input, f.ev.claveRot, 'nota', VR.prog, VR.nombre + '_' + VR.cedula, claveCarpetaRotacion(f.camp, f.mes, f.sem), f.rot);
+}
+
+// Subir la nota aquí NO es tenerla en admisiones: falta que quede en SAP (Ana, 1 ene 2027).
+const SAP_R_ = 'http://extranet.ces.edu.co/irj/portal';
+const avisoSapR_ = () => `<aside class="sap" aria-label="Recuerda revisar SAP"><b>Subirla aquí no es el último paso</b><p>Que tu nota esté en esta página no garantiza que ya esté en admisiones: debe quedar ingresada en SAP. Revísala allí antes del cierre de tu año académico, para no cerrar el año sin nota.</p><a href="${SAP_R_}" target="_blank" rel="noopener">Revisar mis notas en SAP${icR_('fuera', 16)}</a></aside>`;
+
+// ---------- Navegación ----------
+const TABS_R_ = [['inicio', 'Inicio'], ['notas', 'Notas'], ['rotaciones', 'Rotaciones'], ['grado', 'Grado']];
+function irTabR_(t) {
+  if (!VR) return;
+  VR.tab = t;
+  document.querySelectorAll('.vr-sec').forEach(s => s.classList.toggle('on', s.dataset.tab === t));
+  document.querySelectorAll('#vr-nav button').forEach(b => b.dataset.ir === t ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+  window.scrollTo(0, 0);
+}
+function anioSelR_(n) { VR.anioSel = n; pintarNotasR_(); pintarMesesR_(); }
+function tabsAnioR_() {
+  if (VR.anios.length < 2) return '';
+  return `<div class="vr-anio">${VR.anios.map(n => `<button aria-pressed="${n === VR.anioSel}" onclick="anioSelR_(${n})">${n < 1 ? 'Antes' : 'Año ' + n}</button>`).join('')}</div>`;
+}
+
+// ---------- Inicio ----------
+function pintarHoyR_() {
+  const hoy = hoyAbsR_(), f = VR.filas.find(x => x.abs === hoy), caja = document.getElementById('vr-hoy');
+  const prox = VR.filas.filter(x => x.abs !== null && x.abs > hoy && (!f || x.camp !== f.camp || x.rot !== f.rot)).sort((a, b) => a.abs - b.abs)[0];
+  if (!f) caja.innerHTML = `<div class="hoy vacia"><div class="k">${icR_('aqui', 16)}${capR_(mesR_(hoy))}</div><div class="c">Sin rotación cargada este mes</div><div class="r">Si esperabas verla aquí, escríbele a coordinación.</div></div>`;
+  else if (f.camp === 'VACACIONES') caja.innerHTML = `<div class="hoy"><div class="k">${icR_('aqui', 16)}${capR_(mesR_(hoy))}</div><div class="c">Vacaciones</div><div class="r">${escR_(f.obs || (nomR_(f.rot) !== 'VACACIONES' ? f.rot : '') || 'Descansa')}</div></div>`;
+  else {
+    // Meses seguidos en la misma asignatura, aunque cambie de institución
+    const nom = x => x.asig || nomR_(x.rot), tramo = [hoy];
+    const hay = a => VR.filas.some(x => x.abs === a && x.camp !== 'VACACIONES' && nom(x) === nom(f));
+    for (let a = hoy - 1; hay(a); a--) tramo.unshift(a);
+    for (let a = hoy + 1; hay(a); a++) tramo.push(a);
+    const va = tramo.indexOf(hoy) + 1;
+    caja.innerHTML = `<button class="hoy" onclick="abrirHojaVR([${VR.filas.filter(x => x.abs === hoy).map(x => x.i).join(',')}])"><span class="k">${icR_('aqui', 16)}Estás aquí en ${mesR_(hoy)}</span>
+      <span class="c ${f.camp.length > 22 ? 'largo' : ''}">${escR_(f.camp)}</span><span class="r">${escR_(f.asig || nombreRotR_(f))}</span>
+      ${tramo.length > 1 && tramo.length <= 12 ? `<span class="pasos">${tramo.map((_, i) => `<i class="${i < va ? 'on' : ''}"></i>`).join('')}</span><span class="r ch">Mes ${va} de ${tramo.length} de esta asignatura</span>` : ''}
+      ${f.est === 'Negado' ? '<span class="obs">Estamos reasignando este campo. No tienes que hacer nada, te avisaremos.</span>' : f.est === 'Pendiente' ? '<span class="obs">Por confirmar con el centro.</span>' : ''}
+      ${f.obs ? `<span class="obs">${escR_(f.obs)}</span>` : ''}</button>`;
+  }
+  document.getElementById('vr-sigue').innerHTML = prox ? `<button class="fila-sig" onclick="abrirHojaVR([${prox.i}])">${icR_('rotaciones', 22)}<span><b>Sigue en ${mesR_(prox.abs)}: ${prox.camp === 'VACACIONES' ? 'vacaciones' : escR_(prox.camp)}</b>${prox.camp === 'VACACIONES' ? '' : `<small>${escR_(prox.asig || nombreRotR_(prox))}</small>`}</span>${icR_('ir', 18)}</button>` : '';
+}
+
+// Lo que falta por subir, los campos en reasignación y los certificados del último año
+function pintarTareasR_() {
+  const cont = document.getElementById('vr-tareas'), hoy = hoyAbsR_();
+  if (!VR.revisado) { cont.innerHTML = `<div class="tarj"><p class="vacio">${VR.revisado === false ? 'Revisando tus notas...' : ''}</p></div>`; return; }
+  const us = porSubirR_(), filas = us.map(u => {
+    const a = (VR.asigs.find(g => g.unidades.includes(u)) || {}).a || nombreRotR_(u.fila);
+    return `<div class="lin"><button class="tx" onclick="abrirHojaVR([${u.fila.i}])"><b>${escR_(a)}</b><small>${escR_(instR_(u))}, ${escR_(mesesUnidadR_(u))}</small></button>${botonSubirR_(u, a)}</div>`;
+  });
+  VR.filas.filter(f => f.est === 'Negado' && f.abs !== null && f.abs > hoy).forEach(f => filas.push(`<div class="lin"><button class="tx" onclick="abrirHojaVR([${f.i}])"><b>${capR_(mesR_(f.abs))}: estamos reasignando tu campo</b><small>No tienes que hacer nada, te avisaremos</small></button></div>`));
+  const faltan = REQUISITOS_GRADO_R.filter(q => !(VR.requisitos || {})[q.cod]), plan = planResidenciaR_();
+  if (VR.esCes && faltan.length && plan && plan.exacto && plan.fin - hoy <= 12) filas.push(`<div class="lin"><button class="tx" onclick="irTabR_('grado')"><b>Sube tus certificados de grado</b><small>Faltan: ${escR_(faltan.map(q => q.nombre).join(', '))}</small></button><span class="chip sub">${faltan.length}</span></div>`);
+  cont.innerHTML = `<div class="tit"><h2>${us.length ? 'Por subir' : 'Tus notas'}</h2><button class="lnk" onclick="irTabR_('notas')">Ver todas</button></div>
+    <div class="tarj">${filas.join('') || ''}${us.length ? '' : `<p class="vacio">${icR_('ok', 18)}No tienes notas por subir.</p>`}</div>${us.length ? '' : avisoSapR_()}
+    ${VR.sinConexion ? '<p class="nota-pie">No pudimos revisar si coordinación cargó notas nuevas. <button class="lnk" onclick="actualizarEstadoManual()">Intentar de nuevo</button></p>' : ''}`;
+}
+
+const ACCESOS_R_ = [
+  ['permiso', 'Pedir un permiso', 'Actividad académica, 2 pasos', 'button', 'abrirPermisosR_()'],
+  ['carpeta', 'Documentos del centro', 'Lo que pide cada campo de práctica', 'a', 'https://virtual.ces.edu.co/course/view.php?id=39&section=2'],
+  ['carta', 'Carta de presentación', 'Descárgala para tu rotación', 'button', 'abrirCartasR_()']
+];
+const accesosR_ = () => ACCESOS_R_.map(([i, t, s, tipo, v]) => `<${tipo} class="acc" ${tipo === 'a' ? `href="${escR_(v)}" target="_blank" rel="noopener"` : `onclick="${v}"`}><i>${icR_(i)}</i><span><b>${t}</b><small>${s}</small></span>${icR_(tipo === 'a' ? 'fuera' : 'ir', 17)}</${tipo}>`).join('');
+
+// Coordinadoras y asistentes, con la encargada del programa primero y en negrilla (Ana, 1 ene 2027).
+// PROGRAMAS_ANA_CIERRE y PROGRAMAS_ELIANA se copian de gestion/index.html; los demás son de Sara y de Jeimy.
+const EQUIPO_R_ = {
+  ana: ['Ana María Palacio', 'ampalacior@ces.edu.co'], sara: ['Sara Bedoya', 'sbedoya@ces.edu.co'],
+  eliana: ['Eliana Ramirez', 'earamirez@ces.edu.co'], jeimy: ['Jeimy Saldarriaga', 'jsaldarriagaa@ces.edu.co']
+};
+const esDeAnaR_ = prog => PROGRAMAS_ANA_CIERRE.includes(nomR_(prog)) || /HEMODINAMIA/.test(nomR_(prog));
+// La lista de Eliana trae nombres largos ("Cirugía plástica, Reconstructiva y Estética") y el cuadro, cortos
+const esDeElianaR_ = prog => { const p = nomR_(prog); return !!p && PROGRAMAS_ELIANA.some(x => (nomR_(x) + ' ').replace(',', ' ').startsWith(p + ' ')); };
+function coordinacionR_() {
+  const grupo = (orden, cargo, otra) => orden.map((k, i) => {
+    const [n, c] = EQUIPO_R_[k];
+    return `<div class="lin coord ${i ? '' : 'ppal'}"><span class="tx"><span class="n">${n}</span><small>${i ? otra : cargo}</small><a href="mailto:${c}">${c}</a></span></div>`;
+  }).join('');
+  return '<div class="tit"><h2>Tu coordinación</h2></div><div class="tarj">'
+    + grupo(esDeAnaR_(VR.prog) ? ['ana', 'sara'] : ['sara', 'ana'], 'Tu coordinadora principal', 'Coordinadora')
+    + grupo(esDeElianaR_(VR.prog) ? ['eliana', 'jeimy'] : ['jeimy', 'eliana'], 'Tu asistente encargada', 'Asistente') + '</div>';
+}
+
+function hojaR_(titulo, sub, cuerpo) {
+  VR.hojaAbierta = null;
+  document.getElementById('vr-hoja').innerHTML = `<div class="vr-hoja-top"><div><h3>${titulo}</h3><p class="hj-sub">${sub}</p></div><button class="vr-cerrar" onclick="cerrarHojaVR()" aria-label="Cerrar">✕</button></div>${cuerpo}`;
+  document.getElementById('vr-velo').classList.add('on');
+}
+function abrirPermisosR_() {
+  const paso = (n, t, s, b, u) => `<div class="paso-p"><i>${n}</i><div><b>${t}</b><p>${s}</p><a href="${u}" target="_blank" rel="noopener">${b}${icR_('fuera', 16)}</a></div></div>`;
+  hojaR_('Pedir un permiso', 'Para una actividad académica. Los dos pasos son necesarios.',
+    paso(1, 'Reporta la actividad a coordinación', 'Diligencia el formulario de asistencia a eventos académicos.', 'Abrir el formulario', 'https://forms.office.com/r/X4CVbr3ksH') +
+    paso(2, 'Registra el permiso en Incluces', 'Entra con tu usuario de la Universidad.', 'Abrir Incluces', 'https://incluces.ces.edu.co/Account/Login'));
+}
+function abrirCartasR_() {
+  const hoy = hoyAbsR_(), fs = VR.filas.filter(f => f.abs !== null && f.abs >= hoy && itemCartaR_(f));
+  const cuerpo = VR.cartas === null
+    ? '<div class="vr-hoja-mes"><p class="hj-sub">Buscando tus cartas. Si tarda, cierra y vuelve a intentarlo en unos segundos.</p></div>'
+    : fs.map(f => `<div class="vr-hoja-mes"><b class="hj-mes">${capR_(mesR_(f.abs))} ${Math.floor(f.abs / 12)}</b><div class="hj-sub">${escR_(f.camp)}, ${escR_(f.asig || nombreRotR_(f))}</div>${cartaHtmlR_(f)}</div>`).join('') ||
+      '<div class="vr-hoja-mes"><p class="hj-sub">Todavía no tienes cartas disponibles. Se habilitan cuando el centro confirma tu rotación.</p></div>';
+  hojaR_('Carta de presentación', 'Una por cada rotación confirmada, de este mes en adelante.', cuerpo);
+  VR.hojaCartas = true;
+}
+
+// ---------- Notas ----------
+const ORDEN_R_ = { sub: 0, inc: 1, cur: 2, neg: 3, ok: 4, fut: 5 };
+function tarjetaAsigR_(g) {
+  const s = estadoAsigR_(g), us = g.unidades, insts = new Set(us.map(u => nomR_(instR_(u)))).size;
+  const lado = (u, e) => e === 'ok' ? cargadaR_(u) : e === 'sub' ? botonSubirR_(u, g.a) : `<button class="chip ${e}" onclick="abrirHojaVR([${u.fila.i}])">${CHIP_R_[e]}</button>`;
+  const ayuda = (u, e) => e === 'ok' ? '' : esHospitalR_(u.camp) ? `${e === 'sub' ? 'Súbela si' : 'Podrás subirla si'} ${escR_(u.camp)} te la entrega o coordinación te la manda.` : e === 'neg' ? 'Estamos reasignando el campo.' : '';
+  if (us.length === 1) {
+    const u = us[0], e = s.es[0], ay = ayuda(u, e);
+    return `<article class="tarj asig"><div class="cab"><button class="tx" onclick="abrirHojaVR([${u.fila.i}])"><h3>${escR_(g.a)}</h3><small>${escR_(instR_(u))}, ${escR_(mesesUnidadR_(u))}</small></button>${e === 'sub' ? botonSubirR_(u, g.a) : e === 'ok' ? cargadaR_(u) : chipR_(e)}</div>${ay ? `<p>${ay}</p>` : e === 'ok' ? '<p>Revisa en SAP que ya esté ingresada.</p>' : ''}</article>`;
+  }
+  const de = e => [...new Set(us.filter((u, i) => s.es[i] === e).map(instR_))].join(' y '), falta = de('sub') ? 'Falta ' + de('sub') : '';
+  return `<article class="tarj asig"><div class="cab"><div class="tx"><h3>${escR_(g.a)}</h3><small>${insts > 1 ? `Es una sola nota que sale de ${insts} ${us.some(u => instR_(u) !== u.camp) ? 'rotaciones' : 'instituciones'}` : `Son ${us.length} entregas`}${falta ? '. ' + escR_(falta) : ''}</small></div>${s.e === 'ok' ? chipR_('ok') : chipR_(s.ok ? 'inc' : s.e === 'sub' ? 'sub' : s.e, `Van ${s.ok} de ${s.total}`)}</div>
+    <div class="tramos" aria-hidden="true">${s.es.map(e => `<i class="${e}"></i>`).join('')}</div>
+    ${us.map((u, i) => `<div class="lin"><button class="tx" onclick="abrirHojaVR([${u.fila.i}])"><b>${escR_(instR_(u))}</b><small>${escR_(capR_(mesesUnidadR_(u)))}${esHospitalR_(u.camp) && s.es[i] === 'sub' ? '. Súbela si te la entrega o coordinación te la manda' : ''}</small></button>${lado(u, s.es[i])}</div>`).join('')}${s.e === 'ok' ? '<p>Revisa en SAP que ya esté ingresada.</p>' : ''}</article>`;
+}
+function notasHtmlR_(n) {
+  const gs = VR.asigs.filter(g => g.n === n).map(g => ({ g, s: estadoAsigR_(g) })).sort((x, y) => ORDEN_R_[x.s.e] - ORDEN_R_[y.s.e] || (x.g.unidades[0].fila.abs || 0) - (y.g.unidades[0].fila.abs || 0));
+  const c = e => gs.filter(x => e.includes(x.s.e)).length;
+  const delAnio = (VR.malla || [])[n - 1] || [], propias = delAnio.filter(x => x.propia).map(x => x.a);
+  const sin = VR.sinReconocer ? [] : delAnio.filter(x => !x.propia && !VR.vistasMalla[x.a]).map(x => x.a);
+  const viejas = VR.filas.some(f => f.ev.tipo === 'antes' && f.abs !== null && VR.nDe(f.abs) === n);
+  const cont = (k, v, t) => `<div class="ct ${k}"><b>${v}</b><span>${t}</span></div>`;
+  return (gs.length ? `<div class="cts">${cont('ok', c(['ok']), 'Subidas')}${cont('inc', c(['inc']), 'Incompletas')}${cont('sub', c(['sub']), 'Por subir')}${cont('fut', c(['cur', 'neg', 'fut']), 'En camino')}</div>` + avisoSapR_() + gs.map(x => tarjetaAsigR_(x.g)).join('')
+    : `<div class="tarj"><p class="vacio">${viejas ? 'Las notas de este año se entregaron antes de julio de 2026 y no se manejan en este portal.' : 'Aquí verás las notas de este año cuando coordinación programe tus rotaciones.'}</p></div>`) +
+    (sin.length && !viejas ? `<div class="tarj asig"><h3>Por programar</h3><p>Están en tu malla de este año y todavía no aparecen en tu cronograma: ${escR_(sin.join(', '))}.</p></div>` : '') +
+    (gs.length && viejas ? '<p class="nota-pie">Las notas anteriores a julio de 2026 no se manejan en este portal.</p>' : '') +
+    (propias.length ? `<p class="nota-pie">Coordinación registra: ${escR_(propias.join(', '))}. No tienes que subir nada.</p>` : '');
+}
+function pintarNotasR_() {
+  const esp = '<div class="tarj"><p class="vacio">Revisando tus notas...</p></div>';
+  document.getElementById('vr-notas').innerHTML = tabsAnioR_() + (VR.revisado ? notasHtmlR_(VR.anioSel) : esp);
+  const actual = VR.anios.length ? Math.min(Math.max(VR.nDe(hoyAbsR_()), VR.anios[0]), VR.anios[VR.anios.length - 1]) : 0;
+  document.getElementById('vr-notas-inicio').innerHTML = `<div class="tit"><h2>Mis notas${VR.anios.length > 1 ? ', año ' + actual : ''}</h2><button class="lnk" onclick="irTabR_('notas')">Ver ${VR.anios.length > 1 ? 'los otros años' : 'todas'}</button></div>` + (VR.revisado ? notasHtmlR_(actual) : esp);
+}
+
+// ---------- Rotaciones, mes a mes ----------
+function pintarMesesR_() {
+  const cont = document.getElementById('vr-meses'), hoy = hoyAbsR_(), n = VR.anioSel, plan = planResidenciaR_();
+  if (VR.ini === null) { cont.innerHTML = VR.filas.map(f => filaMesR_([f], f.mes, false)).join(''); return; }
+  const desde = VR.ini + (n - 1) * 12, filas = [];
+  for (let a = desde; a < desde + 12; a++) {
+    const fs = VR.filas.filter(f => f.abs === a);
+    if (fs.length) filas.push(filaMesR_(fs, capR_(mesR_(a)).slice(0, 3), a === hoy));
+    else if (plan && a >= plan.inicio && a <= plan.fin) filas.push(`<div class="mes vacia"><b class="m">${capR_(mesR_(a)).slice(0, 3)}</b><span class="tx"><b>${a < hoy ? 'Sin rotación cargada' : 'Por programar'}</b></span></div>`);
+    // Las vacaciones sin mes ("Vacaciones 1") van al final de su semestre
+    if (a % 6 === 5) VR.filas.filter(f => f.abs === null && f.sem === semDeAbsR_(a)).forEach(f => filas.push(filaMesR_([f], 'Vac', false)));
+  }
+  const sueltas = n === VR.anios[VR.anios.length - 1] ? VR.filas.filter(f => f.abs === null && !/^\d{4}-[12]$/.test(f.sem)) : [];
+  cont.innerHTML = tabsAnioR_() + `<div class="tarj meses">${filas.join('') + sueltas.map(f => filaMesR_([f], String(f.mes).slice(0, 3), false)).join('') || '<p class="vacio">Sin rotaciones en este año.</p>'}</div>`;
+}
+function filaMesR_(fs, mes, esHoy) {
+  const f = fs[0], hoy = hoyAbsR_(), vac = f.camp === 'VACACIONES', u = VR.asigs.flatMap(g => g.unidades).find(x => x.filas.includes(f));
+  let c;
+  if (esHoy) c = chipR_('cur', 'Estás aquí');
+  else if (vac) c = chipR_('fut', 'Descanso');
+  else if (f.est === 'Negado' && (f.abs === null || f.abs > hoy)) c = chipR_('neg');
+  else if (f.abs !== null && f.abs > hoy) c = f.est === 'Pendiente' ? chipR_('inc', 'Por confirmar') : chipR_('fut', f.est === 'Cambio' ? 'Cambio' : 'Confirmada');
+  else if (f.ev.tipo === 'antes' || !u) c = '';
+  else if (!VR.revisado) c = '';
+  else { const e = estadoUnidadR_(u); c = e === 'ok' ? chipR_('ok', 'Nota subida') : e === 'sub' ? chipR_('sub', 'Falta nota') : chipR_('cur', 'En curso'); }
+  const det = vac ? [nomR_(f.rot) !== 'VACACIONES' ? f.rot : '', f.obs].filter(Boolean).join(' ') : fs.map(x => x.camp).filter((x, i, l) => l.indexOf(x) === i).join(' y ');
+  return `<button class="mes ${esHoy ? 'hoy' : ''}" onclick="abrirHojaVR([${fs.map(x => x.i).join(',')}])"><b class="m">${escR_(mes)}</b><span class="tx"><b>${vac ? 'Vacaciones' : escR_(f.asig || nombreRotR_(f))}</b><small>${escR_(det)}</small>${!vac && f.obs ? `<small class="ob">${escR_(f.obs)}</small>` : ''}</span>${c}</button>`;
+}
+
+// ---------- Grado ----------
+function pintarProgresoR_() {
+  const cont = document.getElementById('vr-progreso'), plan = planResidenciaR_();
+  if (!plan || !VR.esCes) { cont.innerHTML = ''; return; }
+  const total = plan.fin - plan.inicio + 1, hoy = hoyAbsR_(), llevas = Math.min(total, Math.max(0, hoy - plan.inicio));
+  const anios = Math.ceil(total / 12), actual = Math.floor(Math.max(0, hoy - plan.inicio) / 12) + 1;
+  cont.innerHTML = `<div class="avance"><span>Tu residencia</span><div class="c">${llevas ? duracionR_(llevas) + ' de ' + duracionR_(total) : 'Empiezas este recorrido de ' + duracionR_(total)}</div>
+    <div class="as">${Array.from({ length: anios }, (_, k) => { const largo = Math.min(12, total - k * 12), p = Math.round(Math.min(1, Math.max(0, (llevas - k * 12) / largo)) * 100); return `<div style="flex:${largo}" class="${k + 1 === actual ? 'on' : ''}"><i><s style="width:${p}%"></s></i>R${k + 1}${k + 1 === actual ? ', estás aquí' : ''}</div>`; }).join('')}</div>
+    ${plan.exacto ? `<div class="fe"><span>Terminas en ${textoAbsR_(plan.fin).toLowerCase().replace(' ', ' de ')}</span>${plan.grado !== null ? `<span>Grado probable: ${textoAbsR_(plan.grado).toLowerCase().replace(' ', ' de ')}</span>` : ''}</div>` : '<div class="fe"><span>Avance aproximado con las rotaciones cargadas.</span></div>'}</div>`;
+}
+function pintarRequisitosR_() {
+  const cont = document.getElementById('vr-requisitos');
+  if (!cont || !VR) return;
+  if (!VR.esCes) { cont.innerHTML = '<div class="tarj"><p class="vacio">Los requisitos de grado aplican a los residentes de la Universidad CES.</p></div>'; return; }
+  const e = estadoRequisitosR_();
+  const fila = (ok, t, s, err, lado) => `<div class="tarj req ${ok ? 'ok' : ''}"><i>${ok ? icR_('ok', 17) : ''}</i><span class="tx"><b>${escR_(t)}</b><small class="${err ? 'err' : ''}">${escR_(s)}</small></span>${lado}</div>`;
+  cont.innerHTML = `<div class="tit"><h2>Requisitos</h2><span>${e.cumplidos === e.total ? '<span class="chip ok">Listo para grado</span>' : VR.revisado ? e.cumplidos + ' de ' + e.total + ' listos' : 'Revisando...'}</span></div>` +
+    e.certs.map(c => {
+      const m = VR.reqMsg[c.cod], sub = VR.reqSubiendo[c.cod];
+      return fila(c.ok, c.nombre, m ? m.txt : c.ok ? (c.ayudaOk || 'Certificado cargado') : (c.ayudaPend || 'Sube el certificado'), m && m.err,
+        `<label class="bt-subir ${c.ok ? 'claro' : ''} ${sub ? 'ocupado' : ''}">${sub ? 'Subiendo...' : c.ok ? 'Cambiar' : icR_('subir', 16) + 'Subir'}<input type="file" accept="image/*,application/pdf" multiple aria-label="${c.ok ? 'Cambiar' : 'Subir'} ${escR_(c.nombre)}" onchange="subirRequisitoR_(this,'${c.cod}')"></label>`);
+    }).join('') +
+    fila(e.notasCumple && VR.revisado, 'Notas de rotación', !VR.revisado ? 'Revisando tus notas...' : e.notasTotal ? `${e.notasOk} de ${e.notasTotal} cargadas` : 'Sin rotaciones que la requieran', false, '<button class="lnk" onclick="irTabR_(\'notas\')">Ver</button>') +
+    '<p class="nota-pie">Sube cada certificado en PDF o foto. Si tiene varias hojas, selecciónalas juntas. Las notas cuentan todas tus rotaciones, también las de HPTU, HGM y SOMA.</p>' + avisoSapR_();
+}
+/* == FIN REDISENO == */
 
 // ---------- Carta de presentación a centros de práctica ----------
 // El servidor decide qué meses tienen carta (rotación Confirmada, mes en curso o futuro) y a qué centros.
@@ -1740,6 +2057,7 @@ async function cargarCartasR_(cedula) {
     if (data && data.ok && VR && VR.cedula === cedula) {
       VR.cartas = data.items || [];
       refrescarHojaVR_();
+      if (VR.hojaCartas && document.getElementById('vr-velo').classList.contains('on')) abrirCartasR_();
     }
   } catch (e) { /* sin carta: el resto del portal sigue igual */ }
   finally { clearTimeout(t); }
@@ -1821,7 +2139,7 @@ async function descargarCartaR_(i, n, btn) {
 function abrirHojaVR(indices) {
   const filas = indices.map(i => VR.filas[i]).filter(Boolean);
   if (!filas.length) return;
-  if (VR) VR.hojaAbierta = indices;
+  if (VR) { VR.hojaAbierta = indices; VR.hojaCartas = false; }
   const f0 = filas[0], hoy = hoyAbsR_();
   document.getElementById('vr-hoja').innerHTML = `
     <div class="vr-hoja-top"><div><div class="k">${escR_(f0.mes)} · ${escR_(f0.sem)}${filas.some(f => f.abs === hoy) ? ' · 📍 este mes' : ''}</div>
@@ -1834,10 +2152,11 @@ function abrirHojaVR(indices) {
       let evalHtml;
       if (f.ev.tipo === 'vacas') evalHtml = '<span class="vacaciones-cell">😎☀️ ¡Descansa!</span>';
       else if (f.ev.tipo === 'antes') evalHtml = `<span class="dash-cell">— (rotación anterior a ${SEMESTRE_CORTE_NOTAS}, no aplica en el sistema)</span>`;
+      else if (f.ev.tipo === 'sinnota') evalHtml = '<span class="dash-cell" style="color:var(--sec)">No lleva nota.</span>';
       else if (f.ev.tipo === 'consolidada') evalHtml = `<div class="nota-consolidada">ℹ️ Nota consolidada en <strong>${escR_(f.ev.destino)}</strong>. No debes cargar nada en este mes.</div>`;
       else if (estaCargadaR_(f.ev.claveRot)) {
         evalHtml = `<div class="nota-ok"><span class="ic">✅</span>
-            <span class="t">Nota cargada<small>${escR_(f.camp)} · ${escR_(f.mes)} ${escR_(f.sem)}</small></span></div>
+            <span class="t">Nota subida<small>${escR_(f.camp)} · ${escR_(f.mes)} ${escR_(f.sem)}</small></span></div>
           <div class="acc-notas">
             <label class="btn-ch">📎 Subir otra
               <input type="file" accept=".pdf,image/*" multiple onchange="subirArchivo(this,${f.ev.args},true)">
@@ -1846,6 +2165,7 @@ function abrirHojaVR(indices) {
             <button class="btn-ch" onclick="abrirNotaR_('${f.ev.claveRot}',true,this)">⬇ Descargar</button>
           </div>
           <p class="hint-nota">¿Te faltó una hoja o la foto salió movida? Sube otra sin problema: se guardan todas y coordinación toma la más reciente.</p>
+          ${avisoSapR_()}
           <div class="eval-status" id="status-${f.ev.claveRot}"></div>`;
       }
       else evalHtml = `<div class="eval-widget">
@@ -2077,13 +2397,15 @@ const TITULOS_R_ = {
 // Decide que le dice hoy la mascota, segun lo que este pasando en su residencia
 function casoSaludoR_() {
   if (VR.perfil && VR.perfil.cumpleHoy) return 'cumple';
-  if (!leerLocal_(SALUDO_KEY + VR.cedula)) return 'primera';
+  if (VR.esPrimera === undefined) VR.esPrimera = !leerLocal_(SALUDO_KEY + VR.cedula);
+  if (VR.esPrimera) return 'primera';
   const hoy = hoyAbsR_();
   if (VR.filas.some(f => f.est === 'Negado' && (f.abs === null || f.abs >= hoy))) return 'negado';
   const actual = VR.filas.find(f => f.abs === hoy && f.camp !== 'VACACIONES');
   const previo = VR.filas.find(f => f.abs === hoy - 1);
   if (actual && (!previo || previo.camp !== actual.camp)) return 'nueva';
-  const pend = VR.filas.filter(f => f.ev.tipo === 'nota' && !estaCargadaR_(f.ev.claveRot) && (f.abs === null || f.abs <= hoy)).length;
+  if (!VR.revisado) return 'revisando';
+  const pend = porSubirR_().length;
   if (pend) return { tipo: 'pendientes', n: pend };
   return 'aldia';
 }
@@ -2091,7 +2413,7 @@ function casoSaludoR_() {
 function textoSaludoR_(caso) {
   const hoy = hoyAbsR_();
   if (caso === 'cumple') return 'Hoy no te vamos a hablar de notas ni de rotaciones. Disfruta tu d\u00eda, cel\u00e9bralo con los tuyos y acu\u00e9rdate de una cosa: esto que est\u00e1s haciendo ahora es uno de esos sue\u00f1os que alguna vez le pediste a una velita. \ud83c\udf82';
-  if (caso === 'primera') return 'Bienvenido a tu portal de rotaciones. Aqu\u00ed vas a ver d\u00f3nde rotas cada mes, qu\u00e9 cambi\u00f3 y d\u00f3nde subir tus notas. Cualquier cosa, coordinaci\u00f3n est\u00e1 al otro lado.';
+  if (caso === 'primera') return 'Te damos la bienvenida a tu portal. Aqu\u00ed vas a ver d\u00f3nde rotas cada mes, qu\u00e9 cambi\u00f3 y d\u00f3nde subir tus notas. Cualquier cosa, coordinaci\u00f3n est\u00e1 al otro lado.';
   if (caso === 'negado') {
     const f = VR.filas.find(x => x.est === 'Negado' && (x.abs === null || x.abs >= hoy));
     return 'Vi que tu campo de ' + escR_(String(f.mes).toLowerCase()) + ' qued\u00f3 negado. Coordinaci\u00f3n ya est\u00e1 busc\u00e1ndote otro: no tienes que hacer nada, te avisamos apenas quede listo.';
@@ -2101,16 +2423,16 @@ function textoSaludoR_(caso) {
     return 'Este mes empiezas en <b>' + escR_(f.camp) + '</b>. Revisa los documentos que te piden antes de llegar.';
   }
   if (caso && caso.tipo === 'pendientes') {
-    return 'Tienes <b>' + caso.n + (caso.n === 1 ? ' nota</b> esperando' : ' notas</b> esperando') + ' a que las subas. Cuando puedas, las dejas listas y quedas al d\u00eda.';
+    return 'Te ' + (caso.n === 1 ? 'falta <b>1 nota</b>' : 'faltan <b>' + caso.n + ' notas</b>') + ' por subir.';
   }
-  return 'Est\u00e1s al d\u00eda con todas tus notas. Sigue as\u00ed: cuando llegue el grado no vas a tener que correr detr\u00e1s de nada.';
+  if (caso === 'revisando') return 'Estamos revisando tus notas.';
+  return 'No tienes notas por subir. Revisa que ya est\u00e9n en SAP.';
 }
 
 function pintarSaludoR_() {
   const cont = document.getElementById('vr-cumple');
-  const chico = document.getElementById('vr-buho-chico');
   if (!cont) return;
-  if (modo !== 'residente') { cont.innerHTML = ''; if (chico) chico.innerHTML = ''; return; }
+  if (modo !== 'residente') { cont.innerHTML = ''; return; }
 
   const caso = casoSaludoR_();
   const esCumple = caso === 'cumple';
@@ -2118,22 +2440,13 @@ function pintarSaludoR_() {
   const escena = esCumple ? 'fiesta' : m;
   const animo = (esCumple || caso === 'aldia') ? 'feliz' : (m === 'madrugada' ? 'dormido' : 'normal');
 
-  // El saludo se queda arriba mientras el residente no lo cierre.
-  // Si lo cierra, queda solo el buho pequeno al lado del nombre.
   const hoyTxt = new Date().toISOString().slice(0, 10);
-  if (VR.saludoCerrado) {
-    cont.innerHTML = '';
-    if (chico) chico.innerHTML = buhoR_(escena, animo, true, 'chico');
-    return;
-  }
-  if (chico) chico.innerHTML = '';
-
   const nombre = capR_(String(VR.nombre).trim().split(' ')[0].toLowerCase());
   const titulo = esCumple ? '\u00a1Feliz cumplea\u00f1os, ' + escR_(nombre) + '!' : TITULOS_R_[m](escR_(nombre));
   cont.innerHTML = '<div class="saludo-b ' + escena + '">' + buhoR_(escena, animo, false, 'main') +
     '<div style="min-width:0"><div class="hola">' + titulo + '</div>' +
     '<div class="msg">' + textoSaludoR_(caso) + '</div></div>' +
-    '<button class="cerrar" onclick="cerrarSaludoR_()" aria-label="Cerrar">\u2715</button></div>';
+    '</div>';
 
   guardarLocal_(SALUDO_KEY + VR.cedula, hoyTxt);
 
@@ -2144,7 +2457,7 @@ function pintarSaludoR_() {
   }
 }
 
-function cerrarSaludoR_() { if (VR) { VR.saludoCerrado = true; pintarSaludoR_(); } }
+
 
 // Si el residente deja el portal abierto y cambia la franja del dia (por ejemplo,
 // entra a las 6:50 p. m. y sigue ahi a las 7:10), el saludo se actualiza solo.
@@ -2163,7 +2476,7 @@ setInterval(() => {
 // al servidor: si no hay foto previa (primera visita) no muestra nada.
 // ============================================================
 const SNAP_PREFIX = 'ces_snap_';
-const TOUR_KEY = 'ces_tour_residente';
+const TOUR_KEY = 'ces_tour_residente_2';   // cambia cuando el recorrido es nuevo, para que todos lo vean una vez
 
 function fotoDeFilas_(mis) {
   const filas = {};
@@ -2250,21 +2563,26 @@ function cerrarNovedadesR_() {
 function irANovedadR_(i) {
   const n = VR && VR.novedades && VR.novedades.lista[i];
   if (!n) return;
-  if (n.sem) { VR.semSel = n.sem; pintarMesesR_(); }
   const fila = VR.filas.find(f => f.sem === n.sem && f.mes === n.mes);
   if (fila) abrirHojaVR([fila.i]);
-  else { const cal = document.getElementById('vr-calendario'); if (cal) cal.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
+  else irTabR_('rotaciones');
 }
 
 // ============================================================
 // RECORRIDO GUIADO DE 3 PASOS (solo la primera vez)
 // ============================================================
-const PASOS_R_ = [
-  { sel: '#vr-novedades', tit: 'Lo que cambió', txt: 'Aquí aparece todo lo que se movió en tu cronograma desde la última vez que entraste: cambios de campo, rotaciones negadas y rotaciones nuevas.' },
-  { sel: '#vr-tareas', tit: 'Lo que tienes que hacer', txt: 'Todo lo que está pendiente de tu parte, en un solo lugar. Toca cualquier tarea para ir directo al mes que le corresponde.' },
-  { sel: '#vr-calendario', tit: 'Tu residencia completa', txt: 'La tarjeta azul es el mes en el que estás rotando, con los recordatorios de ese campo. Toca cualquier mes para ver el detalle, subir la nota o reemplazarla.' }
+const TODOS_PASOS_R_ = [
+  { tab: 'inicio', sel: '#vr-nav', tit: 'Tu portal tiene nueva cara', txt: 'Ahora todo está en cuatro botones: Inicio, Notas, Rotaciones y Grado. Te mostramos cada uno.' },
+  { tab: 'inicio', sel: '#vr-novedades', tit: 'Lo que cambió', txt: 'Aquí aparece lo que se movió en tu cronograma desde la última vez que entraste: cambios de campo, rotaciones negadas y rotaciones nuevas.' },
+  { tab: 'inicio', sel: '#vr-hoy', tit: 'Dónde estás este mes', txt: 'Tu rotación actual. Toca la tarjeta para ver el detalle, subir la nota o descargar tu carta de presentación.' },
+  { tab: 'inicio', sel: '#vr-tareas', tit: 'Lo que te falta', txt: 'Las notas que debes subir hoy. Toca "Subir" y elige la foto o el PDF. Si son varias hojas, selecciónalas todas a la vez.' },
+  { tab: 'inicio', sel: '.accs', tit: 'Permisos, documentos y carta', txt: 'Los dos pasos para pedir un permiso, los documentos que pide cada centro y tus cartas de presentación.' },
+  { tab: 'notas', sel: '#vr-notas .cts', tit: 'Tus notas, por asignatura', txt: 'Están igual que en tu malla. Incompleta quiere decir que la asignatura sale de varias instituciones y falta alguna nota. En camino son las que todavía no tienes que subir.' },
+  { tab: 'notas', sel: '#vr-notas .sap', tit: 'Revisa siempre SAP', txt: 'Subir la nota aquí no garantiza que ya esté en admisiones: debe quedar ingresada en SAP. Revísala allí antes del cierre de tu año académico.' },
+  { tab: 'rotaciones', sel: '#vr-meses', alto: 300, tit: 'Tu año, mes a mes', txt: 'El mes en azul es donde estás. Toca cualquier mes para ver el detalle y cambia de año con los botones de arriba.' },
+  { tab: 'grado', sel: '#vr-requisitos', alto: 300, tit: 'Tu camino al grado', txt: 'Cuánto llevas de la residencia y los requisitos para graduarte. Los certificados se suben desde aquí.' }
 ];
-let pasoR_ = 0;
+let pasoR_ = 0, PASOS_R_ = TODOS_PASOS_R_;
 
 function cajaTourR_() {
   let t = document.getElementById('tour-res');
@@ -2281,6 +2599,9 @@ function iniciarTourR_(forzar) {
   if (modo !== 'residente') return;
   if (forzar) borrarLocal_(TOUR_KEY);
   pasoR_ = 0;
+  // Solo los pasos que este residente tiene (por ejemplo, sin novedades ese paso no sale)
+  PASOS_R_ = TODOS_PASOS_R_.filter(p => { irTabR_(p.tab); const e = document.querySelector(p.sel); return e && e.offsetHeight; });
+  irTabR_('inicio');
   cajaTourR_().classList.add('on');
   pintarPasoR_();
 }
@@ -2288,11 +2609,15 @@ function iniciarTourR_(forzar) {
 function pintarPasoR_() {
   const p = PASOS_R_[pasoR_];
   if (!p) { cerrarTourR_(true); return; }
+  if (VR.tab !== p.tab) irTabR_(p.tab);
   const el = document.querySelector(p.sel);
   if (!el || !el.offsetHeight) { pasoR_++; return pintarPasoR_(); }   // ej. sin novedades, salta ese paso
-  el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  // Lo largo se muestra desde arriba; lo corto, centrado
+  const largo = p.alto || el.offsetHeight > innerHeight * .5;
+  if (p.sel !== '#vr-nav') window.scrollTo(0, Math.max(0, el.getBoundingClientRect().top + scrollY - (largo ? 150 : Math.max(150, (innerHeight - el.offsetHeight) / 2 - 90))));
   setTimeout(() => {
-    const c = el.getBoundingClientRect(), m = 8;
+    const r = el.getBoundingClientRect(), m = 8, c = { top: r.top, left: r.left, width: r.width, height: Math.min(r.height, p.alto || 340) };
+    c.bottom = c.top + c.height;
     const foco = document.getElementById('tour-foco');
     if (!foco) return;
     foco.style.top = (c.top - m) + 'px';
@@ -2311,7 +2636,7 @@ function pintarPasoR_() {
     globo.style.bottom = abajo ? 'auto' : (window.innerHeight - c.top + 16) + 'px';
     const ancho = Math.min(320, window.innerWidth - 28);
     globo.style.left = Math.max(14, Math.min(c.left, window.innerWidth - ancho - 14)) + 'px';
-  }, 380);
+  }, 120);
 }
 
 function siguientePasoR_() {
@@ -2322,8 +2647,10 @@ function siguientePasoR_() {
 
 function cerrarTourR_(marcar) {
   const t = document.getElementById('tour-res');
+  const abierto = t && t.classList.contains('on');
   if (t) t.classList.remove('on');
   if (marcar) guardarLocal_(TOUR_KEY, 'visto');
+  if (abierto && VR) irTabR_('inicio');
 }
 
 window.addEventListener('resize', () => {
