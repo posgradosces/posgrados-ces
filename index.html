@@ -596,7 +596,7 @@ body::after{content:'';display:block;height:6px;background:linear-gradient(90deg
 button.chip{cursor:pointer;min-height:36px}
 .chip.ok,.ct.ok{background:#e9f2a8;color:#3d4700}.chip.inc,.ct.inc{background:#ffe2a6;color:#6b3500}
 .chip.sub,.ct.sub{background:#ffd3bf;color:#8a2c05}.chip.cur{background:#cfe3f6;color:#00406f}
-.chip.hosp{background:#e3edf7;color:#00406f}.chip.neg{background:var(--morado);color:#5c2385}
+.chip.neg{background:var(--morado);color:#5c2385}
 .tx{flex:1;min-width:0;text-align:left;background:none;border:0;padding:0;color:var(--texto);overflow-wrap:anywhere}
 button.tx{cursor:pointer}
 .tx b{display:block;font-size:14.5px;font-weight:600;line-height:1.35}
@@ -642,7 +642,7 @@ div.hoy{cursor:default}
 .asig .cab{display:flex;align-items:center;gap:12px}.asig>p{font-size:13px;line-height:1.5;color:var(--sec);margin-top:8px}
 .asig .lin{padding:10px 0}.asig .tramos+.lin{border-top:0}
 .tramos{display:flex;gap:5px;margin:13px 0 4px}.tramos i{flex:1;height:8px;border-radius:9px;background:var(--borde)}
-.tramos i.ok{background:#a9bd12}.tramos i.sub{background:#f0a05a}.tramos i.hosp,.tramos i.cur{background:#8fbbe0}
+.tramos i.ok{background:#a9bd12}.tramos i.sub{background:#f0a05a}.tramos i.cur{background:#8fbbe0}
 
 /* rotaciones */
 .mes{display:flex;align-items:center;gap:12px;width:100%;padding:12px 16px;background:#fff;border:0;border-bottom:1px solid #e6edf5;text-align:left;color:var(--texto);cursor:pointer}
@@ -1729,7 +1729,7 @@ function inicioAnioR_(dur) {
   return p.abs - ((p.abs % 12) + 6) % 12 - (Math.max(1, p.nivel) - 1) * 12;
 }
 
-// Instituciones que le entregan la nota directamente a coordinación
+// Suelen entregarle la nota a coordinación. El residente también puede subirla si se la dieron o coordinación se la mandó (Ana, 1 ene 2027).
 const esHospitalR_ = camp => /^(HPTU|HGM|SOMA)$/.test(nomR_(camp));
 // Cuando en el cuadro la institución dice ELECTIVA, lo que la distingue es el nombre de la rotación
 const instR_ = u => /^ELECTIVA/.test(nomR_(u.camp)) ? nombreRotR_(u.fila) : u.camp;
@@ -1784,18 +1784,18 @@ function armarAsignaturasR_() {
   if (!VR.anios.includes(VR.anioSel)) VR.anioSel = VR.anios.includes(actual) ? actual : VR.anios[VR.anios.length - 1];
 }
 
-// Estado de cada entrega: ok, sub (la sube el residente), hosp (la envía el hospital), cur, fut, neg
+// Estado de cada entrega: ok, sub (por subir), cur, fut, neg
 function estadoUnidadR_(u) {
   const f = u.fila, hoy = hoyAbsR_();
   if (estaCargadaR_(f.ev.claveRot)) return 'ok';
   if (/\bCANCELAD[OA]\b/.test(nomR_(f.rot))) return 'fut';
   if (f.est === 'Negado' && (f.abs === null || f.abs >= hoy)) return 'neg';
   if (f.abs !== null && f.abs >= hoy) return Math.min(...u.meses) <= hoy ? 'cur' : 'fut';   // se pide desde el mes siguiente al que termina
-  return esHospitalR_(f.camp) ? 'hosp' : 'sub';
+  return 'sub';
 }
 function estadoAsigR_(g) {
   const es = g.unidades.map(estadoUnidadR_), ok = es.filter(e => e === 'ok').length;
-  return { es, ok, total: es.length, e: ok === es.length ? 'ok' : ok ? 'inc' : es.includes('sub') ? 'sub' : es.includes('hosp') ? 'hosp' : es.includes('cur') ? 'cur' : es.includes('neg') ? 'neg' : 'fut' };
+  return { es, ok, total: es.length, e: ok === es.length ? 'ok' : ok ? 'inc' : es.includes('sub') ? 'sub' : es.includes('cur') ? 'cur' : es.includes('neg') ? 'neg' : 'fut' };
 }
 const porSubirR_ = () => [...new Set(VR.asigs.flatMap(g => g.unidades))].filter(u => estadoUnidadR_(u) === 'sub');
 
@@ -1813,7 +1813,7 @@ const TRAZOS_R_ = {
   fuera: '<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>'
 };
 const icR_ = (k, z) => `<svg aria-hidden="true" class="ico" width="${z || 20}" height="${z || 20}" viewBox="0 0 24 24">${TRAZOS_R_[k]}</svg>`;
-const CHIP_R_ = { ok: 'Subida', inc: 'Incompleta', sub: 'Por subir', hosp: 'La envía el hospital', cur: 'En curso', fut: 'Más adelante', neg: 'Reasignando' };
+const CHIP_R_ = { ok: 'Subida', inc: 'Incompleta', sub: 'Por subir', cur: 'En curso', fut: 'Más adelante', neg: 'Reasignando' };
 const chipR_ = (e, t) => `<span class="chip ${e}">${escR_(t || CHIP_R_[e])}</span>`;
 const mesR_ = abs => MESES_CAL_[abs % 12];
 function mesesR_(ms) {
@@ -1887,9 +1887,8 @@ function pintarTareasR_() {
   VR.filas.filter(f => f.est === 'Negado' && f.abs !== null && f.abs > hoy).forEach(f => filas.push(`<div class="lin"><button class="tx" onclick="abrirHojaVR([${f.i}])"><b>${capR_(mesR_(f.abs))}: estamos reasignando tu campo</b><small>No tienes que hacer nada, te avisaremos</small></button></div>`));
   const faltan = REQUISITOS_GRADO_R.filter(q => !(VR.requisitos || {})[q.cod]), plan = planResidenciaR_();
   if (VR.esCes && faltan.length && plan && plan.exacto && plan.fin - hoy <= 12) filas.push(`<div class="lin"><button class="tx" onclick="irTabR_('grado')"><b>Sube tus certificados de grado</b><small>Faltan: ${escR_(faltan.map(q => q.nombre).join(', '))}</small></button><span class="chip sub">${faltan.length}</span></div>`);
-  const hosp = VR.asigs.flatMap(g => g.unidades).some(u => estadoUnidadR_(u) === 'hosp');
   cont.innerHTML = `<div class="tit"><h2>${us.length ? 'Por subir' : 'Tus notas'}</h2><button class="lnk" onclick="irTabR_('notas')">Ver todas</button></div>
-    <div class="tarj">${filas.join('') || ''}${us.length ? '' : `<p class="vacio">${icR_('ok', 18)}${hosp ? 'No tienes notas por subir. Las que faltan las envía el hospital a coordinación.' : 'No tienes notas por subir.'}</p>`}</div>${us.length ? '' : avisoSapR_()}
+    <div class="tarj">${filas.join('') || ''}${us.length ? '' : `<p class="vacio">${icR_('ok', 18)}No tienes notas por subir.</p>`}</div>${us.length ? '' : avisoSapR_()}
     ${VR.sinConexion ? '<p class="nota-pie">No pudimos revisar si coordinación cargó notas nuevas. <button class="lnk" onclick="actualizarEstadoManual()">Intentar de nuevo</button></p>' : ''}`;
 }
 
@@ -1922,19 +1921,19 @@ function abrirCartasR_() {
 }
 
 // ---------- Notas ----------
-const ORDEN_R_ = { sub: 0, inc: 1, hosp: 2, cur: 3, neg: 4, ok: 5, fut: 6 };
+const ORDEN_R_ = { sub: 0, inc: 1, cur: 2, neg: 3, ok: 4, fut: 5 };
 function tarjetaAsigR_(g) {
   const s = estadoAsigR_(g), us = g.unidades, insts = new Set(us.map(u => nomR_(instR_(u)))).size;
-  const lado = (u, e) => e === 'ok' ? cargadaR_(u) : e === 'sub' ? botonSubirR_(u, g.a) : e === 'hosp' ? `<button class="chip hosp" onclick="abrirHojaVR([${u.fila.i}])">Por llegar</button>` : `<button class="chip ${e}" onclick="abrirHojaVR([${u.fila.i}])">${CHIP_R_[e]}</button>`;
-  const ayuda = (u, e) => e === 'ok' ? '' : esHospitalR_(u.camp) ? `${escR_(u.camp)} le envía la nota a coordinación. Si la tienes, también puedes subirla.` : e === 'neg' ? 'Estamos reasignando el campo.' : '';
+  const lado = (u, e) => e === 'ok' ? cargadaR_(u) : e === 'sub' ? botonSubirR_(u, g.a) : `<button class="chip ${e}" onclick="abrirHojaVR([${u.fila.i}])">${CHIP_R_[e]}</button>`;
+  const ayuda = (u, e) => e === 'ok' ? '' : esHospitalR_(u.camp) ? `${e === 'sub' ? 'Súbela si' : 'Podrás subirla si'} ${escR_(u.camp)} te la entrega o coordinación te la manda.` : e === 'neg' ? 'Estamos reasignando el campo.' : '';
   if (us.length === 1) {
     const u = us[0], e = s.es[0], ay = ayuda(u, e);
-    return `<article class="tarj asig"><div class="cab"><button class="tx" onclick="abrirHojaVR([${u.fila.i}])"><h3>${escR_(g.a)}</h3><small>${escR_(instR_(u))}, ${escR_(mesesUnidadR_(u))}</small></button>${e === 'sub' ? botonSubirR_(u, g.a) : e === 'ok' ? cargadaR_(u) : chipR_(e, e === 'hosp' ? 'Por llegar' : '')}</div>${ay ? `<p>${ay}</p>` : e === 'ok' ? '<p>Revisa en SAP que ya esté ingresada.</p>' : ''}</article>`;
+    return `<article class="tarj asig"><div class="cab"><button class="tx" onclick="abrirHojaVR([${u.fila.i}])"><h3>${escR_(g.a)}</h3><small>${escR_(instR_(u))}, ${escR_(mesesUnidadR_(u))}</small></button>${e === 'sub' ? botonSubirR_(u, g.a) : e === 'ok' ? cargadaR_(u) : chipR_(e)}</div>${ay ? `<p>${ay}</p>` : e === 'ok' ? '<p>Revisa en SAP que ya esté ingresada.</p>' : ''}</article>`;
   }
-  const de = e => [...new Set(us.filter((u, i) => s.es[i] === e).map(instR_))].join(' y '), falta = [de('sub') && 'Falta ' + de('sub'), de('hosp') && 'Por llegar la de ' + de('hosp')].filter(Boolean).join('. ');
+  const de = e => [...new Set(us.filter((u, i) => s.es[i] === e).map(instR_))].join(' y '), falta = de('sub') ? 'Falta ' + de('sub') : '';
   return `<article class="tarj asig"><div class="cab"><div class="tx"><h3>${escR_(g.a)}</h3><small>${insts > 1 ? `Es una sola nota que sale de ${insts} ${us.some(u => instR_(u) !== u.camp) ? 'rotaciones' : 'instituciones'}` : `Son ${us.length} entregas`}${falta ? '. ' + escR_(falta) : ''}</small></div>${s.e === 'ok' ? chipR_('ok') : chipR_(s.ok ? 'inc' : s.e === 'sub' ? 'sub' : s.e, `Van ${s.ok} de ${s.total}`)}</div>
     <div class="tramos" aria-hidden="true">${s.es.map(e => `<i class="${e}"></i>`).join('')}</div>
-    ${us.map((u, i) => `<div class="lin"><button class="tx" onclick="abrirHojaVR([${u.fila.i}])"><b>${escR_(instR_(u))}</b><small>${escR_(capR_(mesesUnidadR_(u)))}${esHospitalR_(u.camp) && s.es[i] !== 'ok' ? '. La envía a coordinación' : ''}</small></button>${lado(u, s.es[i])}</div>`).join('')}${s.e === 'ok' ? '<p>Revisa en SAP que ya esté ingresada.</p>' : ''}</article>`;
+    ${us.map((u, i) => `<div class="lin"><button class="tx" onclick="abrirHojaVR([${u.fila.i}])"><b>${escR_(instR_(u))}</b><small>${escR_(capR_(mesesUnidadR_(u)))}${esHospitalR_(u.camp) && s.es[i] === 'sub' ? '. Súbela si te la entrega o coordinación te la manda' : ''}</small></button>${lado(u, s.es[i])}</div>`).join('')}${s.e === 'ok' ? '<p>Revisa en SAP que ya esté ingresada.</p>' : ''}</article>`;
 }
 function notasHtmlR_(n) {
   const gs = VR.asigs.filter(g => g.n === n).map(g => ({ g, s: estadoAsigR_(g) })).sort((x, y) => ORDEN_R_[x.s.e] - ORDEN_R_[y.s.e] || (x.g.unidades[0].fila.abs || 0) - (y.g.unidades[0].fila.abs || 0));
@@ -1943,7 +1942,7 @@ function notasHtmlR_(n) {
   const sin = VR.sinReconocer ? [] : delAnio.filter(x => !x.propia && !VR.vistasMalla[x.a]).map(x => x.a);
   const viejas = VR.filas.some(f => f.ev.tipo === 'antes' && f.abs !== null && VR.nDe(f.abs) === n);
   const cont = (k, v, t) => `<div class="ct ${k}"><b>${v}</b><span>${t}</span></div>`;
-  return (gs.length ? `<div class="cts">${cont('ok', c(['ok']), 'Subidas')}${cont('inc', c(['inc']), 'Incompletas')}${cont('sub', c(['sub']), 'Por subir')}${cont('fut', c(['hosp', 'cur', 'neg', 'fut']), 'En camino')}</div>` + avisoSapR_() + gs.map(x => tarjetaAsigR_(x.g)).join('')
+  return (gs.length ? `<div class="cts">${cont('ok', c(['ok']), 'Subidas')}${cont('inc', c(['inc']), 'Incompletas')}${cont('sub', c(['sub']), 'Por subir')}${cont('fut', c(['cur', 'neg', 'fut']), 'En camino')}</div>` + avisoSapR_() + gs.map(x => tarjetaAsigR_(x.g)).join('')
     : `<div class="tarj"><p class="vacio">${viejas ? 'Las notas de este año se entregaron antes de julio de 2026 y no se manejan en este portal.' : 'Aquí verás las notas de este año cuando coordinación programe tus rotaciones.'}</p></div>`) +
     (sin.length && !viejas ? `<div class="tarj asig"><h3>Por programar</h3><p>Están en tu malla de este año y todavía no aparecen en tu cronograma: ${escR_(sin.join(', '))}.</p></div>` : '') +
     (gs.length && viejas ? '<p class="nota-pie">Las notas anteriores a julio de 2026 no se manejan en este portal.</p>' : '') +
@@ -1980,7 +1979,7 @@ function filaMesR_(fs, mes, esHoy) {
   else if (f.abs !== null && f.abs > hoy) c = f.est === 'Pendiente' ? chipR_('inc', 'Por confirmar') : chipR_('fut', f.est === 'Cambio' ? 'Cambio' : 'Confirmada');
   else if (f.ev.tipo === 'antes' || !u) c = '';
   else if (!VR.revisado) c = '';
-  else { const e = estadoUnidadR_(u); c = e === 'ok' ? chipR_('ok', 'Nota subida') : e === 'sub' ? chipR_('sub', 'Falta nota') : e === 'hosp' ? chipR_('hosp', 'Por llegar') : chipR_('cur', 'En curso'); }
+  else { const e = estadoUnidadR_(u); c = e === 'ok' ? chipR_('ok', 'Nota subida') : e === 'sub' ? chipR_('sub', 'Falta nota') : chipR_('cur', 'En curso'); }
   const det = vac ? [nomR_(f.rot) !== 'VACACIONES' ? f.rot : '', f.obs].filter(Boolean).join(' ') : fs.map(x => x.camp).filter((x, i, l) => l.indexOf(x) === i).join(' y ');
   return `<button class="mes ${esHoy ? 'hoy' : ''}" onclick="abrirHojaVR([${fs.map(x => x.i).join(',')}])"><b class="m">${escR_(mes)}</b><span class="tx"><b>${vac ? 'Vacaciones' : escR_(f.asig || nombreRotR_(f))}</b><small>${escR_(det)}</small>${!vac && f.obs ? `<small class="ob">${escR_(f.obs)}</small>` : ''}</span>${c}</button>`;
 }
@@ -2008,7 +2007,7 @@ function pintarRequisitosR_() {
         `<label class="bt-subir ${c.ok ? 'claro' : ''} ${sub ? 'ocupado' : ''}">${sub ? 'Subiendo...' : c.ok ? 'Cambiar' : icR_('subir', 16) + 'Subir'}<input type="file" accept="image/*,application/pdf" multiple aria-label="${c.ok ? 'Cambiar' : 'Subir'} ${escR_(c.nombre)}" onchange="subirRequisitoR_(this,'${c.cod}')"></label>`);
     }).join('') +
     fila(e.notasCumple && VR.revisado, 'Notas de rotación', !VR.revisado ? 'Revisando tus notas...' : e.notasTotal ? `${e.notasOk} de ${e.notasTotal} cargadas` : 'Sin rotaciones que la requieran', false, '<button class="lnk" onclick="irTabR_(\'notas\')">Ver</button>') +
-    '<p class="nota-pie">Sube cada certificado en PDF o foto. Si tiene varias hojas, selecciónalas juntas. Las notas cuentan todas tus rotaciones, también las que el hospital envía a coordinación.</p>' + avisoSapR_();
+    '<p class="nota-pie">Sube cada certificado en PDF o foto. Si tiene varias hojas, selecciónalas juntas. Las notas cuentan todas tus rotaciones, también las de HPTU, HGM y SOMA.</p>' + avisoSapR_();
 }
 /* == FIN REDISENO == */
 
@@ -2377,7 +2376,6 @@ function casoSaludoR_() {
   if (!VR.revisado) return 'revisando';
   const pend = porSubirR_().length;
   if (pend) return { tipo: 'pendientes', n: pend };
-  if (VR.asigs.some(g => g.unidades.some(u => estadoUnidadR_(u) === 'hosp'))) return 'hospital';
   return 'aldia';
 }
 
@@ -2397,7 +2395,6 @@ function textoSaludoR_(caso) {
     return 'Te ' + (caso.n === 1 ? 'falta <b>1 nota</b>' : 'faltan <b>' + caso.n + ' notas</b>') + ' por subir.';
   }
   if (caso === 'revisando') return 'Estamos revisando tus notas.';
-  if (caso === 'hospital') return 'No tienes notas por subir. Las que faltan las env\u00eda el hospital.';
   return 'No tienes notas por subir. Revisa que ya est\u00e9n en SAP.';
 }
 
