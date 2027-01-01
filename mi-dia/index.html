@@ -344,7 +344,8 @@
   <main>
     <div class="vista" id="vista-tareas" hidden>
       <div class="titulo"><div><h1 id="saludo"></h1><p id="fecha-hoy"></p></div>
-        <button type="button" class="boton fuerte" id="btn-nueva-tarea" onclick="nuevaTarea()">Nueva tarea</button></div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px; flex:0 1 auto;"><button type="button" class="boton" id="btn-presentacion" onclick="abrirPresentacion_(true)" hidden>Qué puedo hacer</button>
+        <button type="button" class="boton fuerte" id="btn-nueva-tarea" onclick="nuevaTarea()">Nueva tarea</button></div></div>
       <p class="aviso" id="aviso-preparar" hidden>Los correos de Mi día todavía no están programados: falta correr <strong>prepararMiDia()</strong> en Apps Script.</p>
       <p class="aviso" id="aviso-servidor" hidden><strong>Falta publicar el archivo nuevo en el sistema.</strong> Pega el último MiDia.gs en Apps Script, guarda y ve a Implementar, Administrar implementaciones, lápiz, <strong>Nueva versión</strong>, Implementar. Este aviso solo lo ven quienes administran, y se quita solo.</p>
       <p class="aviso previa" id="aviso-previa" hidden><strong>Vista previa.</strong> Por ahora solo tú ves estas mejoras. El resto del equipo sigue con Mi día de siempre.</p>
@@ -605,6 +606,8 @@ async function intentarIngreso_(ev) {
 
 function cerrarSesion(mensaje) {
   quitarGuia_(); GU.vista = '';
+  if (window.PresentacionSistema) window.PresentacionSistema.cerrar();
+  sessionStorage.removeItem('presentacionLuego');
   usuarioActual = null;
   sessionStorage.removeItem(CLAVE_SESION);
   Object.assign(MD, { datos: null, error: '', resumen: null, form: null, ocupada: '', verAsignadas: false, verReparto: false, verCarga: false, verAsistentes: false, modo: 'tablero', busca: '', mes: '', dia: '', borradores: {}, moviendo: '', esperando: '' });
@@ -625,11 +628,13 @@ function entrar_() {
   $('app').hidden = false;
   $('franja-prueba').hidden = !usuarioActual.prueba;
   $('nombre-usuario').innerHTML = esc(usuarioActual.nombre) + '<small>' + esc(usuarioActual.perfilTexto) + '</small>';
+  $('btn-presentacion').hidden = !PRESENTACION_MENU.includes(usuarioActual.usuarioCorto);
   mostrarVista();
+  abrirPresentacion_(false);
 }
 
 // El navegador puede guardar la página unos minutos después de publicar otra: si hay una más nueva, lo avisa.
-const VERSION_PAGINA = 'fde8f8b87d';
+const VERSION_PAGINA = 'b7c41e09d2';
 async function buscarVersion_() {
   try {
     const r = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' });
@@ -1713,7 +1718,34 @@ function pasosDeHoy_() {
   return todos.slice(0, i).concat(pasosNuevos_(), todos.slice(i));
 }
 
+// Presentación de todo lo que puede hacer en rotaciones (presentacion.js). A quien está en PRESENTACION_PARA le sale al ingresar
+// hasta que la termine; "Seguir después" la cierra por esa sesión y la próxima vez abre donde iba. En PRESENTACION_MENU está quien la puede abrir cuando quiera.
+const PRESENTACION_PARA = ['Sara'], PRESENTACION_MENU = ['Sara', 'Ana'], PRESENTACION_VERSION = '1';
+const clavePresentacion_ = () => 'presentacionMiDia' + PRESENTACION_VERSION + '_' + usuarioActual.usuarioCorto;
+const vaPresentacion_ = () => { try { return localStorage.getItem(clavePresentacion_()) || '0'; } catch (e) { return 'lista'; } };   // número de lámina, o "lista"
+const guardarPresentacion_ = v => { try { localStorage.setItem(clavePresentacion_(), v); } catch (e) {} };
+const faltaPresentacion_ = () => PRESENTACION_PARA.includes(usuarioActual.usuarioCorto) && vaPresentacion_() !== 'lista';
+function abrirPresentacion_(repaso) {
+  if (!usuarioActual || (!repaso && (!faltaPresentacion_() || sessionStorage.getItem('presentacionLuego') || usuarioActual.debeCambiarClave || $('vista-tareas').hidden))) return;
+  const quien = usuarioActual.usuarioCorto, falta = faltaPresentacion_();
+  const abrir = () => {
+    if (!usuarioActual || usuarioActual.usuarioCorto !== quien) return;
+    $('app').inert = true;
+    window.PresentacionSistema.abrir({
+      nombre: primerNombre(usuarioActual.nombre), repaso: !falta, i: falta ? Number(vaPresentacion_()) || 0 : 0,
+      alMover: i => { if (falta) guardarPresentacion_(String(i)); },
+      alCerrar: fin => { $('app').inert = false; if (falta) GU.vista = quien; if (fin && falta) guardarPresentacion_('lista'); else if (falta) sessionStorage.setItem('presentacionLuego', 'si'); window.scrollTo(0, 0); }
+    });
+  };
+  if (window.PresentacionSistema) { abrir(); return; }
+  const e = document.createElement('script');
+  e.src = 'presentacion.js?v=' + PRESENTACION_VERSION; e.onload = abrir;
+  e.onerror = () => { e.remove(); if (repaso) mostrarMensaje('No se pudo abrir. Revisa tu conexión e inténtalo de nuevo.'); };
+  document.head.append(e);
+}
+
 function abrirGuia_() {
+  if (usuarioActual && faltaPresentacion_()) return;   // primero la presentación; el recorrido le sale en el siguiente ingreso
   if (!usuarioActual || GU.pasos || GU.vista === usuarioActual.usuarioCorto || $('vista-tareas').hidden) return;
   if (conMejoras_() && usuarioActual.areas.includes('clinicos') && !MD.resumen && !GU.sinResumen) return;   // espera el resumen, para saber qué pasos le tocan
   const soloNuevo = conMejoras_() && versionGuia_() > 0, pasos = pasosDeHoy_();
