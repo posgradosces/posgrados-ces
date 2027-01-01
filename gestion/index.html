@@ -695,7 +695,8 @@
       <p style="font-size:12px; color:#888; margin-top:8px;">
         <span style="color:#C00000; font-weight:600;">■ Rojo</span> = Pendiente/Cambio ·
         <span style="color:#000; font-weight:600;">■ Negro</span> = Confirmado ·
-        <span style="color:#7030A0; font-weight:600;">■ Morado</span> = Negado
+        <span style="color:#7030A0; font-weight:600;">■ Morado</span> = Negado ·
+        <span style="color:#8a939e; font-weight:600; text-decoration:line-through;">Gris</span> = Cerrado por retiro o grado
       </p>
     </div>
 
@@ -1150,7 +1151,8 @@ const COLOR_TEXTO_ESTADO = {
   'Pendiente':  '#C00000',
   'Confirmado': '#000000',
   'Negado':     '#7030A0',
-  'Cambio':     '#C00000'
+  'Cambio':     '#C00000',
+  'Cerrado':    '#8a939e'   // por retiro o grado: queda como historia, ya no va a rotar
 };
 
 // Color de FONDO automático por rotación específica (agrupación visual, igual que en tu Excel — pero sin pintar a mano).
@@ -3592,7 +3594,7 @@ function dibujarKpisDb() {
   const porCampo = {};
   d.forEach(r => separarCampos(r.CampoRotacion).forEach(c => { (porCampo[c] = porCampo[c] || new Set()).add(r.ResidenteID); }));
   const nCampos = Object.keys(porCampo).length;
-  const anterior = P !== 'todos' ? cacheHistoricoCompleto.filter(r => r.Semestre === semestreAnteriorDb_(P)) : [];
+  const anterior = P !== 'todos' ? cacheHistoricoCompleto.filter(r => r.Estado !== 'Cerrado' && r.Semestre === semestreAnteriorDb_(P)) : [];
   const delta = (actual, calcular) => {
     if (!anterior.length) return '<div class="d db-igual">Sin periodo anterior para comparar</div>';
     const dif = actual - calcular(anterior);
@@ -4372,9 +4374,8 @@ function tablaResultados(filas, seccion) {
   </tbody></table>${filas.length > 100 ? '<p style="font-size:11px; color:#999;">Mostrando 100 de ' + filas.length + ' resultados.</p>' : ''}`;
 }
 
-function datosDelPeriodoActual() {
-  if (periodoSeleccionadoDb === 'todos') return cacheHistoricoCompleto;
-  return cacheHistoricoCompleto.filter(r => r.Semestre === periodoSeleccionadoDb);
+function datosDelPeriodoActual() {   // lo cerrado por retiro o grado ya no va a rotar: no cuenta
+  return cacheHistoricoCompleto.filter(r => r.Estado !== 'Cerrado' && (periodoSeleccionadoDb === 'todos' || r.Semestre === periodoSeleccionadoDb));
 }
 
 function buscarPorCampo() {
@@ -4800,10 +4801,11 @@ function pintarFichaResidente_() {
         <h3 style="margin:0 0 10px; font-size:15px; color:var(--azul-ces);">Novedades</h3>
         ${nuevo ? '<p style="font-size:13px; color:#999;">Podrás registrar novedades después de crear el residente.</p>' : `
         <div class="fres-nov">
-          <div class="fres-grilla"><div><label>Tipo</label><select id="fres-nov-tipo">${TIPOS_NOVEDAD.map(t => `<option>${t}</option>`).join('')}</select></div>
+          <div class="fres-grilla"><div><label>Tipo</label><select id="fres-nov-tipo" onchange="avisoRetiroFicha_()">${TIPOS_NOVEDAD.map(t => `<option>${t}</option>`).join('')}</select></div>
             <div><label>Fecha</label><input id="fres-nov-fecha" type="date" value="${new Date().toISOString().slice(0, 10)}"></div></div>
           <div><label>Detalle</label><textarea id="fres-nov-detalle" rows="3" placeholder="Qué pasó y qué se acordó"></textarea></div>
           <div style="font-size:11px; color:#888;">Suspensión, reintegro y retiro cambian el estado automáticamente.</div>
+          <div id="fres-nov-retiro" hidden style="font-size:12.5px; color:#823C00; background:#FFF4DC; border-radius:8px; padding:8px 11px;">Al registrar el retiro se cierran solas sus rotaciones de los meses siguientes a esa fecha. Lo que ya rotó se conserva.</div>
           <div style="text-align:right;"><button class="btn-primario btn-pequeno" onclick="agregarNovedadResidente()">+ Registrar novedad</button></div>
         </div>
         <div class="fres-linea">${(r.Novedades || []).map(n => `<div class="fres-evento"><b>${esc(n.Tipo)}</b>
@@ -4851,10 +4853,20 @@ async function guardarFichaResidente() {
   const res = await llamarBackend('guardarResidente', datos);
   boton.disabled = false; boton.textContent = r ? 'Guardar cambios' : 'Crear residente';
   if (!res.ok) { mostrarMensaje('Error: ' + res.error, 'error'); return; }
-  mostrarMensaje(r ? 'Datos del residente guardados.' : 'Residente creado.', 'ok');
+  mostrarMensaje(r ? 'Datos del residente guardados.' + textoCierreRetiro_(res) : 'Residente creado.', 'ok');
   fichaResidenteId = datos.residenteId;
   await cargarResidentes(true);
+  if (res.cerradas) await recargarTrasRetiro_();
   pintarFichaResidente_();
+}
+
+function avisoRetiroFicha_() { document.getElementById('fres-nov-retiro').hidden = document.getElementById('fres-nov-tipo').value !== 'Retiro'; }
+async function recargarTrasRetiro_() { await cargarCola(); const h = await leerBackend('listarHistorico'); if (h.ok) cacheHistoricoCompleto = h.datos; }
+// Lo que contesta el servidor al retirar a alguien: cuántas rotaciones cerró y cuáles ya había confirmado un centro.
+function textoCierreRetiro_(res) {
+  if (res.cerradas === undefined) return '';
+  return (res.cerradas === 1 ? ' Se cerró 1 rotación que le quedaba.' : ' Se cerraron ' + res.cerradas + ' rotaciones que le quedaban.') +
+    ((res.confirmadas || []).length ? ' ' + (res.confirmadas.length === 1 ? 'Una ya estaba confirmada' : res.confirmadas.length + ' ya estaban confirmadas') + ': mira cuáles en su ficha.' : '');
 }
 
 async function agregarNovedadResidente() {
@@ -4865,8 +4877,9 @@ async function agregarNovedadResidente() {
     fecha: document.getElementById('fres-nov-fecha').value, detalle
   });
   if (!res.ok) { mostrarMensaje('Error: ' + res.error, 'error'); return; }
-  mostrarMensaje('Novedad registrada.', 'ok');
+  mostrarMensaje('Novedad registrada.' + textoCierreRetiro_(res), 'ok');
   await cargarResidentes(true);
+  if (res.cerradas) await recargarTrasRetiro_();
   pintarFichaResidente_();
 }
 
@@ -5485,10 +5498,11 @@ function redibujarCuadricula() {
     const registro = registrosGridActual.find(r => String(r.ResidenteID) === String(res.id) && r.Mes === mes && String(r.AnioAcademico) === anioAcademico);
     if (registro) {
       const colorTexto = COLOR_TEXTO_ESTADO[registro.Estado] || '#333';
-      const colorFondo = colorDeFondoPorCampo(registro.CampoRotacion, registro.Rotacion);
+      const cerrada = registro.Estado === 'Cerrado';
+      const colorFondo = cerrada ? '#f1f3f6' : colorDeFondoPorCampo(registro.CampoRotacion, registro.Rotacion);
       const claveEsc = String(registro.ClaveUnica === null || registro.ClaveUnica === undefined ? '' : registro.ClaveUnica).replace(/'/g, "\\'");
       return `<td class="celda" style="color:${colorTexto}; background:${colorFondo};" onclick="abrirCelda('${claveEsc}')">
-        <div class="txt"><strong>${esc(registro.CampoRotacion || '')}</strong><br>${esc(registro.Rotacion || '')}</div>
+        <div class="txt"${cerrada ? ' style="text-decoration:line-through;" title="Rotación cerrada por retiro o grado"' : ''}><strong>${esc(registro.CampoRotacion || '')}</strong><br>${esc(registro.Rotacion || '')}</div>
         ${registro.Alerta ? '<div class="celda-alerta">' + esc(registro.Alerta) + '</div>' : ''}
         ${(registro.Observacion || registro.ObservacionInterna) ? '<div style="font-size:13px;">📝</div>' : ''}
       </td>`;
@@ -9379,6 +9393,7 @@ function rpConstruirFilas_(periodo) {
     cuenta.registros++;
     if (rpEsMovilidadEntrante_(r)) { cuenta.movilidadEntrante++; return; }
     if (r.Estado === 'Negado') { cuenta.negados++; return; }
+    if (r.Estado === 'Cerrado') return;   // retiro o grado: no alcanzó a rotar
     const mesN = mesNumG_(r.Mes);
     const tokens = separarCampos(r.CampoRotacion);
     if (!mesN || !tokens.length) { cuenta.vacacionesOSinCampo++; return; }

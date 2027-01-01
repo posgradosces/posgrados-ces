@@ -634,7 +634,7 @@ function entrar_() {
 }
 
 // El navegador puede guardar la página unos minutos después de publicar otra: si hay una más nueva, lo avisa.
-const VERSION_PAGINA = 'b7c41e09d2';
+const VERSION_PAGINA = 'c52d90e1f7';
 async function buscarVersion_() {
   try {
     const r = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' });
@@ -1739,7 +1739,7 @@ function abrirPresentacion_(repaso) {
   };
   if (window.PresentacionSistema) { abrir(); return; }
   const e = document.createElement('script');
-  e.src = 'presentacion.js?v=' + PRESENTACION_VERSION; e.onload = abrir;
+  e.src = 'presentacion.js?v=' + PRESENTACION_VERSION + '.2'; e.onload = abrir;
   e.onerror = () => { e.remove(); if (repaso) mostrarMensaje('No se pudo abrir. Revisa tu conexión e inténtalo de nuevo.'); };
   document.head.append(e);
 }
