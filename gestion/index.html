@@ -479,6 +479,7 @@
   .ci-acc { display:flex; gap:6px 14px; justify-content:flex-end; align-items:center; } .ci-acc .btn-secundario { font-size:13px; min-height:34px; padding:5px 12px; }
   .ci-ley { display:flex; flex-wrap:wrap; gap:6px 18px; font-size:12.5px; color:#55617a; margin:18px 0 0; } .ci-ley i { margin-right:6px; vertical-align:-1px; }
   .ci-scroll { overflow-x:auto; } .ci-lst { width:100%; border-collapse:collapse; font-size:13.5px; } .ci-lst th, .ci-lst td { text-align:left; padding:12px 10px; border-bottom:1px solid #e9edf2; background:none; color:#1c2433; vertical-align:top; } .ci-lst th { color:#55617a; font-weight:600; font-size:12.5px; } .ci-lst .ci-plano { padding:0 4px; min-height:28px; white-space:nowrap; }
+  .ci-partes { display:block; margin:5px 0 3px; } .ci-partes > span { display:flex; flex-wrap:wrap; align-items:center; gap:0 8px; font-size:12.5px; color:#55617a; min-height:26px; } .ci-partes i { width:9px; height:9px; border-radius:3px; flex:none; } .ci-partes em { font-style:normal; color:#1c2433; } .ci-partes .ci-plano { min-height:26px; padding:0 2px; font-size:12.5px; }
   .ci-mes { font-size:13px; color:#55617a; } .ci-lst .ci-gm th { font-size:14.5px; font-weight:700; color:var(--azul-ces); padding:22px 10px 8px; } .ci-gm span { font-weight:400; font-size:12.5px; color:#55617a; margin-left:8px; } .ci-lst thead th { white-space:nowrap; }
   .ci-ancho { grid-template-columns:minmax(0,1fr); gap:20px; } .ci-ancho #ci-progs { display:none; } .ci-ancho > div:first-child { display:flex; flex-wrap:wrap; gap:10px 14px; align-items:center; } .ci-ancho #ci-psel { display:block; width:auto; max-width:100%; margin:0; }
   .ci-cm { width:100%; min-width:1120px; table-layout:fixed; border-collapse:separate; border-spacing:4px 0; margin:0 -4px 14px; font-size:12px; } .ci-cm th, .ci-cm td { background:none; padding:7px 0; text-align:left; vertical-align:middle; border-bottom:1px solid #e9edf2; color:#1c2433; }
@@ -2743,30 +2744,32 @@ const MALLAS_CIERRE = {
 };
 // Nombre en el cuadro (como lo deja nomCierre_) -> asignaturas de la malla. {N} = I, II, III según el nivel; {C} = I en R1, II después.
 const EQUIV_CIERRE = {
-  "ANESTESIA": {"REGIONAL": ["Anestesia Regional"], "ANESTESIA PEDIATRICA II POR CP": ["Anestesia Pediátrica II"]},
+  "ANESTESIA": {"ANESTESIA GENERAL IV REPETICION CP": ["Anestesia General IV"], "ANESTESIA GENERAL IV REPETICION": ["Anestesia General IV"], "REGIONAL": ["Anestesia Regional"], "ANESTESIA PEDIATRICA II POR CP": ["Anestesia Pediátrica II"]},
   "ANESTESIA CARDIOVASCULAR": {"ECOCARDIOGRAFIA INTRAOPERATORIO LABORATORIO": ["Ecocardiografía intraoperatoria - laboratorio"]},
   "CARDIOLOGIA": {"ELECTROFISIOLOGIA": ["Electrofisiología, Arritmias y Marcapasos"], "HEMODINAMIA": ["Cardiología Intervencionista y Hemodinamia"], "FALLA CARDIACA TRASPLANTES UCI Y REHABILITACION": ["Falla Cardíaca", "Rehabilitación Cardíaca"]},
   "CIRUGIA CARDIOVASCULAR": {"ANESTESIA CARDIOVASCULAR": ["Anestesia Cardiovascular y Ecocardiografía Intraoperatoria"]},
   "CIRUGIA GENERAL": {"CIRUGIA GINEONCOLOGICA": ["Cirugía Ginecológica"], "CIRUGIA TORAX": ["Cirugía de Tórax"], "CIRUGIA TORAX HMUA": ["Cirugía de Tórax"]},
-  "CIRUGIA PLASTICA": {"CIRUGIA CRANEOFACIAL Y DE LABIO PALADAR HENDIDO": ["Cirugía Craneofacial y de Labio y Paladar Hendido"], "CIRUGIA MAXILOFACIAL": ["Cirugía Cráneo-maxilofacial I"]},
-  "DERMATOLOGIA": {"DERMA GENERAL": ["Dermatología general {N}"], "CIRUGIA I": ["Cirugía dermatológica I"], "CIRUGIA II": ["Cirugía dermatológica II"], "CIRUGIA III": ["Cirugía dermatológica III"], "INFECCIOSAS": ["Enfermedades infecciosas"], "BIOLOGIA MOLECULAR E INMUNOLOGIA": ["Inmunología"]},
+  "CIRUGIA PLASTICA": {"CIRUGIA PLASTICA Y RECONTRUCTIVA I": ["Cirugía Plástica y Reconstructiva I"], "CIRUGIA PLASTICA Y RECONTRUCTIVA II": ["Cirugía Plástica y Reconstructiva II"], "CIRUGIA PLASTICA Y RECONTRUCTIVA III": ["Cirugía Plástica y Reconstructiva III"], "CIRUGIA PLASTICA Y RECONTRUCTIVA IV": ["Cirugía Plástica y Reconstructiva IV"], "CIRUGIA PLASTICA Y RECONTRUCTIVA V": ["Cirugía Plástica y Reconstructiva V"], "CURSO MICROCIRUGIA": ["Microcirugía"], "CIRUGIA CRANEOFACIAL Y DE LABIO PALADAR HENDIDO": ["Cirugía Craneofacial y de Labio y Paladar Hendido"], "CIRUGIA MAXILOFACIAL": ["Cirugía Cráneo-maxilofacial I"]},
+  "DERMATOLOGIA": {"DERMATOLOGIA ESTETICA#3": ["Electiva"], "BIOLOGIA MOLECULAR INMUNOLOGIA": ["Inmunología"], "CIRUGIA I CP": ["Cirugía dermatológica I"], "DERMA GENERAL": ["Dermatología general {N}"], "CIRUGIA I": ["Cirugía dermatológica I"], "CIRUGIA II": ["Cirugía dermatológica II"], "CIRUGIA III": ["Cirugía dermatológica III"], "INFECCIOSAS": ["Enfermedades infecciosas"], "BIOLOGIA MOLECULAR E INMUNOLOGIA": ["Inmunología"]},
   "DOLOR Y CUIDADO PALIATIVO": {"DOLOR NO ONCOLOGICO AMBULATORIO": ["Dolor no oncológico"], "DOLOR CRONICO NO ONCOLOGICO Y DOLOR AGUDO HOSPITALARIO": ["Dolor no oncológico", "Dolor agudo"]},
   "GASTROENTEROLOGIA": {"ENDOSCOPIA DIGESTIVA I Y GASTROENTEROLOGIA I": ["Endoscopia Digestiva I", "Gastroenterología Clínica I"], "INGENIERIA BIOMEDICA Y ENFERMERIA": ["Ingeniería Biomédica", "Enfermería"], "IMAGENES DIANOSTICAS GASTRO": ["Imágenes Diagnósticas"], "GASTROENTEROLOGIA CLINICA II Y ENDOSCOPIA DIGESTIVA II": ["Gastroenterología Clínica II", "Endoscopia Digestiva II"]},
-  "GINECOLOGIA Y OBSTETRICIA": {"GINECOLOGIA Y OBSTETRICIA I ECOGRAFIA": ["Medicina fetal y ecografía I"], "GINECOLOGIA Y OBSTETRICIA III CIRUGIA GINECOLOGICA": ["Ginecología y obstetricia III"], "UROLOGIA Y PISO PELVICO": ["Urología"], "PATOLOGIA DEL TRACTO GENITAL INFERIOR": ["Patología tracto genital inferior"], "ALTO RIESGO OBSTETRICO II ECOGRAFIA": ["Alto riesgo obstétrico II"], "GINECOLOGIA Y OBSTETRICIA IV PISO PELVICO": ["Ginecología y obstetricia IV"], "ALTO RIESGO OBSTETRICO III UCI": ["Alto riesgo obstétrico III"], "GINECOLOGIA Y OBSTETRICIA IV LAPAROSCOPIA": ["Ginecología y obstetricia IV"], "GINECOLOGIA Y OBSTETRICIA I CIRUGIA GENERAL": ["Ginecología y obstetricia I"]},
-  "INFECTOLOGIA PEDIATRICA": {"MICROBIOLOGIA CLINICA": ["Microbiología clínica y biología molecular"], "ENFERMEDADES TROPICALES": ["Enfermedades tropicales - Parasitología"], "INFECTOLOGIA PEDIATRICA II COMITE DE INFECCIONES": ["Infectología pediátrica II", "Comité de infecciones"], "MICOLOGIA Y MICOBACTERIAS": ["Micología", "Micobacterias"], "INMUNOLOGIA": ["Inmunología clínica"]},
+  "GINECOLOGIA Y OBSTETRICIA": {"MEDICINA FETAL Y ECOGRAFIA I REPROBO": ["Medicina fetal y ecografía I"], "GINECOLOGIA Y OBSTETRICIA I ECOGRAFIA": ["Medicina fetal y ecografía I"], "GINECOLOGIA Y OBSTETRICIA III CIRUGIA GINECOLOGICA": ["Ginecología y obstetricia III"], "UROLOGIA Y PISO PELVICO": ["Urología"], "PATOLOGIA DEL TRACTO GENITAL INFERIOR": ["Patología tracto genital inferior"], "ALTO RIESGO OBSTETRICO II ECOGRAFIA": ["Alto riesgo obstétrico II"], "GINECOLOGIA Y OBSTETRICIA IV PISO PELVICO": ["Ginecología y obstetricia IV"], "ALTO RIESGO OBSTETRICO III UCI": ["Alto riesgo obstétrico III"], "GINECOLOGIA Y OBSTETRICIA IV LAPAROSCOPIA": ["Ginecología y obstetricia IV"], "GINECOLOGIA Y OBSTETRICIA I CIRUGIA GENERAL": ["Ginecología y obstetricia I"]},
+  "INFECTOLOGIA PEDIATRICA": {"INFECTOLOGIA PEDIATRICA I PROA": ["Programa de optimización de antimicrobianos PROA"], "INFECTOLOGIA PEDIATRICA II UDEA INMUNOLOGIA": ["Inmunología clínica"], "MICROBIOLOGIA CLINICA": ["Microbiología clínica y biología molecular"], "ENFERMEDADES TROPICALES": ["Enfermedades tropicales - Parasitología"], "INFECTOLOGIA PEDIATRICA II COMITE DE INFECCIONES": ["Infectología pediátrica II", "Comité de infecciones"], "MICOLOGIA Y MICOBACTERIAS": ["Micología", "Micobacterias"], "INMUNOLOGIA": ["Inmunología clínica"]},
   "MASTOLOGIA": {"IMAGENOLOGIA": ["Imagenología mamaria"], "ONCOLOGIA": ["Oncología clínica"], "REHABILITACION Y CUIDADOS PALIATIVOS": ["Medicina física y rehabilitación", "Medicina paliativa"]},
-  "MEDICINA DE URGENCIAS": {"RADIOLOGIA": ["Radiología e Imágenes Diagnósticas"], "URGENCIAS PEDIATRICAS": ["Urgencias Pediatría"], "GINECOBSTETRICIA": ["Urgencias Ginecobstetricia"], "MED INTERNA": ["Medicina Interna"], "UCI CARDIOLOGIA": ["UCI Cardiovascular"], "NEUROLOGIA": ["Urgencias Neurología"]},
+  "MEDICINA DE URGENCIAS": {"TOXICOLOGIA POR CP": ["Toxicología"], "RADIOLOGIA": ["Radiología e Imágenes Diagnósticas"], "URGENCIAS PEDIATRICAS": ["Urgencias Pediatría"], "GINECOBSTETRICIA": ["Urgencias Ginecobstetricia"], "MED INTERNA": ["Medicina Interna"], "UCI CARDIOLOGIA": ["UCI Cardiovascular"], "NEUROLOGIA": ["Urgencias Neurología"]},
   "MEDICINA INTERNA": {"URGENCIAS": ["Urgencias Medicina Interna"], "CONSULTA EXTERNA MEDICINA INTERNA": ["Consulta Externa"], "DERMATOLOGIA": ["Dermatología General"], "GASTROENTEROLOGIA": ["Gastrohepatología"], "HEPATOLOGIA": ["Gastrohepatología"], "4 SEM SALAS HEMODINAMIA Y E FISIOLOGIA": ["Cardiología"]},
-  "NEONATOLOGIA": {"MADRE CANGURO": ["Programa Canguro"]},
-  "NEUROLOGIA": {"CARDIOLOGIA": ["Medicina Interna"], "MEDICINA INTERNA I": ["Medicina Interna"], "MEDICINA INTERNA II ENDOCRINO": ["Endocrinología"], "MEDICINA INTERNA II INFECTOLOGIA": ["Infectología"], "MEDICINA INTERNA II REUMATOLOGIA": ["Reumatología"], "NEUROLOGIA II CEFALEA": ["Neurología II"], "NEUROLOGIA II DEMENCIA": ["Neurología II"], "NEUROLOGIA II DEMENCIAS": ["Neurología II"], "NEUROLOGIA II DESMIELINIZANTES": ["Neurología II"], "NEUROLOGIA II MOVIMIENTOS ANORMALES": ["Neurología II"], "NEUROLOGIA II PERIFERICOS": ["Neurología II"], "NEUROLOGIA II EPILEPSIA": ["Neurofisiología Clínica y Epilepsia I"], "NEUROLOGIA II NEURORADIO": ["Imagenología Neurológica I"], "UCI": ["Cuidados Intensivos Neurológicos {C}"], "HOSPITALIZACION NEUROLOGIA": ["Neurología III"], "IMAGENOLOGIA NEUROLOGICA": ["Imagenología Neurológica II"], "NEUROCIRUGIA SUENO": ["Neurocirugía", "Sueño"], "NEUROFISIOLOGIA CLINICA Y EPILEPSIA": ["Neurofisiología Clínica y Epilepsia II"], "NEUROREHABILITACION NEUROFTALMO": ["Rehabilitación Neurológica", "Neuroftalmología"], "URGENCIAS": ["Urgencias Neurológicas"]},
+  "NEUMOLOGIA": {"HELPHARMA ASMA#2": ["Neumología II"]},
+  "DERMATOPATOLOGIA": {"DERMATOLOGIA BASICA": ["Dermatología básica / Patología básica"]},
+  "NEONATOLOGIA": {"IMAGENES DIAGNOSTICAS MEDICINA MATERNO FETAL": ["Imágenes Diagnósticas - Ecografía"], "GENETICA": ["Laboratorio Clínico y Genética"], "MADRE CANGURO": ["Programa Canguro"]},
+  "NEUROLOGIA": {"PERIFERICOS#3": ["Neurología III"], "CARDIOLOGIA": ["Medicina Interna"], "MEDICINA INTERNA I": ["Medicina Interna"], "MEDICINA INTERNA II ENDOCRINO": ["Endocrinología"], "MEDICINA INTERNA II INFECTOLOGIA": ["Infectología"], "MEDICINA INTERNA II REUMATOLOGIA": ["Reumatología"], "NEUROLOGIA II CEFALEA": ["Neurología II"], "NEUROLOGIA II DEMENCIA": ["Neurología II"], "NEUROLOGIA II DEMENCIAS": ["Neurología II"], "NEUROLOGIA II DESMIELINIZANTES": ["Neurología II"], "NEUROLOGIA II MOVIMIENTOS ANORMALES": ["Neurología II"], "NEUROLOGIA II PERIFERICOS": ["Neurología II"], "NEUROLOGIA II EPILEPSIA": ["Neurofisiología Clínica y Epilepsia I"], "NEUROLOGIA II NEURORADIO": ["Imagenología Neurológica I"], "UCI": ["Cuidados Intensivos Neurológicos {C}"], "HOSPITALIZACION NEUROLOGIA": ["Neurología III"], "IMAGENOLOGIA NEUROLOGICA": ["Imagenología Neurológica II"], "NEUROCIRUGIA SUENO": ["Neurocirugía", "Sueño"], "NEUROFISIOLOGIA CLINICA Y EPILEPSIA": ["Neurofisiología Clínica y Epilepsia II"], "NEUROREHABILITACION NEUROFTALMO": ["Rehabilitación Neurológica", "Neuroftalmología"], "URGENCIAS": ["Urgencias Neurológicas"]},
   "OFTALMOLOGIA": {"CORNEA I OFTALMOLOGIA GENERAL I CIRUGIA OFTALMOLOGICA GENERAL OPTOMETRIA": ["Córnea I", "Oftalmología general I", "Cirugía oftalmológica general", "Optometría"], "RETINA I OFTALMOLOGIA GENERAL I CIRUGIA OFTALMOLOGICA GENERAL OPTOMETRIA": ["Retina I", "Oftalmología general I", "Cirugía oftalmológica general", "Optometría"], "OFTALMOLOGIA PEDIATRICA Y ESTRABISMO GLAUCOMA I UVEITIS OFTALMOLOGIA GENERAL II": ["Oftalmología pediátrica y estrabismo", "Glaucoma I", "Uveítis", "Oftalmología general II"], "SEGMENTO ANTERIOR I RETINA II ECOGRAFIA OCULAR CORNEA II": ["Segmento anterior I", "Retina II", "Ecografía ocular", "Córnea II"], "AYUDAS DIAGNOSTICAS OFTALMOLOGICAS GLAUCOMA II OCULOPLASTICA RETINA III CORNEA III": ["Ayudas diagnósticas oftalmológicas", "Glaucoma II", "Oculoplástica - Tumores", "Retina III", "Córnea III"], "FACOEMULSIFICACION NEUROOFTALMOLOGIA OFTALMOLOGIA GENERAL III ELECTIVA": ["Facoemulsificación", "Neuroftalmología", "Oftalmología general III", "Electiva"]},
   "ORTOPEDIA": {"RADIOLOGIA OSTEOMUSCULAR": ["Radiología"], "TRAUMA II ELECTIVA": ["Trauma II"]},
-  "PEDIATRIA": {"PEDIATRIA COMUNITARIA": ["Pediatría Comunitaria"], "DERMATOLOGIA PEDIATRICA": ["Dermatología"], "NEONATOS UCIN": ["Neonatos"], "NEONATOS PERINATOS": ["Neonatos"]},
+  "PEDIATRIA": {"ADOLESCENTES VILLA DEL SOCORRO": ["Adolescentes"], "PEDIATRIA COMUNITARIA": ["Pediatría Comunitaria"], "DERMATOLOGIA PEDIATRICA": ["Dermatología"], "NEONATOS UCIN": ["Neonatos"], "NEONATOS PERINATOS": ["Neonatos"]},
   "RADIOLOGIA": {"INTERVENCIONISMO CARDIO Y NEURO": ["Intervencionismo Cardiovascular y Neurológico"], "NEURORADIOLOGIA I": ["Neurorradiología I"], "NEURORADIOLOGIA II": ["Neurorradiología II"], "ECO GINECOLOGICA Y OBSTETRICA": ["Ecografía Ginecológica y Obstétrica"], "RM I TECNICA DE RESONANCIA": ["Resonancia Magnética I"], "RM II NEURO Y OSTEOMUSCULAR": ["Resonancia Magnética II"], "RM III": ["Resonancia Magnética III"], "RM III DEBEN INDICAR SI HARAN OSTEO NEURO CARDIO CUERPO": ["Resonancia Magnética III"], "CABEZA Y CUELLO": ["Imágenes de Cabeza y Cuello"], "CABEZAY CUELLO": ["Imágenes de Cabeza y Cuello"]},
   "REUMATOLOGIA": {"FUNDAMENTOS BASICOS DE BIOLOGIA MOLECULAR E INMUNOLOGIA I": ["Fundamentos Básicos de Biología Molecular", "Inmunología I"], "INMUNOLOGIA II CAPILAROSCOPIA": ["Inmunología II"], "PEDIATRIA": ["Reumatología Pediátrica"], "DOLOR Y CUIDADO PALIATIVO": ["Dolor y Cuidados Paliativos"]},
   "UCI ADULTOS": {"UCI CARDIOVASCULAR": ["UCI IV - Cardiovascular"], "UCI I": ["UCI I - Conceptos Generales y Trauma"], "UCI II": ["UCI II - Conceptos Generales"], "UCI NEUROLOGIA": ["UCI VI - Neurología"], "NEFROLOGIA HEPATOLOGIA Y TRASPLANTES EN UCI": ["UCI V - Nefrología, Hepatología y Trasplantes"]},
   "UCI PEDIATRICA": {"NEFROLOGIA": ["Nefrología Pediátrica"], "NEUMOLOGIA": ["Neumología Pediátrica"], "UCI CARDIOVASCULAR I": ["UCI Cardiovascular Pediátrica"], "UCI CARDIOVASCULAR II": ["UCI Cardiovascular Pediátrica"], "NEUROLOGIA PEDIATRICA NEUROINTENSIVOS": ["Neurología Pediátrica"]},
-  "UROLOGIA": {"UROLOGIA I": ["Urología General I"], "UROLOGIA II CLINICA CES": ["Urología General II"], "UROLOGIA FUNCIONAL Y GINECOLOGICA": ["Urología Ginecológica y Funcional"], "ANDROLOGIA": ["Andrología e Infertilidad"]}
+  "UROLOGIA": {"UROLOGIA GENERAL#4": ["Electiva"], "UROLOGIA I": ["Urología General I"], "UROLOGIA II CLINICA CES": ["Urología General II"], "UROLOGIA FUNCIONAL Y GINECOLOGICA": ["Urología Ginecológica y Funcional"], "ANDROLOGIA": ["Andrología e Infertilidad"]}
 };
 const PROGRAMAS_ANA_CIERRE = ['CIRUGIA PLASTICA', 'DERMATOLOGIA', 'DERMATOPATOLOGIA', 'MEDICINA DE URGENCIAS', 'OFTALMOLOGIA', 'UROLOGIA', 'RADIOLOGIA',
   'ANESTESIA CARDIOVASCULAR', 'CIRUGIA CARDIOVASCULAR', 'NEUROLOGIA', 'ORTOPEDIA', 'PSIQUIATRIA', 'CARDIOLOGIA', 'HEMODINAMIA', 'ELECTROFISIOLOGIA'];
@@ -2777,6 +2780,13 @@ const ESTADO_CIERRE = { ing: 'Ingresada', lista: 'Por ingresar', pend: 'Pendient
 function nomCierre_(t) {
   return String(t || '').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Z0-9]+/g, ' ').replace(/ DRA? .*$/, '').trim();
 }
+// Asignaturas que hoy se ingresan como UNA sola nota aunque se hagan en varias instituciones (Ana, 1 ene 2027).
+// Cirugía plástica: cirugía general son 30 créditos. Con el nuevo registro calificado serán tres notas: ahí se quita esta línea.
+const CONSOLIDA_CIERRE = { 'CIRUGIA PLASTICA': { 'Cirugía General': ['Cirugía General I', 'Cirugía General II', 'Cirugía General III'] } };
+function consolidada_(prog, a) {
+  const c = CONSOLIDA_CIERRE[nomCierre_(prog)] || {};
+  return Object.keys(c).find(k => k === a || c[k].includes(a)) || '';
+}
 function mallaDe_(prog) {
   const crudo = MALLAS_CIERRE[nomCierre_(prog)];
   if (!crudo) return null;
@@ -2786,29 +2796,37 @@ function mallaDe_(prog) {
     mallaDe_.lista[k] = crudo.map(anio => anio.map(x => {
       const i = x.lastIndexOf(':'), propia = x[0] === '*';
       return { a: x.slice(propia ? 1 : 0, i), cred: Number(x.slice(i + 1)), propia };
-    }));
+    }).reduce((l, x) => {
+      const a = consolidada_(prog, x.a) || x.a, ya = a !== x.a && l.find(y => y.a === a);
+      if (ya) ya.cred += x.cred; else l.push({ ...x, a });
+      return l;
+    }, []));
   }
   return mallaDe_.lista[k];
 }
 const claveEquivCierre_ = (prog, nombre) => nomCierre_(prog) + '|' + nomCierre_(nombre);
 
 // A qué asignaturas de la malla corresponde lo escrito en el cuadro. null = nadie lo ha emparejado.
-function asignaturasDe_(prog, texto, nivel, anioRes) {
+function asignaturasDe_(prog, texto, nivel, anioRes, camp) {
+  const as = asignaturasSueltas_(prog, texto, nivel, anioRes, camp), c = consolidada_(prog, (as || [])[0] || Object.keys(CONSOLIDA_CIERRE[nomCierre_(prog)] || {}).flatMap(k => [k, ...CONSOLIDA_CIERRE[nomCierre_(prog)][k]]).find(x => nomCierre_(x) === nomCierre_(texto)));
+  return c ? [c] : as;
+}
+function asignaturasSueltas_(prog, texto, nivel, anioRes, camp) {
   const n = nomCierre_(texto), malla = mallaDe_(prog), rom = ['', 'I', 'II', 'III', 'IV'];
   const guardada = CI.equiv[claveEquivCierre_(prog, texto)];
   if (guardada && guardada.length) return guardada;
   if (!malla || !n) return null;
   const todas = malla.flat();
+  const esElec = x => /^Electiva/.test(x.a), delAnio = malla[anioRes - 1] || [];
+  const electiva = () => [(delAnio.find(esElec) || todas.find(esElec) || { a: 'Electiva' }).a];
+  // Si en el cuadro la institución dice ELECTIVA, es la electiva del año, salvo que esa asignatura sí sea de ese año.
+  if (/^ELECTIVA/.test(nomCierre_(camp)) && !delAnio.some(x => nomCierre_(x.a) === n)) return electiva();
   const igual = todas.find(x => nomCierre_(x.a) === n);
   if (igual) return [igual.a];
-  const eq = (EQUIV_CIERRE[nomCierre_(prog)] || {})[n];
+  // "NOMBRE#3": esa equivalencia solo vale para el año 3
+  const eqs = EQUIV_CIERRE[nomCierre_(prog)] || {}, eq = eqs[n + '#' + anioRes] || eqs[n];
   if (eq) return eq.map(a => a.replace('{N}', rom[nivel] || 'I').replace('{C}', nivel > 1 ? 'II' : 'I'));
-  if (n.indexOf('ELECTIVA') === 0) {
-    const esElec = x => /^Electiva/.test(x.a);
-    const e = (malla[anioRes - 1] || []).find(esElec) || todas.find(esElec);
-    return [e ? e.a : 'Electiva'];
-  }
-  return null;
+  return /\bELECTIVA\b/.test(n) ? electiva() : null;
 }
 
 // Mes en que arranca el año 1 del residente. Manda la fecha de inicio de la base; si falta, o si con ella ya
@@ -2866,14 +2884,23 @@ function armarCierre_(filasCuadro, base, drive, hoy) {
     filas.forEach(f => {
       const n = nDe(f.abs);
       if (n < 1 || nomCierre_(f.rot) === 'GRADO') return;
-      const y = anio(n), as = asignaturasDe_(prog, f.rot, cuenta[f.nivel] > 12 ? n : f.nivel, n);
+      const y = anio(n), as = asignaturasDe_(prog, f.rot, cuenta[f.nivel] > 12 ? n : f.nivel, n, f.camp);
+      // "ELECTIVA" no es una institución: dos electivas distintas son dos notas y se reconocen por lo que dice el cuadro.
+      const inst = as && /^ELECTIVA/.test(nomCierre_(f.camp)) && /^Electiva/.test(as[0]) && !/\bELECTIVA\b/.test(nomCierre_(f.rot)) && !CI.equiv[claveEquivCierre_(prog, f.rot)] ? f.rot : f.camp;
+      const antes = [f.rot, ...(inst === f.camp ? [] : asignaturasDe_(prog, f.rot, cuenta[f.nivel] > 12 ? n : f.nivel, n) || [])].map(a => nomCierre_(a) + '|' + nomCierre_(f.camp));
       y.meses++;
       (as || ['?' + (f.rot || 'Sin nombre de rotación')]).forEach(a => {
-        const k = a + '|' + nomCierre_(f.camp);
-        const g = y.notas[k] = y.notas[k] || { a, inst: f.camp, meses: [], pide: false, sop: [] };
-        g.meses.push(f.abs); g.pide = g.pide || f.pide;
+        const una = !!consolidada_(prog, a), k = a + '|' + (una ? '' : nomCierre_(inst));
+        const g = y.notas[k] = y.notas[k] || { a, inst: una ? '' : inst, antes: [], meses: [], pide: false, sop: [], partes: una ? [] : null };
+        g.meses.push(f.abs); g.pide = g.pide || f.pide; g.antes.push(as && as.length === 1 ? antes : []);
+        let p = null;
+        if (una) {
+          p = g.partes.find(x => nomCierre_(x.inst) === nomCierre_(f.camp));
+          if (!p) g.partes.push(p = { a, inst: f.camp, meses: [], pide: false, sop: [] });
+          p.meses.push(f.abs); p.pide = p.pide || f.pide;
+        }
         // La nota se reconoce por mes e institución, igual que en el portal: si el cuadro cambió de orden, no se le asigna a otra rotación.
-        (((idx[id] || {})[f.abs]) || []).filter(s => s.camp === nomCierre_(saneaG_(f.camp))).forEach(s => { s.usada = true; g.sop.push(s); });
+        (((idx[id] || {})[f.abs]) || []).filter(s => s.camp === nomCierre_(saneaG_(f.camp))).forEach(s => { s.usada = true; g.sop.push(s); if (p) p.sop.push(s); });
         total[a] = (total[a] || 0) + 1;
         if (as && as.length > 1) compartida[a] = true;
       });
@@ -2890,7 +2917,9 @@ function armarCierre_(filasCuadro, base, drive, hoy) {
       Object.keys(y.notas).forEach(k => {
         const g = y.notas[k], h = sig.notas[k];
         if (h && cred[g.a] && Math.max(...g.meses) === sig.desde - 1 && Math.min(...h.meses) === sig.desde && g.meses.length + h.meses.length <= cred[g.a].cred / 5) {
-          h.meses = g.meses.concat(h.meses); h.sop = g.sop.concat(h.sop); h.pide = h.pide || g.pide; delete y.notas[k];
+          h.meses = g.meses.concat(h.meses); h.antes = g.antes.concat(h.antes); h.sop = g.sop.concat(h.sop); h.pide = h.pide || g.pide;
+          if (g.partes) h.partes = g.partes.filter(p => !h.partes.some(q => { const es = nomCierre_(q.inst) === nomCierre_(p.inst); if (es) { q.meses = p.meses.concat(q.meses); q.sop = p.sop.concat(q.sop); q.pide = q.pide || p.pide; } return es; })).concat(h.partes);
+          delete y.notas[k];
         }
       });
     });
@@ -2900,13 +2929,25 @@ function armarCierre_(filasCuadro, base, drive, hoy) {
       const hasta = fin !== null && fin >= y.desde && fin < y.desde + 11 ? fin : y.desde + 11;
       ((malla || [])[y.n - 1] || []).forEach(x => { if (x.propia) y.notas[x.a + '|'] = { a: x.a, inst: '', meses: [], sop: [], propia: true, pide: true }; });
       const notas = Object.values(y.notas).map(g => {
-        const clave = [id, nomCierre_(prog), y.n, nomCierre_(g.a), nomCierre_(g.inst)].join('|');
+        const pre = [id, nomCierre_(prog), y.n].join('|') + '|', est = k => (CI.marcas[k] || {}).estado;
+        let clave = pre + nomCierre_(g.a) + '|' + nomCierre_(g.inst);
+        // Si la marcaron cuando el cuadro aún no estaba emparejado con la malla, esa marca sigue valiendo.
+        if (!g.partes && !g.propia && !est(clave)) {
+          const ks = g.antes.map(c => c.map(x => pre + x).find(est));
+          if (ks.length && ks.every(k => k && est(k) === est(ks[0]))) clave = ks[0];
+        }
+        if (g.partes) {
+          // viejas: claves con las que se pudo marcar antes de unirla, para no perder esas marcas
+          const nombres = [g.a, ...CONSOLIDA_CIERRE[nomCierre_(prog)][g.a]];
+          g.partes.forEach(p => { p.ult = Math.max(...p.meses); p.clave = clave + nomCierre_(p.inst); p.viejas = nombres.map(a => [id, nomCierre_(prog), y.n, nomCierre_(a), nomCierre_(p.inst)].join('|')); });
+          g.partes.sort((a, b) => a.ult - b.ult); g.inst = g.partes.map(p => p.inst).join(', ');
+        }
         return { ...g, clave, ult: g.meses.length ? Math.max(...g.meses) : null, dudosa: g.a[0] === '?' };
       });
       if (!notas.length) return;
       const nombre = a => a.replace(/^\?/, '');
       notas.forEach(g => {
-        if (!g.propia && !g.pide && g.ult >= corte) y.avisos.push(nombre(g.a) + ' en ' + g.inst + ': el cuadro dice que no aplica nota, así que el portal no se la pide al residente.');
+        (g.partes || [g]).forEach(p => { if (!g.propia && !p.pide && p.ult >= corte) y.avisos.push(nombre(g.a) + ' en ' + p.inst + ': el cuadro dice que no aplica nota, así que el portal no se la pide al residente.'); });
       });
       const completo = filas.length && filas[0].abs <= ini;
       [...new Set(notas.filter(g => !g.propia && !g.dudosa).map(g => g.a))].forEach(a => {
@@ -2924,11 +2965,17 @@ function armarCierre_(filasCuadro, base, drive, hoy) {
 }
 function mesesTxt_(n) { const t = String(Math.round(n * 10) / 10).replace('.', ','); return t + (n === 1 ? ' mes' : ' meses'); }
 
+const marcadaAntes_ = p => p.viejas.some(k => (CI.marcas[k] || {}).estado === 'Ingresada');
 function estadoCierre_(g, hoy) {
   const m = CI.marcas[g.clave];
   if (m && m.estado === 'Ingresada') return 'ing';
   if (m && m.estado === 'No aplica') return 'na';
   if (g.propia) return 'pend';
+  if (g.partes) {   // una sola nota de varias instituciones: está lista cuando subieron la de cada una
+    if (g.partes.every(marcadaAntes_)) return 'ing';
+    const es = g.partes.map(p => estadoCierre_(p, hoy));
+    return ['pend', 'curso', 'prox', 'lista'].find(e => es.includes(e));
+  }
   if (g.ult > hoy) return g.meses.includes(hoy) ? 'curso' : 'prox';
   if (g.sop.length) return 'lista';
   return g.ult === hoy ? 'curso' : 'pend';   // el último mes todavía no termina: se le reclama desde el mes siguiente
@@ -2989,7 +3036,7 @@ const nomAsig_ = a => a.replace(/^\?/, '');
 // Lo que ya se marcó como ingresado y salió del cuadro (otra institución u otra materia) no se pierde: queda por revisar.
 function avisosDe_(r) {
   const k = [idKeyG_(r.id), nomCierre_(r.prog), r.n, ''].join('|'), hay = {};
-  r.notas.forEach(g => { hay[g.clave] = true; });
+  r.notas.forEach(g => { hay[g.clave] = true; (g.partes || []).forEach(p => p.viejas.forEach(v => { hay[v] = true; })); });
   return r.avisos.concat(Object.keys(CI.marcas).filter(c => c.indexOf(k) === 0 && !hay[c] && CI.marcas[c].estado === 'Ingresada').map(c => {
     const p = c.split('|'); return p[3] + (p[4] ? ' en ' + p[4] : '') + ': la marcaron como ingresada, pero ya no está así en el cuadro.';
   }));
@@ -3061,12 +3108,12 @@ function pintarMesesCierre_(rs, hoy) {
   const gr = rs.filter(r => r.n === CI.nivel).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
   CI.celdas = []; CI.grupos = [];
   const listas = gr.flatMap(r => r.notas.filter(g => estadoCierre_(g, hoy) === 'lista').map(g => ({ r, g })));
-  const casilla = (r, g) => `<button class="ci-c ci-${estadoVisto_(g, hoy)}" aria-expanded="${CI.sel === g.clave}" title="${esc([nomAsig_(g.a), g.inst, rangoMeses_(g), TXT_CIERRE[estadoVisto_(g, hoy)]].filter(Boolean).join(' · '))}" onclick="elegirCierre_('${esc(g.clave)}')"><b>${esc(nomAsig_(g.a))}</b>${g.inst ? `<small>${esc(g.inst)}</small>` : ''}</button>`;
+  const casilla = (r, p) => { const g = r.notas.find(x => x.clave === p.clave || (x.partes || []).includes(p)), e = g === p || ['ing', 'na'].includes(estadoCierre_(g, hoy)) ? estadoVisto_(g, hoy) : estadoCierre_(p, hoy); return `<button class="ci-c ci-${e}" aria-expanded="${CI.sel === g.clave}" title="${esc([nomAsig_(g.a), p.inst, rangoMeses_(p), TXT_CIERRE[e]].filter(Boolean).join(' · '))}" onclick="elegirCierre_('${esc(g.clave)}')"><b>${esc(nomAsig_(g.a))}</b>${p.inst ? `<small>${esc(p.inst)}</small>` : ''}</button>`; };
   // Quienes cierran en otro mes (cohorte de enero) van en su propio cuadro, con sus doce meses.
   const cuadros = [...new Set(gr.map(r => r.hasta))].sort((a, b) => b - a).map(hasta => {
     const meses = Array.from({ length: 12 }, (_, i) => hasta - 11 + i), suyos = gr.filter(r => r.hasta === hasta), conProp = suyos.some(r => r.notas.some(g => g.propia));
     return `<div class="ci-scroll"><table class="ci-cm"><thead><tr><th>Residente</th>${meses.map(m => `<th class="${m === hoy ? 'ci-hoy' : ''}">${textoMesG_(m).slice(0, 3)}<small>${Math.floor(m / 12)}</small></th>`).join('')}${conProp ? '<th class="ci-hi">Humanidades e investigación</th>' : ''}</tr></thead><tbody>${suyos.map(r => {
-      const en = m => r.notas.filter(g => g.meses.includes(m)), ig = (a, b) => a.length && a.length === b.length && a.every((g, i) => g === b[i]);
+      const en = m => r.notas.filter(g => g.meses.includes(m)).map(g => g.partes ? g.partes.find(p => p.meses.includes(m)) : g), ig = (a, b) => a.length && a.length === b.length && a.every((g, i) => g === b[i]);
       let celdas = '';
       for (let i = 0; i < 12;) {
         const gs = en(meses[i]); let j = i + 1;
@@ -3083,10 +3130,17 @@ function elegirCierre_(k) { CI.sel = CI.sel === k ? '' : k; pintarCierre(); }
 function notaCierre_(r, g, hoy, puede) {
   const e = estadoVisto_(g, hoy), m = CI.marcas[g.clave] || {}, i = CI.celdas.push({ r, g }) - 1, marcada = e === 'ing' || e === 'na';
   const quien = marcada && m.usuario ? ESTADO_CIERRE[e] + ' por ' + m.usuario + (m.fecha ? ', ' + String(m.fecha).slice(0, 10) : '') : '';
-  return `<div class="ci-n"><span class="ci-mes">${g.propia ? 'Todo el año' : esc(rangoMeses_(g))}</span><span><b>${esc(nomAsig_(g.a))}</b><small>${esc(g.propia ? 'La envía el asesor' : g.inst)}${g.dudosa ? ' · sin emparejar con la malla' : ''}</small></span><span class="ci-est ci-${e}" title="${esc(quien)}">${TXT_CIERRE[e]}</span><span>${verCierre_(g, i)}</span>
+  return `<div class="ci-n"><span class="ci-mes">${g.propia ? 'Todo el año' : esc(rangoMeses_(g))}</span><span><b>${esc(nomAsig_(g.a))}</b>${g.partes ? partesCierre_(r, g, hoy) : ''}<small>${esc(g.propia ? 'La envía el asesor' : g.partes ? 'Una sola nota por los ' + mesesTxt_(g.meses.length) : g.inst)}${g.dudosa ? ' · sin emparejar con la malla' : ''}</small></span><span class="ci-est ci-${e}" title="${esc(quien)}">${TXT_CIERRE[e]}</span><span>${verCierre_(g, i)}</span>
     <span class="ci-acc">${!puede ? '' : marcada ? `<button class="ci-plano ci-leve" onclick="celdaCierre_(${i}, '')">Quitar marca</button>` : `<button class="ci-plano ci-leve" onclick="celdaCierre_(${i}, 'No aplica')">No aplica</button>${e === 'prox' ? '' : `<button class="btn-secundario" onclick="celdaCierre_(${i}, 'Ingresada')">Marcar ingresada</button>`}`}</span></div>`;
 }
-const verCierre_ = (g, i) => g.sop.length ? `<button class="ci-plano" onclick="verNotaCierre_(${i})" aria-label="Ver la nota de ${esc(nomAsig_(g.a))}">Ver nota</button>` : '';
+// Las instituciones de una nota unida, cada una con su soporte
+function partesCierre_(r, g, hoy) {
+  return `<span class="ci-partes">${g.partes.map(p => {
+    const e = estadoCierre_(p, hoy), i = CI.celdas.push({ r, g: p }) - 1;
+    return `<span><i class="ci-${e}"></i>${esc(p.inst)} · ${esc(rangoMeses_(p))}${p.sop.length ? verCierre_(p, i) : `<em>${e === 'pend' ? 'falta la nota' : TXT_CIERRE[e].toLowerCase()}</em>`}${marcadaAntes_(p) ? '<em>ya la habían marcado</em>' : ''}</span>`;
+  }).join('')}</span>`;
+}
+const verCierre_ = (g, i) => g.sop.length && !g.partes ? `<button class="ci-plano" onclick="verNotaCierre_(${i})" aria-label="Ver la nota de ${esc(nomAsig_(g.a))}">Ver nota</button>` : '';
 
 function filasListaCierre_(mios, hoy) {
   const orden = { lista: 0, pend: 1, curso: 2, prox: 3, ing: 4, na: 5 };
@@ -3105,7 +3159,7 @@ function pintarListaCierre_(mios, hoy) {
   const grupoMes = g => g.propia ? 'Humanidades e investigación, todo el año' : mesLargoCierre_(g.ult), porMes = {};
   fs.forEach(({ g }) => { porMes[grupoMes(g)] = (porMes[grupoMes(g)] || 0) + 1; });
   document.getElementById('ci-cont').innerHTML = `<div class="ci-tools ci-izq"><b>${txt}: ${fs.length}</b>${fs.length ? '<button class="btn-primario" onclick="excelCierre_()">Descargar Excel</button>' : ''}${CI.filtro ? '<button class="btn-secundario" onclick="filtrarCierre_(\'\')">Ver todo lo que falta</button>' : ''}</div>
-    <div class="ci-scroll"><table class="ci-lst"><thead><tr><th>Residente</th><th>Programa</th><th>Asignatura</th><th>Institución y meses</th><th>Estado</th><th></th></tr></thead><tbody>${ver.map(({ r, g, e }, i) => { const k = CI.celdas.push({ r, g }) - 1, v = estadoVisto_(g, hoy), mes = grupoMes(g), nuevo = !i || grupoMes(ver[i - 1].g) !== mes; return `${nuevo ? `<tr class="ci-gm"><th colspan="6">${esc(mes)} <span>${porMes[mes]} nota${porMes[mes] === 1 ? '' : 's'}</span></th></tr>` : ''}<tr><td>${esc(nombrePropioDb_(r.nombre))}${docCierre_(r.id)}</td><td>${esc(progBonito_(r.prog))}<small>Año ${r.n}</small></td><td>${esc(nomAsig_(g.a))}</td><td>${esc(g.inst || 'La envía el asesor')}<small>${esc(rangoMeses_(g))}</small></td><td><span class="ci-est ci-${v}">${TXT_CIERRE[v]}</span></td><td>${verCierre_(g, k)}${puede ? `<button class="ci-plano" onclick="celdaCierre_(${k}, '${e === 'ing' ? '' : 'Ingresada'}')">${e === 'ing' ? 'Quitar marca' : 'Marcar ingresada'}</button>` : ''}</td></tr>`; }).join('')}</tbody></table></div>${fs.length > 300 ? `<p class="ci-pie">Se ven las primeras 300. El Excel trae las ${fs.length}.</p>` : ''}`;
+    <div class="ci-scroll"><table class="ci-lst"><thead><tr><th>Residente</th><th>Programa</th><th>Asignatura</th><th>Institución y meses</th><th>Estado</th><th></th></tr></thead><tbody>${ver.map(({ r, g, e }, i) => { const k = CI.celdas.push({ r, g }) - 1, v = estadoVisto_(g, hoy), mes = grupoMes(g), nuevo = !i || grupoMes(ver[i - 1].g) !== mes; return `${nuevo ? `<tr class="ci-gm"><th colspan="6">${esc(mes)} <span>${porMes[mes]} nota${porMes[mes] === 1 ? '' : 's'}</span></th></tr>` : ''}<tr><td>${esc(nombrePropioDb_(r.nombre))}${docCierre_(r.id)}</td><td>${esc(progBonito_(r.prog))}<small>Año ${r.n}</small></td><td>${esc(nomAsig_(g.a))}</td><td>${g.partes ? partesCierre_(r, g, hoy) : `${esc(g.inst || 'La envía el asesor')}<small>${esc(rangoMeses_(g))}</small>`}</td><td><span class="ci-est ci-${v}">${TXT_CIERRE[v]}</span></td><td>${verCierre_(g, k)}${puede ? `<button class="ci-plano" onclick="celdaCierre_(${k}, '${e === 'ing' ? '' : 'Ingresada'}')">${e === 'ing' ? 'Quitar marca' : 'Marcar ingresada'}</button>` : ''}</td></tr>`; }).join('')}</tbody></table></div>${fs.length > 300 ? `<p class="ci-pie">Se ven las primeras 300. El Excel trae las ${fs.length}.</p>` : ''}`;
 }
 function excelCierre_() {
   const hoy = hoyAbsG_(), ws = XLSX.utils.json_to_sheet(CI.lista.map(({ r, g }) => ({ 'Programa': progBonito_(r.prog), 'Año': r.n, 'Documento': r.id, 'Residente': nombrePropioDb_(r.nombre), 'Asignatura': nomAsig_(g.a), 'Institución': g.inst, 'Meses': rangoMeses_(g), 'Estado': ESTADO_CIERRE[estadoCierre_(g, hoy)] })));
@@ -3133,7 +3187,7 @@ function quienCierre_(v) { CI.quien = v; pintarCierre(); }
 function progCierre_(i) { CI.abiertos = {}; CI.nivel = 0; CI.prog = CI.progs[i]; if (CI.vista === 'lista') { CI.vista = 'cuadro'; CI.filtro = ''; } pintarCierre(); }
 function vistaCierre_(v) { CI.vista = v; CI.filtro = ''; pintarCierre(); }
 function anioCierre_(v) { CI.anio = v; pintarCierre(); }
-function celdaCierre_(i, estado) { const c = CI.celdas[i]; marcarCierre_([c], estado, nombrePropioDb_(c.r.nombre) + ', ' + nomAsig_(c.g.a) + ': ' + (estado ? estado.toLowerCase() : 'marca quitada')); }
+function celdaCierre_(i, estado) { const c = CI.celdas[i], antes = estado ? [] : (c.g.partes || []).flatMap(p => p.viejas.filter(k => (CI.marcas[k] || {}).estado).map(k => ({ r: c.r, g: { ...p, clave: k } }))); marcarCierre_([c, ...antes], estado, nombrePropioDb_(c.r.nombre) + ', ' + nomAsig_(c.g.a) + ': ' + (estado ? estado.toLowerCase() : 'marca quitada')); }
 function grupoCierre_(i, nombre) { const cs = CI.grupos[i]; marcarCierre_(cs, 'Ingresada', nombre.replace(/^Marcar.*/, nombrePropioDb_(cs[0].r.nombre)) + ': ' + cs.length + (cs.length === 1 ? ' ingresada' : ' ingresadas')); }
 function abrirCierre_(k) { CI.abiertos[k] = !CI.abiertos[k]; pintarCierre(); }
 function nivelCierre_(n) { CI.sel = ''; CI.nivel = n; CI.abiertos = {}; pintarCierre(); }
