@@ -466,8 +466,10 @@
   .ci-anios { display:flex; flex-wrap:wrap; gap:4px 22px; } .ci-anios button { background:none; color:#55617a; border-radius:0; font-size:14px; padding:8px 0; border-bottom:2px solid transparent; } .ci-anios button[aria-pressed=true] { color:var(--azul-ces); font-weight:700; border-bottom-color:var(--azul-ces); }
   #ci-cont h3 { font-size:15px; color:var(--azul-ces); margin:22px 0 6px; } #ci-cont small { display:block; font-weight:400; color:#55617a; font-size:12.5px; }
   .ci-r { border-top:1px solid #e9edf2; } .ci-r:last-of-type { border-bottom:1px solid #e9edf2; }
-  .ci-fila { display:grid; grid-template-columns:14px minmax(150px,1fr) auto minmax(190px,auto); gap:16px; align-items:center; width:100%; background:none; color:#1c2433; text-align:left; border-radius:0; padding:14px 8px; font-size:14px; } .ci-fila:hover { background:#f8fafc; }
-  .ci-fila::before { content:'›'; font-size:18px; line-height:1; color:#8a94a6; } .ci-fila[aria-expanded=true]::before { transform:rotate(90deg); } .ci-fila[aria-expanded=true] { font-weight:700; }
+  .ci-fila { display:grid; grid-template-columns:14px minmax(150px,1fr) auto auto minmax(190px,auto); gap:16px; cursor:pointer; align-items:center; width:100%; background:none; color:#1c2433; text-align:left; border-radius:0; padding:14px 8px; font-size:14px; } .ci-fila:hover { background:#f8fafc; }
+  .ci-fila::before { content:'›'; font-size:18px; line-height:1; color:#8a94a6; } .ci-fila.ci-ab::before { transform:rotate(90deg); } .ci-nom { background:none; color:inherit; font-size:14px; text-align:left; padding:0; border-radius:4px; } .ci-ab .ci-nom { font-weight:700; }
+  .ci-doc { display:inline-flex; align-items:center; gap:6px; background:none; color:#55617a; font-size:13px; font-weight:400; font-variant-numeric:tabular-nums; padding:4px 7px; margin:0 -7px; border-radius:6px; white-space:nowrap; user-select:text; } .ci-doc:hover { background:#e6edf6; color:var(--azul-ces); } .ci-doc svg { width:13px; height:13px; fill:none; stroke:currentColor; stroke-width:1.4; flex:none; }
+  .ci-cm .ci-doc, .ci-lst .ci-doc { display:flex; font-size:12px; padding:3px 7px; }
   .ci-pts { display:flex; flex-wrap:wrap; gap:4px; } .ci-pts i, .ci-ley i { display:inline-block; width:11px; height:11px; border-radius:3px; }
   .ci-res { font-size:13px; font-weight:400; color:#55617a; text-align:right; } .ci-res b { color:var(--pendiente-tx); font-weight:600; } .ci-res em { color:var(--cambio-tx); font-style:normal; font-weight:600; }
   i.ci-ing { background:#3f9a52; } i.ci-lista { background:#f0ab2e; } i.ci-pend { background:#d9596b; } i.ci-prop { background:#9a7cc4; } i.ci-curso { background:#6ea3d6; } i.ci-prox { background:#dfe4ea; } i.ci-na { background:#fff; border:1px solid #c5ccd6; }
@@ -491,7 +493,7 @@
   #ci-toast[hidden], #ci-toast button[hidden] { display:none; } #ci-toast button { background:var(--lima); color:var(--azul-ces); font-weight:700; flex:none; }
   .ci-db-cab { display:flex; flex-wrap:wrap; gap:8px 16px; justify-content:space-between; align-items:flex-start; }
   @media (max-width:900px) { .ci-arriba { margin:0 0 16px; justify-content:flex-start; } .ci-dos { grid-template-columns:minmax(0,1fr); gap:20px; } #ci-progs { display:none; } #ci-psel { display:block; } .ci-kpis { grid-template-columns:repeat(2,minmax(0,1fr)); } .ci-kpis b { font-size:24px; }
-    .ci-fila { grid-template-columns:14px minmax(0,1fr); gap:6px 10px; } .ci-pts, .ci-res { grid-column:2; text-align:left; } .ci-det { padding-left:32px; } .ci-n { grid-template-columns:minmax(0,1fr) auto; gap:6px 12px; } .ci-mes { grid-column:1 / -1; } .ci-acc { justify-content:flex-start; } }
+    .ci-fila { grid-template-columns:14px minmax(0,1fr); gap:6px 10px; } .ci-pts, .ci-res, .ci-fila .ci-doc { grid-column:2; text-align:left; justify-self:start; } .ci-det { padding-left:32px; } .ci-n { grid-template-columns:minmax(0,1fr) auto; gap:6px 12px; } .ci-mes { grid-column:1 / -1; } .ci-acc { justify-content:flex-start; } }
   /* ===== NOTAS Y REQUISITOS DE GRADO ===== */
   .nt-kpis { display:flex; gap:10px; flex-wrap:wrap; margin:12px 0 14px; }
   .nt-kpi { background:#f4f6f8; border:2px solid transparent; border-radius:10px; padding:10px 16px; cursor:pointer; text-align:left; min-width:140px; }
@@ -3027,15 +3029,22 @@ function pintarCuadroCierre_(rs, hoy) {
   const gr = rs.filter(r => r.n === CI.nivel).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
   CI.celdas = []; CI.grupos = [];
   const grupo = cs => CI.grupos.push(cs) - 1, listas = gr.flatMap(r => r.notas.filter(g => estadoCierre_(g, hoy) === 'lista').map(g => ({ r, g })));
-  const fila = (k, nombre, puntos, resumen, detalle) => { const ab = !!CI.abiertos[k]; return `<div class="ci-r"><button class="ci-fila" aria-expanded="${ab}" onclick="abrirCierre_('${esc(k)}')"><span>${nombre}</span><span class="ci-pts" aria-hidden="true">${puntos}</span><span class="ci-res">${resumen}</span></button>${ab ? `<div class="ci-det">${detalle()}</div>` : ''}</div>`; };
+  const fila = (k, nombre, doc, puntos, resumen, detalle) => { const ab = !!CI.abiertos[k]; return `<div class="ci-r"><div class="ci-fila${ab ? ' ci-ab' : ''}" onclick="abrirCierre_('${esc(k)}')"><button class="ci-nom" aria-expanded="${ab}">${nombre}</button>${docCierre_(doc)}<span class="ci-pts" aria-hidden="true">${puntos}</span><span class="ci-res">${resumen}</span></div>${ab ? `<div class="ci-det">${detalle()}</div>` : ''}</div>`; };
   const orden = g => g.propia ? 1e9 : Math.min(...g.meses);
   const filas = gr.map(r => {
     const ns = r.notas.slice().sort((a, b) => orden(a) - orden(b) || a.a.localeCompare(b.a, 'es')), c = contarCierre_([r]), suyas = listas.filter(x => x.r === r);
     const res = [c.lista ? `<b>${c.lista} por ingresar</b>` : '', c.pend ? `<em>${c.pend} pendiente${c.pend === 1 ? '' : 's'}</em>` : ''].filter(Boolean).join(' · ') || (c.falta ? 'Al día' : 'Completo');
-    return fila(r.id + '|' + r.n, esc(nombrePropioDb_(r.nombre)) + (r.hasta % 12 !== 5 ? `<small>cierra en ${textoMesG_(r.hasta)}</small>` : ''), ns.map(g => `<i class="ci-${estadoVisto_(g, hoy)}" title="${esc(nomAsig_(g.a))}"></i>`).join(''), res,
+    return fila(r.id + '|' + r.n, esc(nombrePropioDb_(r.nombre)) + (r.hasta % 12 !== 5 ? `<small>cierra en ${textoMesG_(r.hasta)}</small>` : ''), r.id, ns.map(g => `<i class="ci-${estadoVisto_(g, hoy)}" title="${esc(nomAsig_(g.a))}"></i>`).join(''), res,
       () => ns.map(g => notaCierre_(r, g, hoy, puede)).join('') + (puede && suyas.length > 1 ? `<div class="ci-acc" style="margin-top:10px"><button class="btn-secundario" onclick="grupoCierre_(${grupo(suyas)}, this.textContent)">Marcar las ${suyas.length} por ingresar</button></div>` : ''));
   });
   document.getElementById('ci-cont').innerHTML = cabeceraCierre_(ns, listas, puede) + filas.join('') + leyendaCierre_();
+}
+// Documento del residente: un toque lo copia, para pegarlo en el sistema académico.
+const docCierre_ = id => `<button class="ci-doc" data-doc="${esc(id)}" title="Copiar documento" aria-label="Copiar documento ${esc(id)}" onclick="event.stopPropagation(); copiarDocCierre_(this)">${esc(id)}<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 3V2.5h-8v8H3"/></svg></button>`;
+async function copiarDocCierre_(b) {
+  const doc = b.dataset.doc;
+  try { await navigator.clipboard.writeText(doc); avisoCierre_('Documento copiado: ' + doc, false); }
+  catch (e) { getSelection().selectAllChildren(b); avisoCierre_('Quedó seleccionado: cópialo con Ctrl+C', false); }
 }
 function cabeceraCierre_(ns, listas, puede) {
   return `<div class="ci-tools"><div class="ci-anios">${ns.map(n => `<button aria-pressed="${n === CI.nivel}" onclick="nivelCierre_(${n})">Año ${n}</button>`).join('')}</div>${puede && listas.length ? `<button class="ci-plano" onclick="grupoCierre_(${CI.grupos.push(listas) - 1}, 'Año ${CI.nivel}')">Marcar las ${listas.length} por ingresar del año ${CI.nivel}</button>` : ''}</div>`;
@@ -3062,7 +3071,7 @@ function pintarMesesCierre_(rs, hoy) {
         celdas += `<td colspan="${j - i}">${gs.map(g => casilla(r, g)).join('')}</td>`; i = j;
       }
       const g = r.notas.find(x => x.clave === CI.sel);
-      return `<tr><th>${esc(nombrePropioDb_(r.nombre))}</th>${celdas}${conProp ? `<td class="ci-hi">${r.notas.filter(x => x.propia).map(x => casilla(r, x)).join('')}</td>` : ''}</tr>${g ? `<tr class="ci-sel"><td colspan="${13 + (conProp ? 1 : 0)}">${notaCierre_(r, g, hoy, puede)}</td></tr>` : ''}`;
+      return `<tr><th>${esc(nombrePropioDb_(r.nombre))}${docCierre_(r.id)}</th>${celdas}${conProp ? `<td class="ci-hi">${r.notas.filter(x => x.propia).map(x => casilla(r, x)).join('')}</td>` : ''}</tr>${g ? `<tr class="ci-sel"><td colspan="${13 + (conProp ? 1 : 0)}">${notaCierre_(r, g, hoy, puede)}</td></tr>` : ''}`;
     }).join('')}</tbody></table></div>`;
   });
   document.getElementById('ci-cont').innerHTML = cabeceraCierre_(ns, listas, puede) + cuadros.join('') + `<p class="ci-pie">Toca una casilla para ver la nota o marcarla.</p>` + leyendaCierre_();
@@ -3093,7 +3102,7 @@ function pintarListaCierre_(mios, hoy) {
   const grupoMes = g => g.propia ? 'Humanidades e investigación, todo el año' : mesLargoCierre_(g.ult), porMes = {};
   fs.forEach(({ g }) => { porMes[grupoMes(g)] = (porMes[grupoMes(g)] || 0) + 1; });
   document.getElementById('ci-cont').innerHTML = `<div class="ci-tools ci-izq"><b>${txt}: ${fs.length}</b>${fs.length ? '<button class="btn-primario" onclick="excelCierre_()">Descargar Excel</button>' : ''}${CI.filtro ? '<button class="btn-secundario" onclick="filtrarCierre_(\'\')">Ver todo lo que falta</button>' : ''}</div>
-    <div class="ci-scroll"><table class="ci-lst"><thead><tr><th>Residente</th><th>Programa</th><th>Asignatura</th><th>Institución y meses</th><th>Estado</th><th></th></tr></thead><tbody>${ver.map(({ r, g, e }, i) => { const k = CI.celdas.push({ r, g }) - 1, v = estadoVisto_(g, hoy), mes = grupoMes(g), nuevo = !i || grupoMes(ver[i - 1].g) !== mes; return `${nuevo ? `<tr class="ci-gm"><th colspan="6">${esc(mes)} <span>${porMes[mes]} nota${porMes[mes] === 1 ? '' : 's'}</span></th></tr>` : ''}<tr><td>${esc(nombrePropioDb_(r.nombre))}<small>${esc(r.id)}</small></td><td>${esc(progBonito_(r.prog))}<small>Año ${r.n}</small></td><td>${esc(nomAsig_(g.a))}</td><td>${esc(g.inst || 'La envía el asesor')}<small>${esc(rangoMeses_(g))}</small></td><td><span class="ci-est ci-${v}">${TXT_CIERRE[v]}</span></td><td>${verCierre_(g, k)}${puede ? `<button class="ci-plano" onclick="celdaCierre_(${k}, '${e === 'ing' ? '' : 'Ingresada'}')">${e === 'ing' ? 'Quitar marca' : 'Marcar ingresada'}</button>` : ''}</td></tr>`; }).join('')}</tbody></table></div>${fs.length > 300 ? `<p class="ci-pie">Se ven las primeras 300. El Excel trae las ${fs.length}.</p>` : ''}`;
+    <div class="ci-scroll"><table class="ci-lst"><thead><tr><th>Residente</th><th>Programa</th><th>Asignatura</th><th>Institución y meses</th><th>Estado</th><th></th></tr></thead><tbody>${ver.map(({ r, g, e }, i) => { const k = CI.celdas.push({ r, g }) - 1, v = estadoVisto_(g, hoy), mes = grupoMes(g), nuevo = !i || grupoMes(ver[i - 1].g) !== mes; return `${nuevo ? `<tr class="ci-gm"><th colspan="6">${esc(mes)} <span>${porMes[mes]} nota${porMes[mes] === 1 ? '' : 's'}</span></th></tr>` : ''}<tr><td>${esc(nombrePropioDb_(r.nombre))}${docCierre_(r.id)}</td><td>${esc(progBonito_(r.prog))}<small>Año ${r.n}</small></td><td>${esc(nomAsig_(g.a))}</td><td>${esc(g.inst || 'La envía el asesor')}<small>${esc(rangoMeses_(g))}</small></td><td><span class="ci-est ci-${v}">${TXT_CIERRE[v]}</span></td><td>${verCierre_(g, k)}${puede ? `<button class="ci-plano" onclick="celdaCierre_(${k}, '${e === 'ing' ? '' : 'Ingresada'}')">${e === 'ing' ? 'Quitar marca' : 'Marcar ingresada'}</button>` : ''}</td></tr>`; }).join('')}</tbody></table></div>${fs.length > 300 ? `<p class="ci-pie">Se ven las primeras 300. El Excel trae las ${fs.length}.</p>` : ''}`;
 }
 function excelCierre_() {
   const hoy = hoyAbsG_(), ws = XLSX.utils.json_to_sheet(CI.lista.map(({ r, g }) => ({ 'Programa': progBonito_(r.prog), 'Año': r.n, 'Documento': r.id, 'Residente': nombrePropioDb_(r.nombre), 'Asignatura': nomAsig_(g.a), 'Institución': g.inst, 'Meses': rangoMeses_(g), 'Estado': ESTADO_CIERRE[estadoCierre_(g, hoy)] })));
@@ -3111,7 +3120,7 @@ function pintarRevisarCierre_(rs) {
   document.getElementById('ci-cont').innerHTML =
     (CI.dudosas.length ? `<h3>Nombres del cuadro que no están en la malla</h3><p class="ci-pie">Elige a qué asignatura corresponde. Se guarda y no se vuelve a preguntar.</p>${CI.dudosas.map((a, i) => `<div class="ci-eq"><span><b>${esc(nomAsig_(a))}</b><small>${esc([...new Set(dud[a].map(r => nombrePropioDb_(r.nombre)))].join(', '))}</small></span>
       <select id="ci-eq-${i}" ${puede && malla ? '' : 'disabled'} onchange="emparejarCierre_(${i})"><option value="">Elegir asignatura</option>${ops}</select></div>`).join('')}` : '') +
-    (con.length ? `<h3>Diferencias entre el cuadro y la malla</h3><p class="ci-pie">Son avisos para revisar, no cambian nada. Pueden ser correctos, por ejemplo una repetición o una homologación.</p>${con.map(r => `<div class="ci-dif"><b>${esc(nombrePropioDb_(r.nombre))}</b> <small>Año ${r.n}</small><ul>${r.avisos.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')}` : '') ||
+    (con.length ? `<h3>Diferencias entre el cuadro y la malla</h3><p class="ci-pie">Son avisos para revisar, no cambian nada. Pueden ser correctos, por ejemplo una repetición o una homologación.</p>${con.map(r => `<div class="ci-dif"><b>${esc(nombrePropioDb_(r.nombre))}</b> <small>Año ${r.n}</small> ${docCierre_(r.id)}<ul>${r.avisos.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')}` : '') ||
     '<p class="ci-pie">Nada por revisar en este programa: el cuadro coincide con la malla.</p>';
 }
 
