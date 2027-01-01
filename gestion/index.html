@@ -4649,6 +4649,24 @@ function revisarCambioFechasFicha_() {
   document.getElementById('fres-motivo-resumen').innerHTML = cambios.map(c => `${esc(c.etiqueta)}: antes <b>${esc(textoMesAnioRes(c.antes))}</b> → ahora <b>${esc(textoMesAnioRes(c.ahora) || 'sin fecha')}</b>`).join('<br>');
 }
 
+// "CIRUGÍA GENERAL" y "CIRUGIA GENERAL" son el mismo programa: se comparan sin tildes, mayúsculas ni espacios de más.
+// Queda como está escrito en el cuadro de rotaciones; si no está ahí, la forma sin tildes, que es la que usa el cuadro.
+const claveProgramaRes_ = p => normalizarTextoPrograma(p).replace(/\s+/g, ' ');
+function unificarProgramas_(filas) {
+  const formas = {};
+  filas.forEach(r => { const p = String(r.Programa || '').trim(); if (p) (formas[claveProgramaRes_(p)] = formas[claveProgramaRes_(p)] || new Set()).add(p); });
+  const sinTilde = p => p === p.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  Object.keys(formas).forEach(k => {
+    const fs = [...formas[k]].sort();
+    formas[k] = (listaProgramasConocidos || []).find(p => claveProgramaRes_(p) === k) || fs.find(p => sinTilde(p) && p === p.toUpperCase()) || fs.find(sinTilde) || fs[0];
+  });
+  return filas.map(r => r.Programa ? { ...r, Programa: formas[claveProgramaRes_(r.Programa)] || r.Programa } : r);
+}
+function programaConocido_(p) {
+  const k = claveProgramaRes_(p);
+  return (listaProgramasConocidos || []).concat(cacheResidentes.map(r => r.Programa)).find(x => x && claveProgramaRes_(x) === k) || p;
+}
+
 async function cargarResidentes(forzar) {
   if (residentesCargados && !forzar) { pintarResidentesSiVisible_(); return cacheResidentes; }
   if (cargandoResidentes) return cargandoResidentes;
@@ -4656,7 +4674,7 @@ async function cargarResidentes(forzar) {
     const res = await leerBackend('listarResidentes');
     cargandoResidentes = null;
     if (!res.ok) { mostrarMensaje('No se pudo cargar la base de residentes: ' + res.error, 'error'); return cacheResidentes; }
-    cacheResidentes = res.datos || [];
+    cacheResidentes = unificarProgramas_(res.datos || []);
     residentesCargados = true;
     llenarProgramasRes_();
     pintarResidentesSiVisible_();
@@ -4898,7 +4916,7 @@ async function guardarFichaResidente() {
   const r = fichaResidenteId ? cacheResidentes.find(x => String(x.ResidenteID) === String(fichaResidenteId)) : null;
   const val = id => document.getElementById(id).value.trim();
   const datos = {
-    nuevo: !r, residenteId: r ? String(r.ResidenteID) : val('fres-id'), nombre: val('fres-nombre'), programa: val('fres-programa'),
+    nuevo: !r, residenteId: r ? String(r.ResidenteID) : val('fres-id'), nombre: val('fres-nombre'), programa: programaConocido_(val('fres-programa')),
     nivel: val('fres-nivel'), correo: val('fres-correo'), estado: val('fres-estado'),
     fechaInicio: val('fres-inicio'), fechaFinalizacion: val('fres-fin'), fechaGradoProbable: val('fres-grado')
   };
