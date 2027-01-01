@@ -1422,7 +1422,8 @@ function cerrarSesion(motivo) {
 function mostrarMensaje(texto, tipo) {
   const el = document.getElementById('mensaje-flotante');
   el.textContent = texto; el.className = tipo; el.style.display = 'block';
-  setTimeout(() => { el.style.display = 'none'; }, 4000);
+  clearTimeout(mostrarMensaje.reloj);
+  mostrarMensaje.reloj = setTimeout(() => { el.style.display = 'none'; }, Math.max(4000, texto.length * 60));   // lo largo se queda más tiempo
 }
 
 // ============================================================
@@ -2448,7 +2449,7 @@ async function confirmarGradoDesdeNotas_(id) {
   if (fecha === null || !fecha.trim()) return;
   const res = await llamarBackend('confirmarGradoResidente', { id: String(id), fecha: fecha.trim() });
   if (!res.ok) { mostrarMensaje('Error: ' + res.error, 'error'); return; }
-  mostrarMensaje(`${res.nombre} pasa a egresado. Se cerraron ${res.cerradas} rotaciones posteriores.`, 'ok');
+  mostrarMensaje(`${res.nombre} pasa a egresado. Se cerraron ${res.cerradas} rotaciones posteriores.` + textoAvisoAsistente_(res), 'ok');
   await cargarResidentes(true);
   construirNotasGrado_();
   pintarNotasGrado();
@@ -2462,7 +2463,7 @@ async function marcarEgresadosHastaNt_() {
   if (!confirm('Se marcarán como egresados ' + lista.length + ' residentes que finalizaron hasta junio de 2026, y se cerrarán sus rotaciones posteriores. ¿Continuar?')) return;
   let hechos = 0, fallidos = [];
   for (const g of lista) {
-    const res = await llamarBackend('confirmarGradoResidente', { id: String(g.id), fecha: fechaGradoSugeridaNt_(g) });
+    const res = await llamarBackend('confirmarGradoResidente', { id: String(g.id), fecha: fechaGradoSugeridaNt_(g), lote: true });
     if (res.ok) hechos++; else fallidos.push(g.nombre);
     mostrarMensaje('Marcando egresados: ' + (hechos + fallidos.length) + ' de ' + lista.length + '...', 'ok');
   }
@@ -4606,7 +4607,7 @@ async function confirmarGrado(id) {
   if (fecha === null) return;
   const res = await llamarBackend('confirmarGradoResidente', { id: String(id), fecha: fecha.trim() });
   if (!res.ok) { mostrarMensaje('Error: ' + res.error, 'error'); return; }
-  mostrarMensaje(`${res.nombre} pasa a egresado. Se cerraron ${res.cerradas} rotaciones posteriores.`, 'ok');
+  mostrarMensaje(`${res.nombre} pasa a egresado. Se cerraron ${res.cerradas} rotaciones posteriores.` + textoAvisoAsistente_(res), 'ok');
   await cargarResidentes(true);
   await cargarCola();
   dibujarKpisResidentesDb();
@@ -4814,7 +4815,7 @@ function pintarFichaResidente_() {
             <div><label>Fecha</label><input id="fres-nov-fecha" type="date" value="${new Date().toISOString().slice(0, 10)}"></div></div>
           <div><label>Detalle</label><textarea id="fres-nov-detalle" rows="3" placeholder="Qué pasó y qué se acordó"></textarea></div>
           <div style="font-size:11px; color:#888;">Suspensión, reintegro y retiro cambian el estado automáticamente.</div>
-          <div id="fres-nov-retiro" hidden style="font-size:12.5px; color:#823C00; background:#FFF4DC; border-radius:8px; padding:8px 11px;">Al registrar el retiro se cierran solas sus rotaciones de los meses siguientes a esa fecha. Lo que ya rotó se conserva.</div>
+          <div id="fres-nov-retiro" hidden style="font-size:12.5px; color:#823C00; background:#FFF4DC; border-radius:8px; padding:8px 11px;">Al registrar el retiro se cierran solas sus rotaciones de los meses siguientes a esa fecha. Lo que ya rotó se conserva. A la asistente del programa le llega una tarea con los centros por avisar.</div>
           <div style="text-align:right;"><button class="btn-primario btn-pequeno" onclick="agregarNovedadResidente()">+ Registrar novedad</button></div>
         </div>
         <div class="fres-linea">${(r.Novedades || []).map(n => `<div class="fres-evento"><b>${esc(n.Tipo)}</b>
@@ -4871,11 +4872,15 @@ async function guardarFichaResidente() {
 
 function avisoRetiroFicha_() { document.getElementById('fres-nov-retiro').hidden = document.getElementById('fres-nov-tipo').value !== 'Retiro'; }
 async function recargarTrasRetiro_() { await cargarCola(); const h = await leerBackend('listarHistorico'); if (h.ok) cacheHistoricoCompleto = h.datos; }
+// La asistente del programa queda con una tarea en Mi día: se dice a quién se le avisó, o que no se pudo.
+function textoAvisoAsistente_(res) {
+  return (res.avisadas || []).length ? ' Ya quedó avisada la asistente: ' + res.avisadas.join(' y ') + '.' : res.sinAviso ? ' No se pudo avisar a la asistente: cuéntale tú.' : '';
+}
 // Lo que contesta el servidor al retirar a alguien: cuántas rotaciones cerró y cuáles ya había confirmado un centro.
 function textoCierreRetiro_(res) {
   if (res.cerradas === undefined) return '';
   return (res.cerradas === 1 ? ' Se cerró 1 rotación que le quedaba.' : ' Se cerraron ' + res.cerradas + ' rotaciones que le quedaban.') +
-    ((res.confirmadas || []).length ? ' ' + (res.confirmadas.length === 1 ? 'Una ya estaba confirmada' : res.confirmadas.length + ' ya estaban confirmadas') + ': mira cuáles en su ficha.' : '');
+    ((res.confirmadas || []).length ? ' ' + (res.confirmadas.length === 1 ? 'Una ya estaba confirmada' : res.confirmadas.length + ' ya estaban confirmadas') + ': mira cuáles en su ficha.' : '') + textoAvisoAsistente_(res);
 }
 
 async function agregarNovedadResidente() {
