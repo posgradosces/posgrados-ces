@@ -452,6 +452,7 @@
   .ci-arriba { display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; justify-content:flex-end; margin:-54px 0 22px; min-height:40px; font-size:13.5px; color:#55617a; }
   .ci-arriba select, .ci-eq select, #ci-psel { height:38px; border:1px solid #cdd5df; border-radius:8px; padding:0 8px; background:#fff; font-size:14px; }
   .ci-plano { background:none; color:var(--azul-ces); font-size:13.5px; font-weight:600; padding:6px 4px; min-height:36px; } .ci-plano:hover { text-decoration:underline; background:none; }
+  .ci-carga { display:inline-flex; align-items:center; cursor:pointer; white-space:nowrap; } .ci-carga input { position:absolute; width:1px; height:1px; opacity:0; } .ci-carga:focus-within { outline:2px solid var(--azul-ces); border-radius:6px; } .ci-sube { opacity:.6; pointer-events:none; }
   .ci-kpis { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:0; background:var(--azul-ces); border-radius:12px; overflow:hidden; margin-bottom:28px; }
   .ci-kpis button { background:none; color:#fff; text-align:left; border-radius:0; padding:15px 20px 16px; border-left:1px solid rgba(255,255,255,.16); } .ci-kpis button:first-child { border-left:0; } .ci-kpis button:hover { background:rgba(255,255,255,.08); }
   .ci-kpis b { display:block; font-size:28px; line-height:1.15; } .ci-kpis span { font-size:13px; font-weight:400; color:#dbe4f3; }
@@ -473,7 +474,7 @@
   .ci-pts { display:flex; flex-wrap:wrap; gap:4px; } .ci-pts i, .ci-ley i { display:inline-block; width:11px; height:11px; border-radius:3px; }
   .ci-res { font-size:13px; font-weight:400; color:#55617a; text-align:right; } .ci-res b { color:var(--pendiente-tx); font-weight:600; } .ci-res em { color:var(--cambio-tx); font-style:normal; font-weight:600; }
   i.ci-ing { background:#3f9a52; } i.ci-lista { background:#f0ab2e; } i.ci-pend { background:#d9596b; } i.ci-prop { background:#9a7cc4; } i.ci-curso { background:#6ea3d6; } i.ci-prox { background:#dfe4ea; } i.ci-na { background:#fff; border:1px solid #c5ccd6; }
-  .ci-det { padding:0 8px 18px 38px; } .ci-n { display:grid; grid-template-columns:104px minmax(0,1fr) 112px 70px 210px; gap:14px; align-items:center; padding:10px 0; border-top:1px solid #f0f3f6; font-size:14px; } .ci-n:first-child { border-top:0; }
+  .ci-det { padding:0 8px 18px 38px; } .ci-n { display:grid; grid-template-columns:104px minmax(0,1fr) 112px 84px 210px; gap:14px; align-items:center; padding:10px 0; border-top:1px solid #f0f3f6; font-size:14px; } .ci-n:first-child { border-top:0; }
   .ci-est { display:inline-block; border-radius:999px; padding:3px 11px; font-size:12.5px; font-weight:600; justify-self:start; white-space:nowrap; }
   span.ci-ing { background:var(--gestionado-bg); color:var(--gestionado-tx); } span.ci-lista { background:var(--pendiente-bg); color:var(--pendiente-tx); } span.ci-pend { background:var(--cambio-bg); color:var(--cambio-tx); } span.ci-curso { background:var(--confirmado-bg); color:var(--confirmado-tx); } span.ci-prox, span.ci-na { background:#f1f3f6; color:#55617a; } span.ci-prop { background:#ece4f6; color:#5b3590; }
   .ci-acc { display:flex; gap:6px 14px; justify-content:flex-end; align-items:center; } .ci-acc .btn-secundario { font-size:13px; min-height:34px; padding:5px 12px; }
@@ -494,7 +495,7 @@
   #ci-toast[hidden], #ci-toast button[hidden] { display:none; } #ci-toast button { background:var(--lima); color:var(--azul-ces); font-weight:700; flex:none; }
   .ci-db-cab { display:flex; flex-wrap:wrap; gap:8px 16px; justify-content:space-between; align-items:flex-start; }
   @media (max-width:900px) { .ci-arriba { margin:0 0 16px; justify-content:flex-start; } .ci-dos { grid-template-columns:minmax(0,1fr); gap:20px; } #ci-progs { display:none; } #ci-psel { display:block; } .ci-kpis { grid-template-columns:repeat(2,minmax(0,1fr)); } .ci-kpis b { font-size:24px; }
-    .ci-fila { grid-template-columns:14px minmax(0,1fr); gap:6px 10px; } .ci-pts, .ci-res, .ci-fila .ci-doc { grid-column:2; text-align:left; justify-self:start; } .ci-det { padding-left:32px; } .ci-n { grid-template-columns:minmax(0,1fr) auto; gap:6px 12px; } .ci-mes { grid-column:1 / -1; } .ci-acc { justify-content:flex-start; } }
+    .ci-fila { grid-template-columns:14px minmax(0,1fr); gap:6px 10px; } .ci-pts, .ci-res, .ci-fila .ci-doc { grid-column:2; text-align:left; justify-self:start; } .ci-det { padding-left:32px; } .ci-n { grid-template-columns:minmax(0,1fr) auto; gap:6px 12px; } .ci-mes { grid-column:1 / -1; } .ci-n > span:nth-child(4):empty { display:none; } .ci-n > span:nth-child(4), .ci-n > .ci-acc { grid-column:1 / -1; } .ci-acc { justify-content:flex-start; } }
   /* ===== NOTAS Y REQUISITOS DE GRADO ===== */
   .nt-kpis { display:flex; gap:10px; flex-wrap:wrap; margin:12px 0 14px; }
   .nt-kpi { background:#f4f6f8; border:2px solid transparent; border-radius:10px; padding:10px 16px; cursor:pointer; text-align:left; min-width:140px; }
@@ -2893,13 +2894,13 @@ function armarCierre_(filasCuadro, base, drive, hoy) {
       y.meses++;
       (as || ['?' + (f.rot || 'Sin nombre de rotación')]).forEach(a => {
         const una = a[0] !== '?', k = a + '|' + (una ? '' : nomCierre_(inst));   // una asignatura de la malla es una sola nota
-        const g = y.notas[k] = y.notas[k] || { a, inst: una ? '' : inst, antes: [], cancelada: true, meses: [], pide: false, sop: [], partes: una ? [] : null };
-        g.meses.push(f.abs); g.pide = g.pide || f.pide; g.cancelada = g.cancelada && cancelada; g.antes.push(as && as.length === 1 ? antes : []);
+        const g = y.notas[k] = y.notas[k] || { a, inst: una ? '' : inst, antes: [], filas: [], cancelada: true, meses: [], pide: false, sop: [], partes: una ? [] : null };
+        g.meses.push(f.abs); g.filas.push(f); g.pide = g.pide || f.pide; g.cancelada = g.cancelada && cancelada; g.antes.push(as && as.length === 1 ? antes : []);
         let p = null;
         if (una) {
           p = g.partes.find(x => nomCierre_(x.inst) === nomCierre_(inst));
-          if (!p) g.partes.push(p = { a, inst, meses: [], pide: false, sop: [], antes: [] });
-          p.meses.push(f.abs); p.antes.push(as.length === 1 ? antes : []); p.pide = p.pide || f.pide;
+          if (!p) g.partes.push(p = { a, inst, meses: [], pide: false, sop: [], antes: [], filas: [] });
+          p.meses.push(f.abs); p.filas.push(f); p.antes.push(as.length === 1 ? antes : []); p.pide = p.pide || f.pide;
         }
         // La nota se reconoce por mes e institución, igual que en el portal: si el cuadro cambió de orden, no se le asigna a otra rotación.
         (((idx[id] || {})[f.abs]) || []).filter(s => s.camp === nomCierre_(saneaG_(f.camp))).forEach(s => { s.usada = true; g.sop.push(s); if (p) p.sop.push(s); });
@@ -2919,8 +2920,8 @@ function armarCierre_(filasCuadro, base, drive, hoy) {
       Object.keys(y.notas).forEach(k => {
         const g = y.notas[k], h = sig.notas[k];
         if (h && cred[g.a] && Math.max(...g.meses) === sig.desde - 1 && Math.min(...h.meses) === sig.desde && g.meses.length + h.meses.length <= cred[g.a].cred / 5) {
-          h.meses = g.meses.concat(h.meses); h.antes = g.antes.concat(h.antes); h.cancelada = h.cancelada && g.cancelada; h.sop = g.sop.concat(h.sop); h.pide = h.pide || g.pide;
-          if (g.partes) h.partes = g.partes.filter(p => !h.partes.some(q => { const es = nomCierre_(q.inst) === nomCierre_(p.inst); if (es) { q.meses = p.meses.concat(q.meses); q.antes = p.antes.concat(q.antes); q.sop = p.sop.concat(q.sop); q.pide = q.pide || p.pide; } return es; })).concat(h.partes);
+          h.meses = g.meses.concat(h.meses); h.filas = g.filas.concat(h.filas); h.antes = g.antes.concat(h.antes); h.cancelada = h.cancelada && g.cancelada; h.sop = g.sop.concat(h.sop); h.pide = h.pide || g.pide;
+          if (g.partes) h.partes = g.partes.filter(p => !h.partes.some(q => { const es = nomCierre_(q.inst) === nomCierre_(p.inst); if (es) { q.meses = p.meses.concat(q.meses); q.filas = p.filas.concat(q.filas); q.antes = p.antes.concat(q.antes); q.sop = p.sop.concat(q.sop); q.pide = q.pide || p.pide; } return es; })).concat(h.partes);
           delete y.notas[k];
         }
       });
@@ -3150,10 +3151,38 @@ function notaCierre_(r, g, hoy, puede) {
 function partesCierre_(r, g, hoy) {
   return `<span class="ci-partes">${g.partes.map(p => {
     const e = estadoCierre_(p, hoy), i = CI.celdas.push({ r, g: p }) - 1;
-    return `<span><i class="ci-${e}"></i>${esc(p.inst)} · ${esc(rangoMeses_(p))}${p.sop.length ? verCierre_(p, i) : `<em>${e === 'pend' ? 'falta la nota' : TXT_CIERRE[e].toLowerCase()}</em>`}${marcadaAntes_(p) ? '<em>ya la habían marcado</em>' : ''}</span>`;
+    return `<span><i class="ci-${e}"></i>${esc(p.inst)} · ${esc(rangoMeses_(p))}${p.sop.length ? verCierre_(p, i) : `<em>${e === 'pend' ? 'falta la nota' : TXT_CIERRE[e].toLowerCase()}</em>${verCierre_(p, i)}`}${marcadaAntes_(p) ? '<em>ya la habían marcado</em>' : ''}</span>`;
   }).join('')}</span>`;
 }
-const verCierre_ = (g, i) => g.sop.length && !g.partes ? `<button class="ci-plano" onclick="verNotaCierre_(${i})" aria-label="Ver la nota de ${esc(nomAsig_(g.a))}">Ver nota</button>` : '';
+const verCierre_ = (g, i) => g.partes || g.propia ? '' : g.sop.length ? `<button class="ci-plano" onclick="verNotaCierre_(${i})" aria-label="Ver la nota de ${esc(nomAsig_(g.a))}">Ver nota</button>` : cargarCierre_(g);
+
+// Cargar la nota sin salir de aquí (Ana, 1 ene 2027). Va a la misma carpeta de Drive que usan el portal y "Soportes y grado".
+const claveCargaCierre_ = g => 'carga_' + saneaG_(g.clave);
+function cargarCierre_(g) {
+  const hoy = hoyAbsG_(), sub = NT.subiendo[claveCargaCierre_(g)];
+  if (g.cancelada || !g.filas || Math.min(...g.meses) > hoy || ['ing', 'na'].includes(estadoCierre_(g, hoy))) return '';
+  return `<label class="ci-plano ci-carga${sub ? ' ci-sube' : ''}" title="PDF o fotos. Si son varias hojas, elige todas las fotos juntas.">${sub ? 'Cargando...' : 'Cargar nota'}<input type="file" accept="image/*,application/pdf" multiple aria-label="Cargar la nota de ${esc(nomAsig_(g.a))} en ${esc(g.inst)}" onchange="subirNotaCierre_(this, '${esc(g.clave)}')"></label>`;
+}
+// El mes en que el portal pide la nota: el último que ya pasó o, si aún no llega, el que sigue.
+function mesCargaCierre_(g) {
+  const hoy = hoyAbsG_(), fs = g.filas.slice().sort((a, b) => a.abs - b.abs), ya = fs.filter(f => f.abs <= hoy);
+  return ya.filter(f => f.pide).pop() || fs.find(f => f.pide) || ya.pop();
+}
+async function subirNotaCierre_(input, clave) {
+  const r = CI.residentes.find(x => x.notas.some(g => g.clave === clave || (g.partes || []).some(p => p.clave === clave)));
+  const g = r && r.notas.flatMap(x => [x, ...(x.partes || [])]).find(x => x.clave === clave);
+  if (!g || !input.files.length) return;
+  // Mismos nombres de programa y residente que "Soportes y grado", para no abrirle otra carpeta
+  const f = mesCargaCierre_(g), n = NT.lista.concat(NT.porConfirmar || []).find(x => idKeyG_(x.id) === idKeyG_(r.id)) || { id: r.id, nombre: r.nombre, prog: r.prog };
+  const k = claveCargaCierre_(g);
+  NT.meta[k] = { tipo: 'nota', programa: n.prog, residente: n.nombre + '_' + n.id, rotacion: saneaG_(Math.floor(f.abs / 12) + '-' + String(f.abs % 12 + 1).padStart(2, '0') + '_' + f.camp), nombreRotacion: f.rot || f.camp, id: n.id };
+  const tarea = subirDesdeNotas_(input, k);   // deja NT.subiendo[k] en true antes de su primera espera
+  if (NT.subiendo[k]) pintarCierre();
+  await tarea;
+  const m = NT.msg[k] || {};
+  if (m.err && /fotos/.test(m.txt)) mostrarMensaje('Si son varias hojas, todas deben ser fotos. Un PDF se carga solo.', 'error');
+  rearmarCierre_();
+}
 
 function filasListaCierre_(mios, hoy) {
   const orden = { lista: 0, pend: 1, curso: 2, prox: 3, ing: 4, na: 5 };
