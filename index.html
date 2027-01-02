@@ -704,7 +704,7 @@ div.hoy{cursor:default}
 .sap a{display:inline-flex;align-items:center;gap:7px;min-height:40px;font-size:14px;font-weight:700;color:var(--az-med)}
 #tour-res .globo{animation:none}
 .vr-hoja .sap{margin-top:12px}
-.obs-c{margin-bottom:16px;border-color:#e39a12}.obs-c>div{margin-top:10px;padding-top:10px;border-top:1px solid #f0cf85}.obs-c strong{font-size:14px}.obs-c p{margin:2px 0 3px}.obs-c small{font-size:12.5px;line-height:1.4;display:block}
+.obs-c{margin-bottom:16px;border-color:#e39a12}.obs-c>div{margin-top:10px;padding-top:10px;border-top:1px solid #f0cf85}.obs-c strong{font-size:14px;display:block;margin-top:6px}.obs-c p{margin:2px 0 3px}.obs-c small{font-size:12.5px;line-height:1.4;display:block}
 .asig>p.obs-a{background:#fff8e6;border-radius:10px;padding:10px 12px;color:#4f2c00}
 
 /* coordinación */
@@ -1903,7 +1903,8 @@ const textoObsR_ = o => escR_(o.mensaje).replace(/\n/g, '<br>');
 const diaObsR_ = f => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(f || ''); return m ? `${+m[3]} de ${mesR_(+m[2] - 1)}` : ''; };
 function avisosCoordR_() {
   const os = obsVivasR_(); if (!os.length) return '';
-  return `<aside class="sap obs-c" aria-label="Observaciones de coordinación"><b>${os.length === 1 ? 'Coordinación te dejó una observación' : `Coordinación te dejó ${os.length} observaciones`}</b>${os.map(o => `<div><strong>${escR_(o.asignatura)}</strong><p>${textoObsR_(o)}</p><small>${escR_([o.detalle, diaObsR_(o.fecha)].filter(Boolean).join('. '))}</small></div>`).join('')}</aside>`;
+  const iguales = {}; os.forEach(o => (iguales[o.mensaje + '|' + o.fecha] = iguales[o.mensaje + '|' + o.fecha] || []).push(o));   // el mismo aviso para varias notas se lee una vez
+  return `<aside class="sap obs-c" aria-label="Observaciones de coordinación"><b>${os.length === 1 ? 'Coordinación te dejó una observación' : `Coordinación te dejó una observación en ${os.length} notas`}</b>${Object.values(iguales).map(l => `<div>${l.map(o => `<strong>${escR_(o.asignatura)}</strong>${o.detalle ? `<small>${escR_(o.detalle)}</small>` : ''}`).join('')}<p>${textoObsR_(l[0])}</p><small>${diaObsR_(l[0].fecha)}</small></div>`).join('')}</aside>`;
 }
 const obsAsigR_ = g => obsVivasR_().filter(o => asigDeObsR_(o) === g).map(o => `<p class="obs-a"><b>Coordinación te escribió:</b> ${textoObsR_(o)}</p>`).join('');
 
