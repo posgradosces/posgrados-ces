@@ -704,6 +704,8 @@ div.hoy{cursor:default}
 .sap a{display:inline-flex;align-items:center;gap:7px;min-height:40px;font-size:14px;font-weight:700;color:var(--az-med)}
 #tour-res .globo{animation:none}
 .vr-hoja .sap{margin-top:12px}
+.obs-c{margin-bottom:16px;border-color:#e39a12}.obs-c>div{margin-top:10px;padding-top:10px;border-top:1px solid #f0cf85}.obs-c strong{font-size:14px}.obs-c p{margin:2px 0 3px}.obs-c small{font-size:12.5px;line-height:1.4;display:block}
+.asig>p.obs-a{background:#fff8e6;border-radius:10px;padding:10px 12px;color:#4f2c00}
 
 /* coordinación */
 .coord .n{display:block;font-size:14.5px;font-weight:400;line-height:1.35}.coord.ppal .n,.coord.ppal small,.coord.ppal a{font-weight:800;color:var(--az)}
@@ -1888,6 +1890,23 @@ function pintarHoyR_() {
   document.getElementById('vr-sigue').innerHTML = prox ? `<button class="fila-sig" onclick="abrirHojaVR([${prox.i}])">${icR_('rotaciones', 22)}<span><b>Sigue en ${mesR_(prox.abs)}: ${prox.camp === 'VACACIONES' ? 'vacaciones' : escR_(prox.camp)}</b>${prox.camp === 'VACACIONES' ? '' : `<small>${escR_(prox.asig || nombreRotR_(prox))}</small>`}</span>${icR_('ir', 18)}</button>` : '';
 }
 
+// Observaciones que coordinación deja desde Cierre de año (Ana, 1 ene 2027). Si pedía subir la nota, se quita al subirla.
+const asigDeObsR_ = o => VR.asigs.find(g => g.n === o.anio && nomR_(g.a) === nomR_(o.asignatura));
+function obsVivasR_() {
+  return ((VR.perfil || {}).observaciones || []).filter(o => {
+    const g = asigDeObsR_(o);
+    if (o.conNota || !g) return true;
+    const s = estadoAsigR_(g); return !s.ok || s.es.includes('sub');
+  });
+}
+const textoObsR_ = o => escR_(o.mensaje).replace(/\n/g, '<br>');
+const diaObsR_ = f => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(f || ''); return m ? `${+m[3]} de ${mesR_(+m[2] - 1)}` : ''; };
+function avisosCoordR_() {
+  const os = obsVivasR_(); if (!os.length) return '';
+  return `<aside class="sap obs-c" aria-label="Observaciones de coordinación"><b>${os.length === 1 ? 'Coordinación te dejó una observación' : `Coordinación te dejó ${os.length} observaciones`}</b>${os.map(o => `<div><strong>${escR_(o.asignatura)}</strong><p>${textoObsR_(o)}</p><small>${escR_([o.detalle, diaObsR_(o.fecha)].filter(Boolean).join('. '))}</small></div>`).join('')}</aside>`;
+}
+const obsAsigR_ = g => obsVivasR_().filter(o => asigDeObsR_(o) === g).map(o => `<p class="obs-a"><b>Coordinación te escribió:</b> ${textoObsR_(o)}</p>`).join('');
+
 // Lo que falta por subir, los campos en reasignación y los certificados del último año
 function pintarTareasR_() {
   const cont = document.getElementById('vr-tareas'), hoy = hoyAbsR_();
@@ -1899,7 +1918,7 @@ function pintarTareasR_() {
   VR.filas.filter(f => f.est === 'Negado' && f.abs !== null && f.abs > hoy).forEach(f => filas.push(`<div class="lin"><button class="tx" onclick="abrirHojaVR([${f.i}])"><b>${capR_(mesR_(f.abs))}: estamos reasignando tu campo</b><small>No tienes que hacer nada, te avisaremos</small></button></div>`));
   const faltan = REQUISITOS_GRADO_R.filter(q => !(VR.requisitos || {})[q.cod]), plan = planResidenciaR_();
   if (VR.esCes && faltan.length && plan && plan.exacto && plan.fin - hoy <= 12) filas.push(`<div class="lin"><button class="tx" onclick="irTabR_('grado')"><b>Sube tus certificados de grado</b><small>Faltan: ${escR_(faltan.map(q => q.nombre).join(', '))}</small></button><span class="chip sub">${faltan.length}</span></div>`);
-  cont.innerHTML = `<div class="tit"><h2>${us.length ? 'Por subir' : 'Tus notas'}</h2><button class="lnk" onclick="irTabR_('notas')">Ver todas</button></div>
+  cont.innerHTML = avisosCoordR_() + `<div class="tit"><h2>${us.length ? 'Por subir' : 'Tus notas'}</h2><button class="lnk" onclick="irTabR_('notas')">Ver todas</button></div>
     <div class="tarj">${filas.join('') || ''}${us.length ? '' : `<p class="vacio">${icR_('ok', 18)}No tienes notas por subir.</p>`}</div>${us.length ? '' : avisoSapR_()}
     ${VR.sinConexion ? '<p class="nota-pie">No pudimos revisar si coordinación cargó notas nuevas. <button class="lnk" onclick="actualizarEstadoManual()">Intentar de nuevo</button></p>' : ''}`;
 }
@@ -1959,12 +1978,12 @@ function tarjetaAsigR_(g) {
   const ayuda = (u, e) => e === 'ok' ? '' : esHospitalR_(u.camp) ? `${e === 'sub' ? 'Súbela si' : 'Podrás subirla si'} ${escR_(u.camp)} te la entrega o coordinación te la manda.` : e === 'neg' ? 'Estamos reasignando el campo.' : '';
   if (us.length === 1) {
     const u = us[0], e = s.es[0], ay = ayuda(u, e);
-    return `<article class="tarj asig"><div class="cab"><button class="tx" onclick="abrirHojaVR([${u.fila.i}])"><h3>${escR_(g.a)}</h3><small>${escR_(instR_(u))}, ${escR_(mesesUnidadR_(u))}</small></button>${e === 'sub' ? botonSubirR_(u, g.a) : e === 'ok' ? cargadaR_(u) : chipR_(e)}</div>${ay ? `<p>${ay}</p>` : e === 'ok' ? '<p>Revisa en SAP que ya esté ingresada.</p>' : ''}</article>`;
+    return `<article class="tarj asig"><div class="cab"><button class="tx" onclick="abrirHojaVR([${u.fila.i}])"><h3>${escR_(g.a)}</h3><small>${escR_(instR_(u))}, ${escR_(mesesUnidadR_(u))}</small></button>${e === 'sub' ? botonSubirR_(u, g.a) : e === 'ok' ? cargadaR_(u) : chipR_(e)}</div>${ay ? `<p>${ay}</p>` : e === 'ok' ? '<p>Revisa en SAP que ya esté ingresada.</p>' : ''}${obsAsigR_(g)}</article>`;
   }
   const de = e => [...new Set(us.filter((u, i) => s.es[i] === e).map(instR_))].join(' y '), falta = de('sub') ? 'Falta ' + de('sub') : '';
   return `<article class="tarj asig"><div class="cab"><div class="tx"><h3>${escR_(g.a)}</h3><small>${insts > 1 ? `Es una sola nota que sale de ${insts} ${us.some(u => instR_(u) !== u.camp) ? 'rotaciones' : 'instituciones'}` : `Son ${us.length} entregas`}${falta ? '. ' + escR_(falta) : ''}</small></div>${s.e === 'ok' ? chipR_('ok') : chipR_(s.ok ? 'inc' : s.e === 'sub' ? 'sub' : s.e, `Van ${s.ok} de ${s.total}`)}</div>
     <div class="tramos" aria-hidden="true">${s.es.map(e => `<i class="${e}"></i>`).join('')}</div>
-    ${us.map((u, i) => `<div class="lin"><button class="tx" onclick="abrirHojaVR([${u.fila.i}])"><b>${escR_(instR_(u))}</b><small>${escR_(capR_(mesesUnidadR_(u)))}${esHospitalR_(u.camp) && s.es[i] === 'sub' ? '. Súbela si te la entrega o coordinación te la manda' : ''}</small></button>${lado(u, s.es[i])}</div>`).join('')}${s.e === 'ok' ? '<p>Revisa en SAP que ya esté ingresada.</p>' : ''}</article>`;
+    ${us.map((u, i) => `<div class="lin"><button class="tx" onclick="abrirHojaVR([${u.fila.i}])"><b>${escR_(instR_(u))}</b><small>${escR_(capR_(mesesUnidadR_(u)))}${esHospitalR_(u.camp) && s.es[i] === 'sub' ? '. Súbela si te la entrega o coordinación te la manda' : ''}</small></button>${lado(u, s.es[i])}</div>`).join('')}${s.e === 'ok' ? '<p>Revisa en SAP que ya esté ingresada.</p>' : ''}${obsAsigR_(g)}</article>`;
 }
 function notasHtmlR_(n) {
   const gs = VR.asigs.filter(g => g.n === n).map(g => ({ g, s: estadoAsigR_(g) })).sort((x, y) => ORDEN_R_[x.s.e] - ORDEN_R_[y.s.e] || (x.g.unidades[0].fila.abs || 0) - (y.g.unidades[0].fila.abs || 0));

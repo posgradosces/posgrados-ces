@@ -488,6 +488,10 @@
   .ci-c { display:block; width:100%; text-align:left; border-radius:7px; padding:7px 8px; font-size:12px; line-height:1.25; overflow:hidden; } .ci-c + .ci-c { margin-top:4px; } .ci-c b { display:block; font-weight:600; overflow-wrap:break-word; hyphens:auto; } #ci-cont .ci-c small { color:inherit; font-size:11px; margin-top:2px; overflow:hidden; text-overflow:ellipsis; } .ci-c[aria-expanded=true] { box-shadow:inset 0 0 0 2px var(--azul-ces); }
   button.ci-ing { background:var(--gestionado-bg); color:var(--gestionado-tx); } button.ci-lista { background:var(--pendiente-bg); color:var(--pendiente-tx); } button.ci-pend { background:var(--cambio-bg); color:var(--cambio-tx); } button.ci-curso { background:var(--confirmado-bg); color:var(--confirmado-tx); } button.ci-prox, button.ci-na { background:#f3f5f8; color:#55617a; } button.ci-prop { background:#ece4f6; color:#5b3590; }
   .ci-cm .ci-sel td { background:#f8fafc; padding:4px 14px; }
+  #ci-cont .ci-avisar { padding:0; min-height:28px; font-size:12.5px; } .ci-obs { display:block; margin:7px 0 3px; padding:8px 12px; background:#fff8e6; border:1px solid #f0cf85; border-radius:8px; font-size:12.5px; line-height:1.45; max-width:62ch; } .ci-obs > * { display:block; } .ci-obs em { font-style:normal; color:var(--cambio-tx); } .ci-obs .ci-plano { min-height:28px; padding:0 14px 0 0; font-size:12.5px; } .ci-obs-ok { background:#f1f8ee; border-color:#bcdcb4; }
+  #ci-dlg { border:0; border-radius:14px; padding:22px 24px; width:min(480px,calc(100vw - 32px)); box-shadow:0 12px 48px rgba(0,0,0,.35); color:#1c2433; } #ci-dlg::backdrop { background:rgba(10,20,40,.45); } #ci-dlg h3 { margin:0 0 8px; font-size:18px; color:var(--azul-ces); } #ci-dlg p { margin:0 0 12px; font-size:13.5px; line-height:1.5; }
+  #ci-dlg label { display:block; font-size:13px; font-weight:600; margin-bottom:5px; } #ci-dlg textarea { width:100%; box-sizing:border-box; border:1px solid #cdd5df; border-radius:8px; padding:10px; font:inherit; font-size:14px; resize:vertical; } #ci-dlg .ci-pie { margin:6px 0 10px; } #ci-dlg .ci-dlg-err { color:var(--cambio-tx); font-weight:600; } #ci-dlg .ci-dlg-err:empty { display:none; }
+  .ci-ops { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:14px; } .ci-ops button { background:#eef1f5; color:#33405a; border-radius:999px; padding:6px 13px; font-size:13px; min-height:34px; } .ci-ops button[aria-pressed=true] { background:var(--azul-ces); color:#fff; }
   .ci-pie { font-size:13px; color:#55617a; max-width:75ch; margin:10px 0; }
   .ci-eq { display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; justify-content:space-between; padding:12px 0; border-bottom:1px solid #e9edf2; font-size:14px; } .ci-eq span { flex:1 1 240px; } .ci-eq select { max-width:100%; }
   .ci-dif { padding:12px 0; border-bottom:1px solid #e9edf2; font-size:14px; } #ci-cont .ci-dif small { display:inline; } .ci-dif ul { margin:6px 0 0; padding-left:18px; } .ci-dif li { margin-bottom:3px; }
@@ -3004,6 +3008,8 @@ async function datosCierre_(forzar) {
       CI.servidor = 'ok'; CI.marcas = {}; CI.equiv = {};
       r.marcas.forEach(m => { CI.marcas[m.clave] = m; });
       r.equivalencias.forEach(e => { CI.equiv[claveEquivCierre_(e.programa, e.nombre)] = e.asignaturas; });
+      CI.obs = {}; CI.conObs = Array.isArray(r.observaciones);   // un servidor anterior no las trae: no se ofrece el botón
+      (r.observaciones || []).forEach(o => { CI.obs[o.clave] = o; });
       Object.values(CI.cola).forEach(q => { CI.marcas[q.g.clave] = { estado: q.estado }; });
     } else CI.servidor = /no reconocida/i.test(r.error || '') ? 'viejo' : 'error';
   }
@@ -3144,7 +3150,7 @@ const detalleCierre_ = (r, g) => { const c = credCierre_(r, g.a); return [c ? c 
 function notaCierre_(r, g, hoy, puede) {
   const e = estadoVisto_(g, hoy), m = CI.marcas[g.clave] || {}, i = CI.celdas.push({ r, g }) - 1, marcada = e === 'ing' || e === 'na';
   const quien = marcada && m.usuario ? ESTADO_CIERRE[e] + ' por ' + m.usuario + (m.fecha ? ', ' + String(m.fecha).slice(0, 10) : '') : '';
-  return `<div class="ci-n"><span class="ci-mes">${g.propia ? 'Todo el año' : g.partes ? `${textoMesG_(Math.min(...g.meses))} a ${textoMesG_(g.ult)}` : esc(rangoMeses_(g))}</span><span><b>${esc(nomAsig_(g.a))}</b><small>${esc([g.propia ? 'La envía el asesor' : g.partes ? '' : g.inst, detalleCierre_(r, g)].filter(Boolean).join(' · '))}${g.dudosa ? ' · sin emparejar con la malla' : ''}${g.cancelada ? ' · cancelada, falta la nueva fecha en el cuadro' : ''}</small>${g.partes ? partesCierre_(r, g, hoy) : ''}</span><span class="ci-est ci-${e}" title="${esc(quien)}">${TXT_CIERRE[e]}</span><span>${verCierre_(g, i)}</span>
+  return `<div class="ci-n"><span class="ci-mes">${g.propia ? 'Todo el año' : g.partes ? `${textoMesG_(Math.min(...g.meses))} a ${textoMesG_(g.ult)}` : esc(rangoMeses_(g))}</span><span><b>${esc(nomAsig_(g.a))}</b><small>${esc([g.propia ? 'La envía el asesor' : g.partes ? '' : g.inst, detalleCierre_(r, g)].filter(Boolean).join(' · '))}${g.dudosa ? ' · sin emparejar con la malla' : ''}${g.cancelada ? ' · cancelada, falta la nueva fecha en el cuadro' : ''}</small>${g.partes ? partesCierre_(r, g, hoy) : ''}${obsCierre_(g, i, hoy)}</span><span class="ci-est ci-${e}" title="${esc(quien)}">${TXT_CIERRE[e]}</span><span>${verCierre_(g, i)}</span>
     <span class="ci-acc">${!puede ? '' : marcada ? `<button class="ci-plano ci-leve" onclick="celdaCierre_(${i}, '')">Quitar marca</button>` : `<button class="ci-plano ci-leve" onclick="celdaCierre_(${i}, 'No aplica')">No aplica</button>${e === 'prox' ? '' : `<button class="btn-secundario" onclick="celdaCierre_(${i}, 'Ingresada')">Marcar ingresada</button>`}`}</span></div>`;
 }
 // Las instituciones de una nota unida, cada una con su soporte
@@ -3184,6 +3190,61 @@ async function subirNotaCierre_(input, clave) {
   rearmarCierre_();
 }
 
+// Observación para el residente (Ana, 1 ene 2027): le llega al correo y la ve en su portal. Una por asignatura y año.
+const claveObs_ = g => g.clave.split('|').slice(0, 4).join('|');
+const faltaObs_ = (g, hoy) => (g.partes || [g]).filter(p => estadoCierre_(p, hoy) === 'pend');
+const diaObs_ = f => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(f || ''); return m ? +m[3] + ' ' + textoMesG_(m[1] * 12 + +m[2] - 1).slice(0, 3).toLowerCase() : 'hoy'; };
+function obsCierre_(g, i, hoy) {
+  const e = estadoCierre_(g, hoy), o = CI.obs[claveObs_(g)];
+  if (!CI.conObs || g.propia || e === 'ing' || e === 'na' || (!o && e === 'prox')) return '';
+  if (!o) return `<button class="ci-plano ci-avisar" onclick="abrirObsCierre_(${i})">Avisar al residente</button>`;
+  const lista = !o.conNota && !faltaObs_(g, hoy).length && (g.partes || [g]).some(p => p.sop.length);   // ya subió lo que se le pidió
+  return `<span class="ci-obs${lista ? ' ci-obs-ok' : ''}"><b>${lista ? 'Ya subió la nota que le pidieron' : 'Avisado el ' + diaObs_(o.fecha) + (o.usuario ? ' por ' + esc(o.usuario) : '')}</b>${lista ? '' : `<span>${esc(o.mensaje)}</span>`}${!lista && o.correo !== 'Enviado' ? `<em>${esc(o.correo)}. Solo la ve en su portal.</em>` : ''}
+    <span>${lista ? '' : `<button class="ci-plano" onclick="abrirObsCierre_(${i})">Avisar de nuevo</button>`}<button class="ci-plano ci-leve" onclick="quitarObsCierre_(${i})">Quitar aviso</button></span></span>`;
+}
+const TEXTOS_OBS_ = [
+  ['No está cargada aún', 'Tu nota no está cargada aún. Súbela en el portal o escríbenos si ya la entregaste.'],
+  ['No se lee bien', 'El archivo que subiste no se lee bien. Súbelo de nuevo, por favor.'],
+  ['No es de esta asignatura', 'El archivo que subiste no corresponde a esta asignatura. Revísalo y sube el correcto, por favor.'],
+  ['Otra', '']
+];
+function abrirObsCierre_(i) {
+  const { r, g } = CI.celdas[i], hoy = hoyAbsG_(), falta = faltaObs_(g, hoy), nota = (g.partes || [g]).some(p => p.sop.length);
+  let d = document.getElementById('ci-dlg');
+  if (!d) { d = document.createElement('dialog'); d.id = 'ci-dlg'; d.setAttribute('aria-labelledby', 'ci-dlg-t'); document.body.appendChild(d); }
+  const de = falta.length ? falta : g.partes || [g], ops = TEXTOS_OBS_.filter(([t]) => nota || !/^No se lee|^No es de/.test(t));
+  CI.obsAbierta = { r, g, conNota: !falta.length, detalle: de.map(p => [p.inst, rangoMeses_(p)].filter(Boolean).join(', ')).join('; ') };
+  d.innerHTML = `<form method="dialog" onsubmit="event.preventDefault(); enviarObsCierre_()"><h3 id="ci-dlg-t">Avisar a ${esc(nombrePropioDb_(r.nombre))}</h3><p><b>${esc(nomAsig_(g.a))}</b><br>${esc(CI.obsAbierta.detalle)}</p>
+    <div class="ci-ops">${ops.map(([t]) => `<button type="button" onclick="textoObsCierre_(this)">${t}</button>`).join('')}</div>
+    <label for="ci-obs-txt">Observación</label><textarea id="ci-obs-txt" rows="4" maxlength="600" required></textarea>
+    <p class="ci-pie">Le llega al correo y la ve en su portal. No escribas la calificación ni datos personales.</p><p class="ci-dlg-err" role="alert"></p>
+    <div class="ci-acc"><button type="button" class="btn-secundario" onclick="document.getElementById('ci-dlg').close()">Cancelar</button><button class="btn-primario" id="ci-obs-ok">Enviar aviso</button></div></form>`;
+  d.showModal(); textoObsCierre_(d.querySelector(falta.length || !nota ? '.ci-ops button' : '.ci-ops button:last-child'));
+}
+function textoObsCierre_(b) {
+  b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  const t = document.getElementById('ci-obs-txt'); t.value = TEXTOS_OBS_.find(x => x[0] === b.textContent)[1]; if (!t.value) t.focus();
+}
+async function enviarObsCierre_() {
+  const d = document.getElementById('ci-dlg'), o = CI.obsAbierta, bt = document.getElementById('ci-obs-ok'), err = d.querySelector('.ci-dlg-err'), mensaje = document.getElementById('ci-obs-txt').value.trim();
+  if (bt.disabled) return;
+  if (!mensaje) { err.textContent = 'Escribe la observación.'; return; }
+  bt.disabled = true; bt.textContent = 'Enviando...'; err.textContent = '';
+  const r = await llamarBackend('observarNotaCierre', { clave: claveObs_(o.g), residenteId: o.r.id, programa: o.r.prog, anio: o.r.n, asignatura: nomAsig_(o.g.a), detalle: o.detalle, mensaje, conNota: o.conNota });
+  bt.disabled = false; bt.textContent = 'Enviar aviso';
+  if (!r.ok) { err.textContent = 'No se envió: ' + r.error; return; }
+  CI.obs[r.observacion.clave] = r.observacion;
+  if (CI.obsAbierta === o) d.close();
+  avisoCierre_(r.observacion.correo === 'Enviado' ? 'Aviso enviado al correo y al portal' : 'Quedó en su portal. El correo no salió: ' + r.observacion.correo, false); pintarCierre();
+}
+async function quitarObsCierre_(i) {
+  const k = claveObs_(CI.celdas[i].g), antes = CI.obs[k];
+  delete CI.obs[k]; pintarCierre();
+  const r = await llamarBackend('cerrarObservacionNota', { clave: k });
+  if (r.ok) avisoCierre_('El residente ya no ve ese aviso', false);
+  else { CI.obs[k] = antes; mostrarMensaje('No se quitó: ' + r.error, 'error'); pintarCierre(); }
+}
+
 function filasListaCierre_(mios, hoy) {
   const orden = { lista: 0, pend: 1, curso: 2, prox: 3, ing: 4, na: 5 };
   return mios.flatMap(r => r.notas.map(g => ({ r, g, e: estadoCierre_(g, hoy) }))).filter(({ g, e }) => {
@@ -3201,7 +3262,7 @@ function pintarListaCierre_(mios, hoy) {
   const grupoMes = g => g.propia ? 'Humanidades e investigación, todo el año' : mesLargoCierre_(g.ult), porMes = {};
   fs.forEach(({ g }) => { porMes[grupoMes(g)] = (porMes[grupoMes(g)] || 0) + 1; });
   document.getElementById('ci-cont').innerHTML = `<div class="ci-tools ci-izq"><b>${txt}: ${fs.length}</b>${fs.length ? '<button class="btn-primario" onclick="excelCierre_()">Descargar Excel</button>' : ''}${CI.filtro ? '<button class="btn-secundario" onclick="filtrarCierre_(\'\')">Ver todo lo que falta</button>' : ''}</div>
-    <div class="ci-scroll"><table class="ci-lst"><thead><tr><th>Residente</th><th>Programa</th><th>Asignatura</th><th>Institución y meses</th><th>Estado</th><th></th></tr></thead><tbody>${ver.map(({ r, g, e }, i) => { const k = CI.celdas.push({ r, g }) - 1, v = estadoVisto_(g, hoy), mes = grupoMes(g), nuevo = !i || grupoMes(ver[i - 1].g) !== mes; return `${nuevo ? `<tr class="ci-gm"><th colspan="6">${esc(mes)} <span>${porMes[mes]} nota${porMes[mes] === 1 ? '' : 's'}</span></th></tr>` : ''}<tr><td>${esc(nombrePropioDb_(r.nombre))}${docCierre_(r.id)}</td><td>${esc(progBonito_(r.prog))}<small>Año ${r.n}</small></td><td>${esc(nomAsig_(g.a))}<small>${esc(detalleCierre_(r, g))}</small></td><td>${g.partes ? partesCierre_(r, g, hoy) : `${esc(g.inst || 'La envía el asesor')}<small>${esc(rangoMeses_(g))}</small>`}</td><td><span class="ci-est ci-${v}">${TXT_CIERRE[v]}</span></td><td>${verCierre_(g, k)}${puede ? `<button class="ci-plano" onclick="celdaCierre_(${k}, '${e === 'ing' ? '' : 'Ingresada'}')">${e === 'ing' ? 'Quitar marca' : 'Marcar ingresada'}</button>` : ''}</td></tr>`; }).join('')}</tbody></table></div>${fs.length > 300 ? `<p class="ci-pie">Se ven las primeras 300. El Excel trae las ${fs.length}.</p>` : ''}`;
+    <div class="ci-scroll"><table class="ci-lst"><thead><tr><th>Residente</th><th>Programa</th><th>Asignatura</th><th>Institución y meses</th><th>Estado</th><th></th></tr></thead><tbody>${ver.map(({ r, g, e }, i) => { const k = CI.celdas.push({ r, g }) - 1, v = estadoVisto_(g, hoy), mes = grupoMes(g), nuevo = !i || grupoMes(ver[i - 1].g) !== mes; return `${nuevo ? `<tr class="ci-gm"><th colspan="6">${esc(mes)} <span>${porMes[mes]} nota${porMes[mes] === 1 ? '' : 's'}</span></th></tr>` : ''}<tr><td>${esc(nombrePropioDb_(r.nombre))}${docCierre_(r.id)}</td><td>${esc(progBonito_(r.prog))}<small>Año ${r.n}</small></td><td>${esc(nomAsig_(g.a))}<small>${esc(detalleCierre_(r, g))}</small>${obsCierre_(g, k, hoy)}</td><td>${g.partes ? partesCierre_(r, g, hoy) : `${esc(g.inst || 'La envía el asesor')}<small>${esc(rangoMeses_(g))}</small>`}</td><td><span class="ci-est ci-${v}">${TXT_CIERRE[v]}</span></td><td>${verCierre_(g, k)}${puede ? `<button class="ci-plano" onclick="celdaCierre_(${k}, '${e === 'ing' ? '' : 'Ingresada'}')">${e === 'ing' ? 'Quitar marca' : 'Marcar ingresada'}</button>` : ''}</td></tr>`; }).join('')}</tbody></table></div>${fs.length > 300 ? `<p class="ci-pie">Se ven las primeras 300. El Excel trae las ${fs.length}.</p>` : ''}`;
 }
 function excelCierre_() {
   const hoy = hoyAbsG_(), ws = XLSX.utils.json_to_sheet(CI.lista.map(({ r, g }) => ({ 'Programa': progBonito_(r.prog), 'Año': r.n, 'Documento': r.id, 'Residente': nombrePropioDb_(r.nombre), 'Asignatura': nomAsig_(g.a), 'Créditos': credCierre_(r, g.a) || '', 'Institución': g.inst, 'Meses': rangoMeses_(g), 'Estado': ESTADO_CIERRE[estadoCierre_(g, hoy)] })));
